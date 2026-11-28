@@ -1,14 +1,16 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Gem, Heart, Search, SearchX, ShoppingBasket, SlidersHorizontal, Star, X } from 'lucide-react';
+import { Gem, Heart, Search, SearchX, ShoppingBag, ShoppingBasket, SlidersHorizontal, Star, X } from 'lucide-react';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { lookFor, spinFramesFor, type Product } from '../data/products';
 import type { LiveProduct } from '../lib/ProductsContext';
 import { categoriesEvent, dressInTile, getCategories, isBuyOnly, isBuyOnlySingle, isOutfit, itemInTile, type ShopCategory } from '../lib/categories';
+import { swatchesFor } from '../lib/colors';
 import { itemImgFor } from '../lib/items';
-import { refundableExtra, getRefundablePct } from '../lib/order';
 import { useProducts } from '../lib/ProductsContext';
 import { getSiteContent, useSiteVersion } from '../lib/siteContent';
 import { useStore } from '../store/useStore';
+import FilterBar, { type PriceRange } from './FilterBar';
+import GenderSwipe from './GenderSwipe';
 
 export interface SingleItem {
   name: string;
@@ -40,17 +42,15 @@ function TileImg({ src, alt }: { src: string; alt: string }) {
   return <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setErr(true)} className="absolute inset-0 w-full h-full object-cover" />;
 }
 
-function ProductCard({ p, index }: { p: LiveProduct; index: number }) {
+function ProductCard({ p, index, featured = false }: { p: LiveProduct; index: number; featured?: boolean }) {
   useSiteVersion();
   const toggleWish = useStore((s) => s.toggleWish);
   const wishlist = useStore((s) => s.wishlist);
   const setQuickView = useStore((s) => s.setQuickView);
+  const addToCart = useStore((s) => s.addToCart);
   const wished = wishlist.includes(p.id);
-  const buyOnly = isBuyOnly(p);
-  const price = buyOnly ? p.buy : p.rent1;
-  const buyPrice = p.buy;
+  const price = p.buy; // Buy-only storefront — sirf purchase price
   const rank = index < 3 ? `N°0${index + 1}` : null;
-  const savePct = !buyOnly && p.buy > price ? Math.round((1 - price / p.buy) * 100) : 0;
   const freeDandiya = lookFor(p).some((a) => a.tag === 'free' && /dandiya/i.test(a.name));
   const frames = spinFramesFor(p);
   const soldOut = (p.stock ?? 1) <= 0;
@@ -58,12 +58,12 @@ function ProductCard({ p, index }: { p: LiveProduct; index: number }) {
 
   return (
     <div
-      className="card card-hover card-shine card-glow-border group cursor-pointer h-full overflow-hidden flex flex-col !rounded-[20px] ring-1 ring-[#c9a44a]/35 hover:ring-[#c9a44a]/70"
+      className={`card card-hover card-shine card-glow-border group cursor-pointer h-full overflow-hidden flex flex-col !rounded-[20px] ring-1 ring-[#c9a44a]/35 hover:ring-[#c9a44a]/70 ${featured ? 'lg:col-span-2' : ''}`}
       style={{ '--glow-delay': `${-((index % 6) * 1.08)}s` } as CSSProperties}
-      onClick={() => setQuickView(p.id)}
+      onClick={() => setQuickView(p.id, 'buy')}
     >
-      <div className="relative aspect-[3/4] overflow-hidden bg-[#f4f1ea] img-sheen">
-        <img src={p.img} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-contain transition duration-700 group-hover:scale-[1.06]" />
+      <div className={`relative overflow-hidden bg-[#f4f1ea] img-sheen ${featured ? 'aspect-[3/4] sm:aspect-[4/5]' : 'aspect-[3/4]'}`}>
+        <img src={p.img} alt={p.name} loading="lazy" decoding="async" className={`w-full h-full transition duration-700 group-hover:scale-[1.06] ${featured ? 'object-cover' : 'object-contain'}`} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300" />
         <div aria-hidden className="pointer-events-none absolute inset-2 rounded-xl ring-1 ring-inset ring-[#e8c66a]/60 z-[2]" />
         <span aria-hidden className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-[#c9a44a] rounded-tl-lg z-[2]" />
@@ -93,63 +93,45 @@ function ProductCard({ p, index }: { p: LiveProduct; index: number }) {
         <h3 className="font-display font-semibold text-[13.5px] sm:text-[15.5px] leading-snug line-clamp-2 text-black tracking-tight min-h-[38px] sm:min-h-[42px]">{p.name}</h3>
         <div className="flex flex-wrap gap-1 mt-1.5">
           <span className="text-[10px] sm:text-[10.5px] font-bold text-[#3d2b36] bg-[#faf3ea] border border-[#c9a44a]/40 rounded-full px-2 py-0.5 sm:py-1 truncate max-w-full">{p.fabric}</span>
-          {savePct > 0 && <span className="text-[10px] sm:text-[10.5px] font-black text-white bg-emerald-600 rounded-full px-2 py-0.5 sm:py-1">SAVE {savePct}%</span>}
+          {p.colors?.[0] && (
+            <span className="inline-flex items-center gap-1 text-[10px] sm:text-[10.5px] font-bold text-[#3d2b36] bg-white border border-black/10 rounded-full px-2 py-0.5 sm:py-1">
+              <span className="w-2.5 h-2.5 rounded-full ring-1 ring-black/15" style={{ background: colorHex(p.colors[0]) }} /> {p.colors[0]}
+            </span>
+          )}
         </div>
         <p className="text-[11.5px] sm:text-[12px] text-neutral-500 mt-1.5 leading-snug sm:leading-relaxed line-clamp-2">{p.desc}</p>
         <div className="flex items-center gap-1 text-xs font-semibold text-[#8a6d00] mt-1.5">
           <Star size={12} className="fill-[#c9960a] text-[#c9960a]" /> {p.rating}
           <span className="text-[#8a7584] font-normal">({p.reviews})</span>
-          {buyOnly
-            ? <span className="ml-auto text-[9.5px] sm:text-[10px] font-black text-white bg-[#641629] rounded-full px-2 py-0.5">BUY ONLY</span>
-            : <span className="ml-auto text-[9.5px] sm:text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2 py-0.5">1-day</span>}
+          <span className="ml-auto text-[9.5px] sm:text-[10px] font-black text-white bg-[#641629] rounded-full px-2 py-0.5">BUY ONLY</span>
         </div>
         <div className="hairline-premium my-1.5 sm:my-2" />
-        {buyOnly ? (
-          <div className="rounded-lg sm:rounded-xl border border-[#641629]/25 bg-[#641629]/[.05] px-1 py-1 sm:py-1.5 text-center min-w-0 overflow-hidden mt-auto">
-            <span className="block text-[7.5px] sm:text-[8.5px] font-black tracking-[0.06em] text-[#641629] whitespace-nowrap">BUY · YOURS FOREVER</span>
-            <b className="block font-display text-[13px] sm:text-[16px] text-[#641629] tabular-nums leading-tight truncate">₹{buyPrice.toLocaleString('en-IN')}</b>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-1 sm:gap-1.5 mt-auto">
-            <div className="rounded-lg sm:rounded-xl border border-[#c9a44a]/60 bg-gradient-to-b from-[#fdf6e3] to-[#f5e3ae] px-1 py-1 sm:py-1.5 text-center min-w-0 overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,.7)]">
-              <span className="block text-[7.5px] sm:text-[8.5px] font-black tracking-[0.06em] text-[#8a6d1f] whitespace-nowrap">RENT · 1-DAY</span>
-              <b className="block font-display text-[13px] sm:text-[16px] text-[#4d0f1f] tabular-nums leading-tight truncate">₹{price.toLocaleString('en-IN')}</b>
-            </div>
-            <div className="rounded-lg sm:rounded-xl border border-[#641629]/25 bg-[#641629]/[.05] px-1 py-1 sm:py-1.5 text-center min-w-0 overflow-hidden">
-              <span className="block text-[7.5px] sm:text-[8.5px] font-black tracking-[0.06em] text-[#641629] whitespace-nowrap">BUY</span>
-              <b className="block font-display text-[13px] sm:text-[16px] text-[#641629] tabular-nums leading-tight truncate">₹{buyPrice.toLocaleString('en-IN')}</b>
-            </div>
-          </div>
-        )}
-        {buyOnly
-          ? <p className="text-[10.5px] sm:text-[11.5px] font-bold text-[#641629] mt-1 sm:mt-1.5 leading-snug">Buy only · no rent, no return, no deposit</p>
-          : <p className="text-[10.5px] sm:text-[11.5px] font-bold text-[#8a6d1f] mt-1 sm:mt-1.5 leading-snug">Rent + ₹{refundableExtra(price).toLocaleString('en-IN')} refundable ({getRefundablePct()}%) · Buy no return</p>}
-        {freeDandiya && !buyOnly && <p className="text-[10.5px] sm:text-[11.5px] font-black text-emerald-700 mt-0.5">✓ FREE Dandiya</p>}
-        {buyOnly ? (
-          <div className="grid grid-cols-1 gap-1 sm:gap-1.5 mt-1.5 sm:mt-2">
-            <button onClick={(e) => { e.stopPropagation(); if (!soldOut) setQuickView(p.id, 'buy'); }}
-              disabled={soldOut}
-              className="inline-flex items-center justify-center gap-1 text-[#f7ead0] text-[12px] sm:text-[12.5px] font-bold rounded-full py-2.5 px-1 bg-gradient-to-b from-[#2b141b] to-[#1c0d12] ring-1 ring-[#c9a44a]/40 shadow-[0_12px_22px_-12px_rgba(34,17,20,.55)] hover:brightness-125 transition disabled:opacity-40 whitespace-nowrap">
-              <ShoppingBasket size={13} className="shrink-0" /> {soldOut ? 'Stock out' : 'Buy'}
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-1 sm:gap-1.5 mt-1.5 sm:mt-2">
-            <button onClick={(e) => { e.stopPropagation(); if (!soldOut) setQuickView(p.id, 'rent'); }}
-              disabled={soldOut}
-              className="inline-flex items-center justify-center gap-1 text-white text-[12px] sm:text-[12.5px] font-bold rounded-full py-2.5 px-1 bg-[#1e7a45] shadow-[0_12px_22px_-12px_rgba(30,122,69,.6)] hover:brightness-110 transition disabled:opacity-40 whitespace-nowrap">
-              <ShoppingBasket size={13} className="shrink-0" /> {soldOut ? 'Stock out' : 'Rent'}
-            </button>
-            <button onClick={(e) => { e.stopPropagation(); if (!soldOut) setQuickView(p.id, 'buy'); }}
-              disabled={soldOut}
-              className="inline-flex items-center justify-center gap-1 text-[#f7ead0] text-[12px] sm:text-[12.5px] font-bold rounded-full py-2.5 px-1 bg-gradient-to-b from-[#2b141b] to-[#1c0d12] ring-1 ring-[#c9a44a]/40 shadow-[0_12px_22px_-12px_rgba(34,17,20,.55)] hover:brightness-125 transition disabled:opacity-40 whitespace-nowrap">
-              <ShoppingBasket size={13} className="shrink-0" /> {soldOut ? 'Stock out' : 'Buy'}
-            </button>
-          </div>
-        )}
+        <div className="rounded-lg sm:rounded-xl border border-[#641629]/25 bg-[#641629]/[.05] px-1 py-1 sm:py-1.5 text-center min-w-0 overflow-hidden mt-auto">
+          <span className="block text-[7.5px] sm:text-[8.5px] font-black tracking-[0.06em] text-[#641629] whitespace-nowrap">BUY · YOURS FOREVER</span>
+          <b className="block font-display text-[13px] sm:text-[16px] text-[#641629] tabular-nums leading-tight truncate">₹{price.toLocaleString('en-IN')}</b>
+        </div>
+        <p className="text-[10.5px] sm:text-[11.5px] font-bold text-[#641629] mt-1 sm:mt-1.5 leading-snug">Free delivery · no return needed</p>
+        {freeDandiya && <p className="text-[10.5px] sm:text-[11.5px] font-black text-emerald-700 mt-0.5">✓ FREE Dandiya</p>}
+        <div className="grid grid-cols-2 gap-1 sm:gap-1.5 mt-1.5 sm:mt-2">
+          <button onClick={(e) => { e.stopPropagation(); if (!soldOut) setQuickView(p.id, 'buy'); }}
+            disabled={soldOut}
+            className="inline-flex items-center justify-center gap-1 text-[#f7ead0] text-[12px] sm:text-[12.5px] font-bold rounded-full py-2.5 px-1 bg-gradient-to-b from-[#2b141b] to-[#1c0d12] ring-1 ring-[#c9a44a]/40 shadow-[0_12px_22px_-12px_rgba(34,17,20,.55)] hover:brightness-125 transition disabled:opacity-40 whitespace-nowrap">
+            <ShoppingBasket size={13} className="shrink-0" /> {soldOut ? 'Stock out' : 'Buy now'}
+          </button>
+          <button onClick={(e) => { e.stopPropagation(); if (!soldOut) addToCart(p.id, sizes0(p), 'buy'); }}
+            disabled={soldOut}
+            className="inline-flex items-center justify-center gap-1 text-[#641629] text-[12px] sm:text-[12.5px] font-bold rounded-full py-2.5 px-1 bg-white border border-[#641629]/35 hover:bg-[#641629] hover:text-white transition disabled:opacity-40 whitespace-nowrap">
+            <ShoppingBag size={13} className="shrink-0" /> Add to Bag
+          </button>
+        </div>
       </div>
     </div>
   );
+}
+
+/** Default size — product ki pehli available size */
+function sizes0(p: Product): string {
+  return (p.sizes?.[0] ?? 'M');
 }
 
 function SingleCard({ item, index = 0 }: { item: SingleItem; index?: number }) {

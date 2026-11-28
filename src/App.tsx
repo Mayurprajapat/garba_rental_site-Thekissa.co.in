@@ -15,6 +15,8 @@ const TermsPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m.T
 const PrivacyPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m.PrivacyPage })));
 const RefundsPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m.RefundsPage })));
 const TrackPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m.TrackPage })));
+const TryOnPage = lazy(() => import('./pages/TryOn'));
+const WardrobePage = lazy(() => import('./pages/Wardrobe'));
 
 function PageLoader() {
   return (
@@ -62,6 +64,8 @@ export default function App() {
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/refunds" element={<RefundsPage />} />
             <Route path="/track" element={<TrackPage />} />
+            <Route path="/tryon" element={<TryOnPage />} />
+            <Route path="/wardrobe" element={<WardrobePage />} />
           <Route path="*" element={
             <div className="min-h-screen grid place-items-center bg-[#fdf9f0] p-6 text-center">
               <div>

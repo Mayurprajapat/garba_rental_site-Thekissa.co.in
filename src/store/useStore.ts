@@ -31,7 +31,12 @@ interface Store {
   category: Category | 'all';
   search: string;
   sort: 'pop' | 'low' | 'high' | 'rating';
+  minPrice: number;
   maxPrice: number;
+  /** Active colour filters (swatches) */
+  colors: string[];
+  /** Men's / Women's collection switch */
+  gender: 'women' | 'men';
   quickView: string | null;
   quickViewMode: 'rent' | 'buy';
   cartOpen: boolean;
@@ -45,7 +50,11 @@ interface Store {
   setCategory: (c: Category | 'all') => void;
   setSearch: (s: string) => void;
   setSort: (s: Store['sort']) => void;
+  setMinPrice: (n: number) => void;
   setMaxPrice: (n: number) => void;
+  setPriceRange: (min: number, max: number) => void;
+  setColors: (c: string[]) => void;
+  setGender: (g: 'women' | 'men') => void;
   setQuickView: (id: string | null, mode?: 'rent' | 'buy') => void;
   setCartOpen: (b: boolean) => void;
   setEventDate: (d: string) => void;
@@ -71,7 +80,10 @@ export const useStore = create<Store>()(
       category: 'all',
       search: '',
       sort: 'pop',
+      minPrice: 0,
       maxPrice: 4000,
+      colors: [],
+      gender: 'women',
       quickView: null,
       quickViewMode: 'rent',
       cartOpen: false,
@@ -85,7 +97,11 @@ export const useStore = create<Store>()(
       setCategory: (category) => set({ category }),
       setSearch: (search) => set({ search }),
       setSort: (sort) => set({ sort }),
+      setMinPrice: (minPrice) => set({ minPrice }),
       setMaxPrice: (maxPrice) => set({ maxPrice }),
+      setPriceRange: (minPrice, maxPrice) => set({ minPrice, maxPrice }),
+      setColors: (colors) => set({ colors }),
+      setGender: (gender) => set({ gender }),
       setQuickView: (quickView, mode) => set(() => ({ quickView, quickViewMode: mode ?? 'rent' })),
       setCartOpen: (cartOpen) => set({ cartOpen }),
       setEventDate: (eventDate) => set({ eventDate }),

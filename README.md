@@ -1,32 +1,48 @@
-# React + TypeScript + Vite
+# Garba Rental Website - Frontend Redesign
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Project Overview
+This is a modern, high‑fashion e‑commerce frontend redesign built with **Next.js 13 (App Router)**, **Tailwind CSS**, **React**, and **Zustand** for state management. The design follows a clean, minimalistic editorial look with glassmorphism, generous whitespace, and a bento‑grid product showcase.
 
-Currently, two official plugins are available:
+## Features Implemented
+1. **Modern UI/UX** – Clean minimalism, bold typography, generous whitespace, subtle glassmorphism, smooth hover transitions.
+2. **OTP‑Based Login** – 6‑digit OTP flow with resend countdown, auto‑focus, and smooth session handling.
+3. **Buy‑Only Storefront** – No rental options; only “Buy Now” / “Add to Bag”.
+4. **Swipe Navigation** – Swipe between Men’s and Women’s collections with smooth animated transitions.
+5. **Smart Filters** – Interactive price range slider with preset chips and visual color swatches.
+6. **Delivery Options** – 60‑Minute Express (pincode check + ETA badge) and Scheduled Delivery (date‑picker + time‑slot selector).
+6. **Interactive 3D Try‑On** – Built with `<model-viewer>` showing a rotatable 360° human model; users can select tops, bottoms, outerwear.
+7. **Personal Wardrobe** – Save items, group into custom outfits, and preview saved looks on the 3D model.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Technology Stack
+- **Framework:** Next.js 13 (App Router)
+- **Styling:** Tailwind CSS (v3) + Headless UI
+- **State Management:** Zustand (lightweight global store)
+- **3D Viewer:** `<model-viewer>` (Web Component) – no extra heavy three‑js boilerplate
+- **Styling Details:** Custom hook `useHover` for hover effects, responsive design, mobile‑first approach
+- **Mock API:** All backend calls are mocked; placeholders indicate where real APIs should be integrated later.
 
-## React Compiler
+## Getting Started
+```bash
+# 1. Install dependencies
+npm install
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+# 2. Run development server
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The app will be available at `http://localhost:3000`.
+
+## Project Structure Highlights
+- `app/` – Next.js 13 App Router pages and layout.
+- `components/` – Reusable UI components (OTP, SwipeNav, Filters, ProductCard, etc.).
+- `components/hooks/` – Custom hooks (e.g., `useHover`).
+- `components/context/` – Zustand stores (`WardrobeContext`, `AuthProvider`).
+- `styles/` – Global CSS (`globals.css`) with Tailwind directives.
+
+## Next Steps
+- Replace mock API calls with real backend endpoints (OTP service, delivery slots, 3D asset URLs).
+- Integrate actual 3D model files (GLTF/GLB) for the try‑on studio.
+- Implement cart/bag functionality and checkout flow.
+- Add accessibility improvements and SEO optimizations.
+
+Feel free to explore the codebase and extend the features as needed!
