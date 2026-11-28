@@ -1,0 +1,16 @@
+{
+  "/_app": "pages/_app.js",
+  "/AgentDeliver": "pages/AgentDeliver.js",
+  "/Admin": "pages/Admin.js",
+  "/_error": "pages/_error.js",
+  "/CustomerTrack": "pages/CustomerTrack.js",
+  "/Home": "pages/Home.js",
+  "/Wardrobe": "pages/Wardrobe.js",
+  "/TryOn": "pages/TryOn.js",
+  "/admin/Charts": "pages/admin/Charts.js",
+  "/admin/Insights": "pages/admin/Insights.js",
+  "/admin/WebsitePanel": "pages/admin/WebsitePanel.js",
+  "/admin/DeliveriesPanel": "pages/admin/DeliveriesPanel.js",
+  "/Legal": "pages/Legal.js",
+  "/_document": "pages/_document.js"
+}
