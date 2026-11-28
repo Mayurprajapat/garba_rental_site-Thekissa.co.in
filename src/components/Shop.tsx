@@ -3,8 +3,8 @@ import { Gem, Heart, Search, SearchX, ShoppingBag, ShoppingBasket, SlidersHorizo
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { lookFor, spinFramesFor, type Product } from '../data/products';
 import type { LiveProduct } from '../lib/ProductsContext';
-import { categoriesEvent, dressInTile, getCategories, isBuyOnly, isBuyOnlySingle, isOutfit, itemInTile, type ShopCategory } from '../lib/categories';
-import { swatchesFor } from '../lib/colors';
+import { categoriesEvent, dressInTile, getCategories, isOutfit, itemInTile, type ShopCategory } from '../lib/categories';
+import { colorHex, swatchesFor } from '../lib/colors';
 import { itemImgFor } from '../lib/items';
 import { useProducts } from '../lib/ProductsContext';
 import { getSiteContent, useSiteVersion } from '../lib/siteContent';
@@ -139,7 +139,6 @@ function SingleCard({ item, index = 0 }: { item: SingleItem; index?: number }) {
   const setQuickView = useStore((s) => s.setQuickView);
   const { products } = useProducts();
   const parent = products.find((x) => x.id === item.productId);
-  const buyOnly = isBuyOnlySingle(item.name, parent ?? undefined);
 
   return (
     <div className="card card-hover card-shine card-glow-border group h-full overflow-hidden flex flex-col !rounded-[18px] ring-1 ring-[#c9a44a]/30 hover:ring-[#c9a44a]/70" style={{ '--glow-delay': `${-((index % 6) * 1.08)}s` } as CSSProperties}>
@@ -147,25 +146,26 @@ function SingleCard({ item, index = 0 }: { item: SingleItem; index?: number }) {
         <img src={item.img} alt={item.name} loading="lazy" decoding="async" className="w-full h-full object-contain transition duration-700 group-hover:scale-[1.06]" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300" />
         <div aria-hidden className="pointer-events-none absolute inset-2 rounded-xl ring-1 ring-inset ring-[#e8c66a]/60 z-[1]" />
-        <span className="absolute top-3 left-3 z-[2] bg-gradient-to-br from-[#f0d78c] to-[#c9a44a] text-[#1a0f1e] text-[10px] font-black tracking-[0.1em] rounded-full px-2.5 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,.5)]">{buyOnly ? 'BUY ONLY' : 'ONLY ITEM'}</span>
+        <span className="absolute top-3 left-3 z-[2] bg-gradient-to-br from-[#f0d78c] to-[#c9a44a] text-[#1a0f1e] text-[10px] font-black tracking-[0.1em] rounded-full px-2.5 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,.5)]">BUY ONLY</span>
       </div>
       <div className="p-3 sm:p-3.5 flex flex-col flex-1">
         <div className="flex items-center gap-1 text-xs font-semibold text-[#8a6d00]">
           <Gem size={12} className="text-[#c9960a]" />
-          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2 py-0.5">Without dress · One-size</span>
+          <span className="text-[10px] font-bold text-[#641629] bg-[#641629]/[.06] border border-[#641629]/20 rounded-full px-2 py-0.5">One-size · buy alone</span>
         </div>
         <h3 className="font-display font-semibold text-[14.5px] sm:text-[15.5px] leading-snug mt-1.5 line-clamp-2 text-black tracking-tight min-h-[42px]">{item.name}</h3>
-        <p className="text-[12px] text-neutral-500 mt-2 leading-relaxed line-clamp-2">{buyOnly ? 'Buy alone — yours forever, no return needed.' : 'Rent alone — wear with any look, no dress needed.'}</p>
+        <p className="text-[12px] text-neutral-500 mt-2 leading-relaxed line-clamp-2">Buy alone — yours forever, no return needed.</p>
         <div className="hairline-premium my-2" />
         <div className="flex items-baseline gap-2 mt-auto">
           <b className="font-display text-[19px] sm:text-[20px] text-[#641629] tabular-nums leading-none">₹{item.price.toLocaleString('en-IN')}</b>
-          <span className="text-[11.5px] font-semibold text-neutral-500">{buyOnly ? 'buy' : 'rent'}</span>
+          <span className="text-[11.5px] font-semibold text-neutral-500">buy</span>
         </div>
-        <button onClick={() => addToCart(item.productId, 'One-size', buyOnly ? 'buy' : '1day', undefined, { name: item.name, price: item.price, img: item.img })}
+        <button onClick={() => addToCart(item.productId, 'One-size', 'buy', undefined, { name: item.name, price: item.price, img: item.img })}
           className="mt-3 w-full inline-flex items-center justify-center gap-2 text-white text-[13px] font-bold rounded-full py-2.5 bg-[#221114] shadow-[0_12px_22px_-12px_rgba(34,17,20,.55)] hover:brightness-125 hover:-translate-y-px active:translate-y-0 transition">
-          <ShoppingBasket size={14} /> {buyOnly ? 'Buy Only This' : 'Rent Only This'}
+          <ShoppingBag size={14} /> Add to Bag
         </button>
-        <button onClick={() => setQuickView(item.productId)} className="mt-1.5 text-[12px] font-semibold text-neutral-400 hover:text-[#641629] transition">View dress →</button>
+        <button onClick={() => setQuickView(item.productId, 'buy')} className="mt-1.5 text-[12px] font-semibold text-neutral-400 hover:text-[#641629] transition">View look →</button>
+        {parent && <span className="sr-only">{parent.name}</span>}
       </div>
     </div>
   );
@@ -179,7 +179,12 @@ export default function Shop() {
   const sort = useStore((s) => s.sort);
   const setSort = useStore((s) => s.setSort);
   const maxPrice = useStore((s) => s.maxPrice);
-  const setMaxPrice = useStore((s) => s.setMaxPrice);
+  const minPrice = useStore((s) => s.minPrice);
+  const setPriceRange = useStore((s) => s.setPriceRange);
+  const colors = useStore((s) => s.colors);
+  const setColors = useStore((s) => s.setColors);
+  const gender = useStore((s) => s.gender);
+  const setGender = useStore((s) => s.setGender);
   const activeCat = useStore((s) => s.activeCat);
   const setActiveCat = useStore((s) => s.setActiveCat);
   const wishOnly = useStore((s) => s.wishOnly);
@@ -229,7 +234,12 @@ export default function Shop() {
       // All Outfits = sirf outfits — Jewellery / Blouse bahar (wo apni tile me dikhenge)
       l = l.filter((p) => isOutfit(p));
     }
-    l = l.filter((p) => (isBuyOnly(p) ? p.buy : p.rent1) <= maxPrice);
+    // Men's / Women's collection switch
+    l = l.filter((p) => (gender === 'women' ? p.category !== 'men' : p.category === 'men' || p.category === 'combo'));
+    // Buy-only price band (min–max)
+    l = l.filter((p) => p.buy >= minPrice && p.buy <= maxPrice);
+    // Colour swatches
+    if (colors.length) l = l.filter((p) => (p.colors ?? []).some((c) => colors.includes(c)));
     if (search.trim()) {
       const words = search.toLowerCase().split(/\s+/).filter(Boolean);
       l = l.filter((p) => {
@@ -237,13 +247,19 @@ export default function Shop() {
         return words.every((w) => hay.includes(w));
       });
     }
-    if (sort === 'low') l = [...l].sort((a, b) => (isBuyOnly(a) ? a.buy : a.rent1) - (isBuyOnly(b) ? b.buy : b.rent1));
-    if (sort === 'high') l = [...l].sort((a, b) => (isBuyOnly(b) ? b.buy : b.rent1) - (isBuyOnly(a) ? a.buy : a.rent1));
+    if (sort === 'low') l = [...l].sort((a, b) => a.buy - b.buy);
+    if (sort === 'high') l = [...l].sort((a, b) => b.buy - a.buy);
     if (sort === 'rating') l = [...l].sort((a, b) => b.rating - a.rating);
     if (wishOnly) l = l.filter((p) => wishlist.includes(p.id));
     return l;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [PRODUCTS, activeCat, search, sort, maxPrice, wishOnly, wishlist, siteV]);
+  }, [PRODUCTS, activeCat, search, sort, minPrice, maxPrice, colors, gender, wishOnly, wishlist, siteV]);
+
+  // Har gender ki collection size — swipe switch par count
+  const genderCounts = useMemo(() => ({
+    women: PRODUCTS.filter((p) => p.category !== 'men').length,
+    men: PRODUCTS.filter((p) => p.category === 'men' || p.category === 'combo').length,
+  }), [PRODUCTS, siteV]);
 
   // Item mode — ONLY single-rent items (no dress mix). Tile rule: parent dress par
   // tags tick hain to wahi final, warna item naam se keyword match.
@@ -255,15 +271,61 @@ export default function Shop() {
       const parent = PRODUCTS.find((p) => p.id === it.productId);
       return itemInTile(it.name, parent ?? {}, tile);
     });
-    items = items.filter((it) => it.price <= maxPrice);
+    items = items.filter((it) => it.price >= minPrice && it.price <= maxPrice);
+    // Colour filter — single items parent product ke colours se match hote hain
+    if (colors.length) {
+      items = items.filter((it) => {
+        const parent = PRODUCTS.find((p) => p.id === it.productId);
+        return (parent?.colors ?? []).some((c) => colors.includes(c));
+      });
+    }
     if (wishOnly) items = items.filter((it) => wishlist.includes(it.productId));
     if (sort === 'low') items = [...items].sort((a, b) => a.price - b.price);
     if (sort === 'high') items = [...items].sort((a, b) => b.price - a.price);
     return items;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [PRODUCTS, activeCat, maxPrice, sort, isItemMode, wishOnly, wishlist, siteV]);
+  }, [PRODUCTS, activeCat, minPrice, maxPrice, colors, sort, isItemMode, wishOnly, wishlist, siteV]);
 
-  const activeFilters = (maxPrice < 4000 ? 1 : 0) + (sort !== 'pop' ? 1 : 0) + (wishOnly ? 1 : 0);
+  // Price bounds + presets + colour swatches (sab products se)
+  const bounds = useMemo(() => {
+    const buys = PRODUCTS.map((p) => p.buy);
+    const lo = Math.floor(Math.min(...buys, 999) / 100) * 100;
+    const hi = Math.ceil(Math.max(...buys, 4000) / 100) * 100;
+    return { min: lo, max: hi };
+  }, [PRODUCTS, siteV]);
+
+  const range: PriceRange = {
+    min: Math.min(Math.max(minPrice, bounds.min), bounds.max - 100),
+    max: Math.max(Math.min(maxPrice, bounds.max), bounds.min + 100),
+  };
+
+  const presets = useMemo(() => {
+    const { min, max } = bounds;
+    const quarter = Math.round((max - min) / 4 / 100) * 100;
+    return [
+      { label: 'All prices', range: { min, max } },
+      { label: `Under ₹${(min + quarter).toLocaleString('en-IN')}`, range: { min, max: min + quarter } },
+      { label: `₹${(min + quarter).toLocaleString('en-IN')} – ₹${(min + quarter * 2).toLocaleString('en-IN')}`, range: { min: min + quarter, max: min + quarter * 2 } },
+      { label: `₹${(min + quarter * 2).toLocaleString('en-IN')}+`, range: { min: min + quarter * 2, max } },
+    ];
+  }, [bounds]);
+
+  const swatches = useMemo(() => swatchesFor(PRODUCTS.flatMap((p) => p.colors ?? [])), [PRODUCTS, siteV]);
+
+  const activeFilters =
+    (range.min > bounds.min || range.max < bounds.max ? 1 : 0) +
+    (colors.length ? 1 : 0) +
+    (sort !== 'pop' ? 1 : 0) +
+    (wishOnly ? 1 : 0);
+
+  const resetFilters = () => {
+    setPriceRange(bounds.min, bounds.max);
+    setColors([]);
+    setSort('pop');
+    setSearch('');
+    clearCat();
+    setWishOnly(false);
+  };
 
   // Har tile me kitne designs/items hain — tile par hi dikhta hai
   const tileCounts = useMemo(() => {
@@ -292,7 +354,7 @@ export default function Shop() {
             </h2>
           </div>
           <p className="text-[12.5px] text-neutral-400 sm:ml-auto">
-            Finishing & deposit included · {loading ? 'Updating…' : live ? 'Live availability' : 'Ready to book'}
+            Buy only · Free shipping · {loading ? 'Updating…' : live ? 'Live stock' : 'Ready to dispatch'}
           </p>
         </div>
       </div>
@@ -338,7 +400,7 @@ export default function Shop() {
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <div className="chip-gold shrink-0">1-day rental</div>
+            <div className="chip-gold shrink-0">Buy only</div>
             <div className="flex flex-1 items-center gap-1.5 bg-white border border-black/10 rounded-full pl-3 pr-1 py-1 focus-within:border-[#641629]/60 transition min-w-0">
               <Search size={14} className="text-black/35 shrink-0" />
               <input id="shop-search" value={search} onChange={(e) => setSearch(e.target.value)}
@@ -381,76 +443,100 @@ export default function Shop() {
           )}
 
           {showFilters && (
-            <div className="flex flex-wrap items-center gap-3 bg-black/[.03] ring-1 ring-black/5 rounded-2xl px-4 py-3">
-              <select value={sort} onChange={(e) => setSort(e.target.value as never)} className="input-pro !w-auto !py-1.5 text-[12.5px]">
-                <option value="pop">Most popular</option>
-                <option value="low">Price: low to high</option>
-                <option value="high">Price: high to low</option>
-                <option value="rating">Top rated</option>
-              </select>
-              <label className="flex items-center gap-2 text-[12.5px] text-neutral-500 font-semibold">
-                Max <b className="text-black">₹{maxPrice.toLocaleString('en-IN')}</b>
-                <input type="range" min={299} max={Math.max(4000, ...PRODUCTS.map((p) => (isBuyOnly(p) ? p.buy : p.rent1)))} step={100} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="w-32 accent-black" aria-label="Maximum price" />
-              </label>
-              {activeFilters > 0 && (
-                <button onClick={() => { setMaxPrice(4000); setSort('pop'); setSearch(''); clearCat(); setWishOnly(false); }} className="text-[12px] font-semibold text-black underline underline-offset-2">Clear all</button>
-              )}
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-3 bg-black/[.03] ring-1 ring-black/5 rounded-2xl px-4 py-3">
+                <select value={sort} onChange={(e) => setSort(e.target.value as never)} className="input-pro !w-auto !py-1.5 text-[12.5px]">
+                  <option value="pop">Most popular</option>
+                  <option value="low">Price: low to high</option>
+                  <option value="high">Price: high to low</option>
+                  <option value="rating">Top rated</option>
+                </select>
+                {activeFilters > 0 && (
+                  <button onClick={resetFilters} className="text-[12px] font-semibold text-black underline underline-offset-2">Clear all</button>
+                )}
+              </div>
+              {/* Smart filters — min–max price + colour swatches */}
+              <FilterBar
+                bounds={bounds}
+                range={range}
+                onRange={(r) => setPriceRange(r.min, r.max)}
+                presets={presets}
+                colors={swatches}
+                activeColors={colors}
+                onColors={setColors}
+                onReset={resetFilters}
+                activeCount={activeFilters}
+              />
             </div>
           )}
         </div>
       </div>
 
       <div className="container-x py-4">
-        {loading && (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3" aria-hidden>
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="card overflow-hidden">
-                <div className="aspect-[3/4] bg-[#f0e8e2] animate-pulse" />
-                <div className="p-3.5 space-y-2">
-                  <div className="h-3.5 rounded-full bg-[#f0e8e2] animate-pulse w-3/4" />
-                  <div className="h-5 rounded-full bg-[#f0e8e2] animate-pulse w-1/2" />
-                  <div className="h-9 rounded-full bg-[#f0e8e2] animate-pulse" />
+        <GenderSwipe value={gender} onChange={setGender} womenCount={genderCounts.women} menCount={genderCounts.men}>
+          {loading && (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3" aria-hidden>
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="card overflow-hidden">
+                  <div className="aspect-[3/4] bg-[#f0e8e2] animate-pulse" />
+                  <div className="p-3.5 space-y-2">
+                    <div className="h-3.5 rounded-full bg-[#f0e8e2] animate-pulse w-3/4" />
+                    <div className="h-5 rounded-full bg-[#f0e8e2] animate-pulse w-1/2" />
+                    <div className="h-9 rounded-full bg-[#f0e8e2] animate-pulse" />
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
-        {isItemMode ? (
-          <>
-            <motion.div layout className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
-              <AnimatePresence mode="popLayout">
-                {itemList.map((it, i) => (
-                  <SingleCard key={it.name} item={it} index={i} />
-                ))}
-              </AnimatePresence>
-            </motion.div>
-            {itemList.length === 0 && !loading && (
-              <div className="text-center py-10">
-                <span className="mx-auto w-14 h-14 rounded-full bg-[#641629]/[.06] grid place-items-center"><Gem size={22} className="text-[#641629]" /></span>
-                <p className="font-display font-semibold text-lg mt-4">No items in this category yet</p>
-                <button onClick={() => { clearCat(); setSearch(''); setMaxPrice(4000); setWishOnly(false); }} className="btn-primary mt-4 !py-2.5 !text-[13px]">Show all</button>
-              </div>
-            )}
-          </>
-        ) : (
-          <>
-            <motion.div layout className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3">
-              <AnimatePresence mode="popLayout">
-                {list.map((p, i) => (
-                  <ProductCard key={p.id} p={p} index={i} />
-                ))}
-              </AnimatePresence>
-            </motion.div>
-            {list.length === 0 && !loading && (
-              <div className="text-center py-10">
-                <span className="mx-auto w-14 h-14 rounded-full bg-[#641629]/[.06] grid place-items-center"><SearchX size={22} className="text-[#641629]" /></span>
-                <p className="font-display font-semibold text-lg mt-4">Nothing found</p>
-                <p className="text-[#6f5b6a] text-[13px] mt-1">Try another search or price.</p>
-                <button onClick={() => { clearCat(); setSearch(''); setMaxPrice(4000); setWishOnly(false); }} className="btn-primary mt-4 !py-2.5 !text-[13px]">Show all</button>
-              </div>
-            )}
-          </>
-        )}
+              ))}
+            </div>
+          )}
+          {isItemMode ? (
+            <>
+              <motion.div layout className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 mt-4">
+                <AnimatePresence mode="popLayout">
+                  {itemList.map((it, i) => (
+                    <SingleCard key={it.name} item={it} index={i} />
+                  ))}
+                </AnimatePresence>
+              </motion.div>
+              {itemList.length === 0 && !loading && (
+                <div className="text-center py-10">
+                  <span className="mx-auto w-14 h-14 rounded-full bg-[#641629]/[.06] grid place-items-center"><Gem size={22} className="text-[#641629]" /></span>
+                  <p className="font-display font-semibold text-lg mt-4">No items in this category yet</p>
+                  <button onClick={resetFilters} className="btn-primary mt-4 !py-2.5 !text-[13px]">Show all</button>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              {/* Bento-grid showcase — pehla har row ka hero piece (2-column) */}
+              <motion.div layout className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 mt-4">
+                <AnimatePresence mode="popLayout">
+                  {list.map((p, i) => (
+                    <ProductCard key={p.id} p={p} index={i} featured={i === 0 || i === 6} />
+                  ))}
+                </AnimatePresence>
+              </motion.div>
+              {list.length === 0 && !loading && (
+                <div className="text-center py-12">
+                  <span className="mx-auto w-14 h-14 rounded-full bg-[#641629]/[.06] grid place-items-center"><SearchX size={22} className="text-[#641629]" /></span>
+                  <p className="font-display font-semibold text-lg mt-4">
+                    {gender === 'men' ? "Men's edit is coming soon" : 'Nothing found'}
+                  </p>
+                  <p className="text-[#6f5b6a] text-[13px] mt-1">
+                    {gender === 'men'
+                      ? 'The men’s collection drops shortly — meanwhile the women’s edit is ready.'
+                      : 'Try another search, colour or price band.'}
+                  </p>
+                  <div className="flex flex-wrap gap-2 justify-center mt-4">
+                    <button onClick={resetFilters} className="btn-primary !py-2.5 !text-[13px]">Reset filters</button>
+                    {gender === 'men' && (
+                      <button onClick={() => setGender('women')} className="btn-outline-dark !py-2.5 !text-[13px]">View Women&apos;s edit</button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </GenderSwipe>
         <p className="text-center text-xs text-[#8a7584] mt-4">{getSiteContent().shopNote}</p>
       </div>
     </section>

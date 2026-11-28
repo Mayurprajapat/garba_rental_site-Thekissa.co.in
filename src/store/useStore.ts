@@ -81,7 +81,7 @@ export const useStore = create<Store>()(
       search: '',
       sort: 'pop',
       minPrice: 0,
-      maxPrice: 4000,
+      maxPrice: 99999,
       colors: [],
       gender: 'women',
       quickView: null,

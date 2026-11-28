@@ -202,7 +202,7 @@ export default function WardrobePage() {
                               className="inline-flex items-center justify-center gap-1.5 rounded-full py-2.5 text-[12.5px] font-bold bg-[#1c0d12] text-white disabled:opacity-40 hover:brightness-125 transition">
                               <Eye size={14} /> Preview in 3D
                             </button>
-                            <button onClick={() => setAddTo(null) && navigate('/#shop')}
+                            <button onClick={() => { setAddTo(null); navigate('/#shop'); }}
                               className="inline-flex items-center justify-center gap-1.5 rounded-full py-2.5 text-[12.5px] font-bold border border-black/15 hover:border-black transition">
                               <Plus size={14} /> Add pieces
                             </button>
