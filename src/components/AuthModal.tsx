@@ -1,105 +1,107 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { KeyRound, Loader2, LogOut, Mail, ShieldCheck, Smartphone, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { isValidHandle, normalizeHandle, resendCooldownLeft, shortName, useAuth, type AuthChannel } from '../lib/auth';
+import { KeyRound, Loader2, LogOut, Mail, ShieldCheck, UserRound, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { isValidEmail, shortName, useAuth } from '../lib/auth';
 
-/**
- * OTP login modal — Phone/Email → 6-digit code → session.
- * 6 boxes auto-focus + paste support + backspace navigation,
- * resend 30s countdown, validation states, smooth open/close.
- */
+type AuthView = 'signin' | 'signup' | 'forgot' | 'recovery';
+
 export default function AuthModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { user, ticket, busy, error, sendOtp, resendOtp, verify, logout, setError } = useAuth();
-  const [channel, setChannel] = useState<AuthChannel>('phone');
-  const [handle, setHandle] = useState('');
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
-  const [cooldown, setCooldown] = useState(0);
-  const [ok, setOk] = useState(false);
-  const refs = useRef<(HTMLInputElement | null)[]>([]);
+  const { user, busy, error, passwordRecovery, signIn, signUp, requestPasswordReset, updatePassword, logout, setError } = useAuth();
+  const [view, setView] = useState<AuthView>('signin');
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [notice, setNotice] = useState('');
+  const [signedInSuccess, setSignedInSuccess] = useState(false);
+  const emailRef = useRef<HTMLInputElement | null>(null);
+  const newPasswordRef = useRef<HTMLInputElement | null>(null);
 
-  // Resend countdown tick
-  useEffect(() => {
-    if (!open || !ticket || user) return;
-    const tick = () => setCooldown(resendCooldownLeft(useAuth.getState().ticket));
-    tick();
-    const t = setInterval(tick, 1000);
-    return () => clearInterval(t);
-  }, [open, ticket, user]);
-
-  // Modal open/close — body scroll lock + Escape
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    setTimeout(() => refs.current[0]?.focus(), 120);
-    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [open, onClose]);
 
-  const validIdent = useMemo(() => isValidHandle(channel, normalizeHandle(channel, handle)), [channel, handle]);
-  const codeStr = otp.join('');
+  useEffect(() => {
+    if (!open) return;
+    const timer = window.setTimeout(() => {
+      if (view === 'recovery') newPasswordRef.current?.focus();
+      else emailRef.current?.focus();
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [open, view]);
 
-  const send = async () => {
-    if (!validIdent || busy) return;
-    const sent = await sendOtp(channel, handle);
-    if (sent) { setOtp(['', '', '', '', '', '']); setCooldown(resendCooldownLeft(useAuth.getState().ticket)); setTimeout(() => refs.current[0]?.focus(), 150); }
-  };
-
-  const resend = async () => {
-    if (cooldown > 0 || busy) return;
-    if (await resendOtp()) {
-      setOtp(['', '', '', '', '', '']);
-      setCooldown(resendCooldownLeft(useAuth.getState().ticket));
-      setTimeout(() => refs.current[0]?.focus(), 100);
-    }
-  };
-
-  const onDigit = (i: number, v: string) => {
-    const d = v.replace(/\D/g, '').slice(-1);
-    const next = [...otp];
-    next[i] = d;
-    setOtp(next);
+  const changeView = (next: AuthView) => {
+    setView(next);
+    setNotice('');
+    setPassword('');
+    setConfirmPassword('');
     setError('');
-    if (d && i < 5) refs.current[i + 1]?.focus();
-    // Aakhri digit tak pahunchte hi auto-verify
-    if (d && i === 5 && next.every(Boolean)) void submit(next.join(''));
   };
 
-  const onKey = (i: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && !otp[i] && i > 0) refs.current[i - 1]?.focus();
-    if (e.key === 'ArrowLeft' && i > 0) refs.current[i - 1]?.focus();
-    if (e.key === 'ArrowRight' && i < 5) refs.current[i + 1]?.focus();
-  };
+  const recoveryView = passwordRecovery || view === 'recovery';
 
-  const onPaste = (e: React.ClipboardEvent) => {
-    const txt = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
-    if (!txt) return;
-    e.preventDefault();
-    const next = ['', '', '', '', '', ''].map((_, i) => txt[i] ?? '');
-    setOtp(next);
-    refs.current[Math.min(txt.length, 5)]?.focus();
-    if (txt.length === 6) void submit(txt);
-  };
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (busy) return;
+    setNotice('');
 
-  const submit = async (code: string) => {
-    if (busy || code.length !== 6) return;
-    const done = await verify(code);
-    if (done) {
-      setOk(true);
-      setTimeout(() => { setOk(false); onClose(); }, 850);
+    if (recoveryView) {
+      if (password !== confirmPassword) {
+        setError('The passwords do not match.');
+        return;
+      }
+      if (await updatePassword(password)) {
+        setPassword('');
+        setConfirmPassword('');
+        setView('signin');
+      }
+      return;
     }
-  };
 
-  const reset = () => {
-    const pending = useAuth.getState().ticket;
-    if (pending) {
-      setChannel(pending.channel);
-      setHandle(pending.handle);
+    if (view === 'signin') {
+      if (await signIn(email, password)) {
+        setSignedInSuccess(true);
+        window.setTimeout(() => {
+          setSignedInSuccess(false);
+          onClose();
+        }, 850);
+      }
+      return;
     }
-    useAuth.getState().clearOtpRequest();
-    setOtp(['', '', '', '', '', '']);
-    setError('');
+
+    if (view === 'signup') {
+      const result = await signUp(email, password, name);
+      if (result === 'signed-in') {
+        setSignedInSuccess(true);
+        window.setTimeout(() => {
+          setSignedInSuccess(false);
+          onClose();
+        }, 850);
+      } else if (result === 'confirm-email') {
+        setPassword('');
+        setNotice('Account created. Check your email for a confirmation link, then sign in with your password.');
+        setView('signin');
+      }
+      return;
+    }
+
+    if (view === 'forgot') {
+      if (await requestPasswordReset(email)) {
+        setNotice('If an account exists for this email, password reset instructions have been sent.');
+      }
+      return;
+    }
+
   };
 
   return (
@@ -110,18 +112,54 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
           <motion.div
             initial={{ y: 28, scale: 0.97, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: 20, scale: 0.98, opacity: 0 }}
             transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
-            role="dialog" aria-modal="true" aria-label="Sign in"
+            role="dialog" aria-modal="true" aria-label="Customer account"
             className="relative w-full max-w-[400px] bg-white rounded-[1.5rem] ring-1 ring-black/10 shadow-[0_50px_100px_-40px_rgba(0,0,0,.6)] overflow-hidden"
           >
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#c9a44a] to-transparent" />
             <button onClick={onClose} aria-label="Close" className="absolute top-3.5 right-3.5 w-9 h-9 grid place-items-center rounded-full bg-black/5 hover:bg-black hover:text-white transition z-10"><X size={15} /></button>
 
-            {ok ? (
+            {signedInSuccess ? (
               <div className="p-9 text-center">
                 <span className="mx-auto w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 grid place-items-center"><ShieldCheck size={26} className="text-emerald-600" /></span>
                 <p className="font-display font-black text-xl mt-4">Signed in ✓</p>
                 <p className="text-[13px] text-black/55 mt-1">Welcome to the studio.</p>
               </div>
+            ) : recoveryView ? (
+              <form onSubmit={submit} className="p-6">
+                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-black tracking-[0.14em] uppercase text-[#641629] bg-[#641629]/[.06] border border-[#641629]/15 rounded-full px-3 py-1"><KeyRound size={11} /> Password recovery</span>
+                <h3 className="font-display font-black text-[22px] leading-tight mt-3">Choose a new password</h3>
+                <p className="text-[13px] text-black/55 mt-1">Set a password with at least 8 characters.</p>
+                <label className="block text-[11px] font-bold tracking-wide mt-4">
+                  NEW PASSWORD
+                  <input
+                    ref={newPasswordRef}
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={8}
+                    required
+                    value={password}
+                    onChange={(event) => { setPassword(event.target.value); setError(''); }}
+                    className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-[15px] outline-none focus:border-[#641629] focus:ring-2 focus:ring-[#641629]/15 transition"
+                  />
+                </label>
+                <label className="block text-[11px] font-bold tracking-wide mt-3">
+                  CONFIRM PASSWORD
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    minLength={8}
+                    required
+                    value={confirmPassword}
+                    onChange={(event) => { setConfirmPassword(event.target.value); setError(''); }}
+                    className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-[15px] outline-none focus:border-[#641629] focus:ring-2 focus:ring-[#641629]/15 transition"
+                  />
+                </label>
+                {error && <p role="alert" className="text-[12.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-3">{error}</p>}
+                <button type="submit" disabled={busy || password.length < 8 || !confirmPassword}
+                  className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-[#1c0d12] text-white rounded-full py-3.5 text-[14px] font-bold disabled:opacity-45 transition hover:brightness-125">
+                  {busy ? <><Loader2 size={16} className="animate-spin" /> Updating…</> : 'Update password'}
+                </button>
+              </form>
             ) : user ? (
               <div className="p-6">
                 <div className="flex items-center gap-3">
@@ -134,86 +172,90 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
                 <p className="text-[12.5px] text-black/55 bg-[#faf8f6] border border-black/10 rounded-xl px-3.5 py-2.5 mt-4">
                   You&apos;re signed in — saved items, outfits and orders stay synced on this device.
                 </p>
-                {error && <p className="text-[12.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-3">{error}</p>}
+                {error && <p role="alert" className="text-[12.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-3">{error}</p>}
                 <button onClick={async () => { if (await logout()) onClose(); }} disabled={busy} className="mt-4 w-full inline-flex items-center justify-center gap-2 border border-black/15 rounded-full py-3 text-[13.5px] font-bold hover:bg-black hover:text-white transition disabled:opacity-50">
                   {busy ? <Loader2 size={15} className="animate-spin" /> : <LogOut size={15} />} Sign out
                 </button>
               </div>
-            ) : !ticket ? (
-              <div className="p-6">
-                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-black tracking-[0.14em] uppercase text-[#641629] bg-[#641629]/[.06] border border-[#641629]/15 rounded-full px-3 py-1"><KeyRound size={11} /> Passwordless login</span>
-                <h3 className="font-display font-black text-[22px] leading-tight mt-3">Sign in with a code</h3>
-                <p className="text-[13px] text-black/55 mt-1">No password needed — we send a 6-digit OTP.</p>
-
-                <div className="grid grid-cols-2 gap-1.5 bg-black/[.04] rounded-full p-1 mt-5">
-                  {([['phone', 'Phone', Smartphone], ['email', 'Email', Mail]] as const).map(([c, label, Icon]) => (
-                    <button key={c} onClick={() => { setChannel(c); setError(''); }}
-                      className={`inline-flex items-center justify-center gap-1.5 rounded-full py-2.5 text-[13px] font-bold transition ${channel === c ? 'bg-white shadow-[0_6px_16px_-10px_rgba(0,0,0,.5)] text-black' : 'text-black/50 hover:text-black'}`}>
-                      <Icon size={14} /> {label}
-                    </button>
-                  ))}
-                </div>
-
-                <label className="block text-[11px] font-bold tracking-wide mt-4">
-                  {channel === 'phone' ? 'MOBILE NUMBER' : 'EMAIL ADDRESS'}
-                  <div className="flex items-center gap-2 mt-1.5">
-                    {channel === 'phone' && <span className="text-[14px] font-bold text-black/60 bg-black/[.05] rounded-xl px-3 py-2.5 border border-black/10">+91</span>}
-                    <input
-                      value={handle} autoFocus
-                      onChange={(e) => { setHandle(e.target.value); setError(''); }}
-                      onKeyDown={(e) => e.key === 'Enter' && send()}
-                      inputMode={channel === 'phone' ? 'numeric' : 'email'}
-                      placeholder={channel === 'phone' ? '98765 43210' : 'you@example.com'}
-                      className="flex-1 min-w-0 border border-black/15 rounded-xl px-3.5 py-2.5 text-[15px] outline-none focus:border-[#641629] focus:ring-2 focus:ring-[#641629]/15 transition"
-                    />
-                  </div>
-                </label>
-
-                {error && <p className="text-[12.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-3">{error}</p>}
-
-                <button onClick={send} disabled={!validIdent || busy}
-                  className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-[#1c0d12] text-white rounded-full py-3.5 text-[14px] font-bold disabled:opacity-45 transition hover:brightness-125">
-                  {busy ? <><Loader2 size={16} className="animate-spin" /> Sending code…</> : 'Send OTP'}
-                </button>
-                <p className="text-[11px] text-black/45 text-center mt-3 flex items-center justify-center gap-1"><ShieldCheck size={12} /> Your number stays private — no spam calls</p>
-              </div>
             ) : (
-              <div className="p-6">
-                <h3 className="font-display font-black text-[22px] leading-tight">Enter your code</h3>
+              <form onSubmit={submit} className="p-6">
+                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-black tracking-[0.14em] uppercase text-[#641629] bg-[#641629]/[.06] border border-[#641629]/15 rounded-full px-3 py-1"><KeyRound size={11} /> Email & password</span>
+                <h3 className="font-display font-black text-[22px] leading-tight mt-3">
+                  {view === 'signup' ? 'Create your account' : view === 'forgot' ? 'Reset your password' : 'Sign in to your account'}
+                </h3>
                 <p className="text-[13px] text-black/55 mt-1">
-                  Sent to <b className="text-black">{ticket.channel === 'phone' ? `+91 ${ticket.handle.slice(0, 5)} ${ticket.handle.slice(5)}` : ticket.handle}</b>{' '}
-                  <button onClick={reset} className="text-[#641629] font-bold underline underline-offset-2">change</button>
+                  {view === 'signup' ? 'Save your favourites and outfits.' : view === 'forgot' ? 'We’ll email you a secure password reset link.' : 'Use your email address and password.'}
                 </p>
 
-                <div className="grid grid-cols-6 gap-2 mt-5" onPaste={onPaste}>
-                  {otp.map((d, i) => (
+                {view === 'signup' && (
+                  <label className="block text-[11px] font-bold tracking-wide mt-4">
+                    NAME <span className="font-normal text-black/45">(optional)</span>
+                    <span className="relative block mt-1.5">
+                      <UserRound size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-black/40" />
+                      <input
+                        autoComplete="name"
+                        value={name}
+                        onChange={(event) => setName(event.target.value)}
+                        className="w-full border border-black/15 rounded-xl pl-10 pr-3.5 py-2.5 text-[15px] outline-none focus:border-[#641629] focus:ring-2 focus:ring-[#641629]/15 transition"
+                      />
+                    </span>
+                  </label>
+                )}
+
+                <label className="block text-[11px] font-bold tracking-wide mt-4">
+                  EMAIL ADDRESS
+                  <span className="relative block mt-1.5">
+                    <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-black/40" />
                     <input
-                      key={i} ref={(el) => { refs.current[i] = el; }}
-                      value={d} autoFocus={i === 0}
-                      onChange={(e) => onDigit(i, e.target.value)}
-                      onKeyDown={(e) => onKey(i, e)}
-                      inputMode="numeric" maxLength={1} autoComplete={i === 0 ? 'one-time-code' : 'off'}
-                      aria-label={`Digit ${i + 1}`}
-                      className={`h-14 min-w-0 text-center text-[20px] font-black rounded-xl border-2 outline-none transition bg-white
-                        ${d ? 'border-[#641629] text-[#641629] bg-[#641629]/[.04]' : 'border-black/15 focus:border-[#641629]'} ${error ? 'border-rose-400' : ''}`}
+                      ref={emailRef}
+                      type="email"
+                      autoComplete="email"
+                      required
+                      value={email}
+                      onChange={(event) => { setEmail(event.target.value); setError(''); }}
+                      className="w-full border border-black/15 rounded-xl pl-10 pr-3.5 py-2.5 text-[15px] outline-none focus:border-[#641629] focus:ring-2 focus:ring-[#641629]/15 transition"
                     />
-                  ))}
-                </div>
+                  </span>
+                </label>
 
-                {error && <p className="text-[12.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-3">{error}</p>}
+                {view !== 'forgot' && (
+                  <label className="block text-[11px] font-bold tracking-wide mt-3">
+                    PASSWORD
+                    <input
+                      type="password"
+                      autoComplete={view === 'signup' ? 'new-password' : 'current-password'}
+                      minLength={view === 'signup' ? 8 : undefined}
+                      required
+                      value={password}
+                      onChange={(event) => { setPassword(event.target.value); setError(''); }}
+                      className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-[15px] outline-none focus:border-[#641629] focus:ring-2 focus:ring-[#641629]/15 transition"
+                    />
+                    {view === 'signup' && <span className="block mt-1 text-[11px] font-normal text-black/45">At least 8 characters.</span>}
+                  </label>
+                )}
 
-                <button onClick={() => submit(codeStr)} disabled={codeStr.length !== 6 || busy}
+                {view === 'signin' && (
+                  <button type="button" onClick={() => changeView('forgot')} className="mt-2 text-[12px] font-semibold text-[#641629] hover:underline">
+                    Forgot password?
+                  </button>
+                )}
+
+                {notice && <p role="status" className="text-[12.5px] text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 mt-3">{notice}</p>}
+                {error && <p role="alert" className="text-[12.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-3">{error}</p>}
+
+                <button type="submit" disabled={busy || !isValidEmail(email) || (view === 'signup' && password.length < 8)}
                   className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-[#1c0d12] text-white rounded-full py-3.5 text-[14px] font-bold disabled:opacity-45 transition hover:brightness-125">
-                  {busy ? <><Loader2 size={16} className="animate-spin" /> Verifying…</> : 'Verify & sign in'}
+                  {busy ? <><Loader2 size={16} className="animate-spin" /> Please wait…</> : view === 'signup' ? 'Create account' : view === 'forgot' ? 'Send reset link' : 'Sign in'}
                 </button>
 
-                <div className="flex items-center justify-between mt-4 text-[12.5px]">
-                  <button onClick={reset} className="font-semibold text-black/55 hover:text-black">← Change details</button>
-                  <button onClick={resend} disabled={cooldown > 0 || busy} className="font-bold text-[#641629] disabled:text-black/35 disabled:cursor-not-allowed">
-                    {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}
+                <p className="text-[12px] text-black/55 text-center mt-4">
+                  {view === 'signup' ? 'Already have an account?' : view === 'forgot' ? 'Remember your password?' : 'New to TheKissa?'}
+                  {' '}
+                  <button type="button" onClick={() => changeView(view === 'signup' || view === 'forgot' ? 'signin' : 'signup')} className="font-bold text-[#641629] hover:underline">
+                    {view === 'signup' || view === 'forgot' ? 'Sign in' : 'Create account'}
                   </button>
-                </div>
-              </div>
+                </p>
+              </form>
             )}
           </motion.div>
         </motion.div>

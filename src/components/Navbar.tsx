@@ -19,6 +19,7 @@ export default function Navbar() {
   const setActiveCat = useStore((s) => s.setActiveCat);
   const pushToast = useStore((s) => s.pushToast);
   const user = useAuth((s) => s.user);
+  const passwordRecovery = useAuth((s) => s.passwordRecovery);
   const [scrolled, setScrolled] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const count = cart.reduce((a, c) => a + c.qty, 0);
@@ -35,6 +36,12 @@ export default function Navbar() {
     refresh();
     return subscribeMyOrders(refresh);
   }, []);
+
+  useEffect(() => {
+    if (!passwordRecovery) return;
+    const timer = window.setTimeout(() => setAuthOpen(true), 0);
+    return () => window.clearTimeout(timer);
+  }, [passwordRecovery]);
 
   const openOrders = () => window.dispatchEvent(new Event(OPEN_ORDERS_EVENT));
 

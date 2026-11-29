@@ -2,247 +2,239 @@ import type { User } from '@supabase/supabase-js';
 import { create } from 'zustand';
 import { supabase } from './supabase';
 
-export type AuthChannel = 'phone' | 'email';
-
 export interface SessionUser {
   id: string;
-  channel: AuthChannel;
   handle: string;
   name?: string;
   createdAt: string;
 }
 
-export interface OtpTicket {
-  channel: AuthChannel;
-  handle: string;
-  sentAt: number;
+export type SignUpResult = 'signed-in' | 'confirm-email' | null;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const LEGACY_OTP_TICKET_KEY = 'thekissa-otp-ticket';
+
+try {
+  localStorage.removeItem(LEGACY_OTP_TICKET_KEY);
+} catch {
+  // Storage may be unavailable in private browsing.
 }
 
-const RESEND_GAP_MS = 30 * 1000;
-const TICKET_KEY = 'thekissa-otp-ticket';
-
-export const customerOtpSignupEnabled =
-  String(import.meta.env.VITE_CUSTOMER_OTP_SIGNUP_ENABLED || '').toLowerCase() === 'true';
-
-export function normalizeHandle(channel: AuthChannel, raw: string): string {
-  const value = raw.trim().toLowerCase();
-  if (channel !== 'phone') return value;
-
-  const digits = value.replace(/\D/g, '');
-  if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
-  if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
-  return digits;
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
 }
 
-export function isValidHandle(channel: AuthChannel, handle: string): boolean {
-  return channel === 'phone'
-    ? /^[6-9]\d{9}$/.test(handle)
-    : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(handle);
+export function isValidEmail(email: string): boolean {
+  return EMAIL_PATTERN.test(normalizeEmail(email));
 }
 
-function displayHandle(channel: AuthChannel, handle: string): string {
-  if (channel === 'email') return handle;
-  return `+91 ${handle.slice(0, 5)} ${handle.slice(5)}`;
-}
-
-function readTicket(): OtpTicket | null {
-  try {
-    const raw = localStorage.getItem(TICKET_KEY);
-    if (!raw) return null;
-    const saved = JSON.parse(raw) as OtpTicket & { devCode?: string };
-    if (
-      !saved ||
-      saved.devCode ||
-      (saved.channel !== 'phone' && saved.channel !== 'email') ||
-      !isValidHandle(saved.channel, saved.handle) ||
-      !Number.isFinite(saved.sentAt)
-    ) {
-      localStorage.removeItem(TICKET_KEY);
-      return null;
-    }
-    return { channel: saved.channel, handle: saved.handle, sentAt: saved.sentAt };
-  } catch {
-    return null;
-  }
-}
-
-function writeTicket(ticket: OtpTicket | null) {
-  try {
-    if (ticket) localStorage.setItem(TICKET_KEY, JSON.stringify(ticket));
-    else localStorage.removeItem(TICKET_KEY);
-  } catch {
-    // OTP verification uses Supabase; local storage only preserves the resend timer.
-  }
-}
-
-export function resendCooldownLeft(ticket: OtpTicket | null = readTicket()): number {
-  if (!ticket) return 0;
-  return Math.max(0, Math.ceil((ticket.sentAt + RESEND_GAP_MS - Date.now()) / 1000));
-}
-
-function sessionUser(user: User, fallback?: OtpTicket): SessionUser | null {
-  const channel: AuthChannel = fallback?.channel ?? (user.phone ? 'phone' : 'email');
-  const rawHandle = channel === 'phone'
-    ? normalizeHandle('phone', user.phone || fallback?.handle || '')
-    : String(user.email || fallback?.handle || '').trim().toLowerCase();
-  if (!rawHandle) return null;
+function sessionUser(user: User): SessionUser | null {
+  const email = normalizeEmail(user.email || '');
+  if (!email) return null;
 
   const name = user.user_metadata?.full_name || user.user_metadata?.name;
   return {
     id: user.id,
-    channel,
-    handle: displayHandle(channel, rawHandle),
+    handle: email,
     name: typeof name === 'string' && name.trim() ? name.trim() : undefined,
     createdAt: user.created_at || new Date().toISOString(),
   };
 }
 
-function authErrorMessage(message: string, action: 'send' | 'verify' | 'logout'): string {
+function authErrorMessage(message: string, action: 'signin' | 'signup' | 'reset' | 'password' | 'logout'): string {
   const text = message.toLowerCase();
   if (/rate.?limit|too many|wait.*second/.test(text)) {
     return 'Too many attempts. Wait a little before trying again.';
   }
-  if (/expired|invalid.*token|token.*invalid/.test(text)) {
-    return 'That code is invalid or expired. Request a new code and try again.';
+  if (/invalid login credentials|invalid credentials/.test(text)) {
+    return 'Email or password is incorrect.';
   }
-  if (/user.*not found|signups? (are )?not allowed|signup.*disabled/.test(text)) {
-    return 'This account is not enabled for OTP yet. Please contact TheKissa.';
+  if (/email not confirmed/.test(text)) {
+    return 'Confirm your email using the link we sent, then sign in.';
   }
-  if (/sms provider|phone provider/.test(text)) {
-    return 'Phone OTP is not configured in Supabase yet. Please use Email or contact TheKissa to enable SMS delivery.';
+  if (/already registered|user already exists/.test(text)) {
+    return 'An account already exists for this email. Sign in or reset its password.';
+  }
+  if (/password.*(weak|short|at least)|weak password/.test(text)) {
+    return 'Choose a stronger password with at least 8 characters.';
+  }
+  if (/signups? (are )?not allowed|signup.*disabled/.test(text)) {
+    return 'New accounts are currently disabled. Please contact TheKissa.';
   }
   if (/smtp|email provider/.test(text)) {
-    return 'Email OTP delivery is not configured in Supabase yet. Please contact TheKissa.';
+    return 'Email delivery is not configured in Supabase yet. Please contact TheKissa.';
   }
-  if (action === 'send') return 'Could not send the code. Check your details and try again.';
-  if (action === 'verify') return 'Could not verify the code. Please try again.';
-  return 'Could not sign out. Please try again.';
+  if (action === 'signup') return 'Could not create your account. Check your details and try again.';
+  if (action === 'reset') return 'Could not send password reset instructions. Please try again.';
+  if (action === 'password') return 'Could not update your password. Please try again.';
+  if (action === 'logout') return 'Could not sign out. Please try again.';
+  return 'Could not sign in. Please try again.';
 }
 
 interface AuthState {
   user: SessionUser | null;
-  ticket: OtpTicket | null;
   busy: boolean;
   ready: boolean;
+  passwordRecovery: boolean;
   error: string;
   setError: (error: string) => void;
-  clearOtpRequest: () => void;
-  sendOtp: (channel: AuthChannel, handleRaw: string) => Promise<boolean>;
-  resendOtp: () => Promise<boolean>;
-  verify: (code: string) => Promise<boolean>;
+  signIn: (email: string, password: string) => Promise<boolean>;
+  signUp: (email: string, password: string, name: string) => Promise<SignUpResult>;
+  requestPasswordReset: (email: string) => Promise<boolean>;
+  updatePassword: (password: string) => Promise<boolean>;
   logout: () => Promise<boolean>;
 }
 
 export const useAuth = create<AuthState>((set, get) => ({
   user: null,
-  ticket: readTicket(),
   busy: false,
   ready: false,
+  passwordRecovery: false,
   error: '',
 
   setError: (error) => set({ error }),
-  clearOtpRequest: () => {
-    writeTicket(null);
-    set({ ticket: null, error: '' });
-  },
 
-  sendOtp: async (channel, handleRaw) => {
-    const handle = normalizeHandle(channel, handleRaw);
-    if (!isValidHandle(channel, handle)) {
-      set({ busy: false, error: channel === 'phone' ? 'Enter a valid 10-digit mobile number.' : 'Enter a valid email address.' });
+  signIn: async (emailRaw, password) => {
+    const email = normalizeEmail(emailRaw);
+    if (!isValidEmail(email)) {
+      set({ busy: false, error: 'Enter a valid email address.' });
+      return false;
+    }
+    if (!password) {
+      set({ busy: false, error: 'Enter your password.' });
       return false;
     }
     if (!supabase) {
-      set({ busy: false, error: 'OTP sign-in is unavailable right now. Please try again later.' });
+      set({ busy: false, error: 'Sign-in is unavailable right now. Please try again later.' });
       return false;
     }
 
     set({ busy: true, error: '' });
     try {
-      const options = { shouldCreateUser: customerOtpSignupEnabled };
-      const response = channel === 'phone'
-        ? await supabase.auth.signInWithOtp({ phone: `+91${handle}`, options })
-        : await supabase.auth.signInWithOtp({ email: handle, options });
-
-      if (response.error) {
-        set({ busy: false, error: authErrorMessage(response.error.message, 'send') });
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        set({ busy: false, error: authErrorMessage(error.message, 'signin') });
         return false;
       }
 
-      const ticket = { channel, handle, sentAt: Date.now() };
-      writeTicket(ticket);
-      set({ ticket, busy: false, error: '' });
+      const user = data.user ? sessionUser(data.user) : null;
+      if (!user || !data.session) {
+        set({ busy: false, error: 'Sign-in did not return a valid session. Please try again.' });
+        return false;
+      }
+      set({ user, busy: false, passwordRecovery: false, error: '' });
       return true;
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
-      set({ busy: false, error: authErrorMessage(message, 'send') });
+      set({ busy: false, error: authErrorMessage(message, 'signin') });
       return false;
     }
   },
 
-  resendOtp: async () => {
-    const ticket = get().ticket ?? readTicket();
-    if (!ticket) {
-      set({ error: 'Request a code before trying to resend it.' });
-      return false;
+  signUp: async (emailRaw, password, name) => {
+    const email = normalizeEmail(emailRaw);
+    if (!isValidEmail(email)) {
+      set({ busy: false, error: 'Enter a valid email address.' });
+      return null;
     }
-    if (resendCooldownLeft(ticket) > 0) {
-      set({ error: 'Please wait for the resend timer before requesting another code.' });
-      return false;
+    if (password.length < 8) {
+      set({ busy: false, error: 'Choose a password with at least 8 characters.' });
+      return null;
     }
-    return get().sendOtp(ticket.channel, ticket.handle);
+    if (!supabase) {
+      set({ busy: false, error: 'Account creation is unavailable right now. Please try again later.' });
+      return null;
+    }
+
+    set({ busy: true, error: '' });
+    try {
+      const trimmedName = name.trim();
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: trimmedName ? { data: { full_name: trimmedName } } : undefined,
+      });
+      if (error) {
+        set({ busy: false, error: authErrorMessage(error.message, 'signup') });
+        return null;
+      }
+
+      const user = data.session && data.user ? sessionUser(data.user) : null;
+      if (data.session && !user) {
+        set({ busy: false, error: 'Your account is missing an email address. Please contact TheKissa.' });
+        return null;
+      }
+      set({ user, busy: false, passwordRecovery: false, error: '' });
+      return data.session ? 'signed-in' : 'confirm-email';
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      set({ busy: false, error: authErrorMessage(message, 'signup') });
+      return null;
+    }
   },
 
-  verify: async (codeRaw) => {
-    const ticket = get().ticket ?? readTicket();
-    const code = codeRaw.replace(/\D/g, '');
-    if (!ticket) {
-      set({ error: 'Your code request has expired. Request a new code.' });
-      return false;
-    }
-    if (!/^\d{6}$/.test(code)) {
-      set({ error: 'Enter the 6-digit code.' });
+  requestPasswordReset: async (emailRaw) => {
+    const email = normalizeEmail(emailRaw);
+    if (!isValidEmail(email)) {
+      set({ busy: false, error: 'Enter a valid email address.' });
       return false;
     }
     if (!supabase) {
-      set({ error: 'OTP sign-in is unavailable right now. Please try again later.' });
+      set({ busy: false, error: 'Password recovery is unavailable right now. Please try again later.' });
       return false;
     }
 
     set({ busy: true, error: '' });
     try {
-      const response = ticket.channel === 'phone'
-        ? await supabase.auth.verifyOtp({ phone: `+91${ticket.handle}`, token: code, type: 'sms' })
-        : await supabase.auth.verifyOtp({ email: ticket.handle, token: code, type: 'email' });
-
-      if (response.error) {
-        set({ busy: false, error: authErrorMessage(response.error.message, 'verify') });
+      const { error } = await supabase.auth.resetPasswordForEmail(email);
+      if (error) {
+        set({ busy: false, error: authErrorMessage(error.message, 'reset') });
         return false;
       }
-      if (!response.data.user || !response.data.session) {
-        set({ busy: false, error: 'The code was accepted but no sign-in session was returned. Try again.' });
+      set({ busy: false, error: '' });
+      return true;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      set({ busy: false, error: authErrorMessage(message, 'reset') });
+      return false;
+    }
+  },
+
+  updatePassword: async (password) => {
+    if (password.length < 8) {
+      set({ busy: false, error: 'Choose a password with at least 8 characters.' });
+      return false;
+    }
+    if (!supabase) {
+      set({ busy: false, error: 'Password update is unavailable right now. Please try again later.' });
+      return false;
+    }
+
+    set({ busy: true, error: '' });
+    try {
+      const { data, error } = await supabase.auth.updateUser({ password });
+      if (error) {
+        set({ busy: false, error: authErrorMessage(error.message, 'password') });
         return false;
       }
 
-      const user = sessionUser(response.data.user, ticket);
+      const user = data.user ? sessionUser(data.user) : get().user;
       if (!user) {
-        set({ busy: false, error: 'Your account is missing a verified email or phone number.' });
+        set({ busy: false, error: 'Your recovery session expired. Request a new reset link.' });
         return false;
       }
-      writeTicket(null);
-      set({ user, ticket: null, busy: false, ready: true, error: '' });
+      set({ user, busy: false, passwordRecovery: false, error: '' });
       return true;
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
-      set({ busy: false, error: authErrorMessage(message, 'verify') });
+      set({ busy: false, error: authErrorMessage(message, 'password') });
       return false;
     }
   },
 
   logout: async () => {
     if (!supabase) {
-      writeTicket(null);
-      set({ user: null, ticket: null, busy: false, error: '' });
+      set({ user: null, busy: false, passwordRecovery: false, error: '' });
       return true;
     }
 
@@ -253,8 +245,7 @@ export const useAuth = create<AuthState>((set, get) => ({
         set({ busy: false, error: authErrorMessage(error.message, 'logout') });
         return false;
       }
-      writeTicket(null);
-      set({ user: null, ticket: null, busy: false, error: '' });
+      set({ user: null, busy: false, passwordRecovery: false, error: '' });
       return true;
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
@@ -270,17 +261,32 @@ export function initAuthSync(): () => void {
     return () => undefined;
   }
 
+  const recoveryRedirect = new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery'
+    || new URLSearchParams(window.location.search).get('type') === 'recovery';
   let active = true;
   let authEventSeen = false;
   const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
     authEventSeen = true;
     const user = session ? sessionUser(session.user) : null;
     if (session && !user) {
-      useAuth.setState({ user: null, ready: true, error: 'Your account is missing a verified email or phone number.' });
+      useAuth.setState({
+        user: null,
+        ready: true,
+        passwordRecovery: false,
+        error: 'Please sign in with an email account to use customer login.',
+      });
       return;
     }
-    if (event === 'SIGNED_OUT' || user) writeTicket(null);
-    useAuth.setState({ user, ticket: user ? null : useAuth.getState().ticket, ready: true, error: '' });
+    if (event === 'SIGNED_OUT' || event === 'PASSWORD_RECOVERY' || user) {
+      useAuth.setState({
+        user,
+        ready: true,
+        passwordRecovery: event === 'PASSWORD_RECOVERY' || (recoveryRedirect && Boolean(user)),
+        error: '',
+      });
+      return;
+    }
+    useAuth.setState({ ready: true, error: '' });
   });
 
   void supabase.auth.getSession()
@@ -291,7 +297,12 @@ export function initAuthSync(): () => void {
         return;
       }
       const user = data.session ? sessionUser(data.session.user) : null;
-      useAuth.setState({ user, ticket: user ? null : useAuth.getState().ticket, ready: true, error: '' });
+      useAuth.setState({
+        user,
+        ready: true,
+        passwordRecovery: recoveryRedirect && Boolean(user),
+        error: data.session && !user ? 'Please sign in with an email account to use customer login.' : '',
+      });
     })
     .catch(() => {
       if (active && !authEventSeen) {
@@ -308,6 +319,5 @@ export function initAuthSync(): () => void {
 export function shortName(user: SessionUser | null): string {
   if (!user) return '';
   if (user.name) return user.name;
-  if (user.channel === 'email') return user.handle.split('@')[0];
-  return user.handle.slice(-4);
+  return user.handle.split('@')[0];
 }

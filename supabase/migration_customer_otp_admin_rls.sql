@@ -1,4 +1,4 @@
--- TheKissa customer OTP prerequisites and admin-only data policies.
+-- TheKissa customer authentication prerequisites and admin-only data policies.
 -- Set the existing admin user's trusted app_metadata.role to "admin" before
 -- running this migration, then sign out/in so the new claim is in the JWT.
 -- Never set the admin role from browser/client code.

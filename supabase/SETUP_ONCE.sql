@@ -5,7 +5,7 @@
 -- zaroorat kabhi nahi padegi (ye file safe hai: dobara Run karo to bhi kuch
 -- nahi bigdega — tables/columns/policies sab "agar hai to skip" wale hain).
 --
--- Is ek file me sab kuch hai (customer OTP role migration alag hai):
+-- Is ek file me sab kuch hai (customer auth/admin policy migration alag hai):
 --   1. products / bookings / deliveries tables (saare columns ke saath)
 --   2. purane DB ho to missing columns auto-add (saare migration_*.sql wale)
 --   3. safe RLS policies (bookings public-read band, admin-only)
@@ -16,7 +16,7 @@
 --   7. Realtime on (products + bookings) — live sync dusre device par bhi
 --
 -- Purani migration_*.sql / schema*.sql files ab chhune ki zaroorat NAHI —
--- ye file un sabko cover karti hai. Customer OTP ke liye
+-- ye file un sabko cover karti hai. Customer auth/admin access ke liye
 -- migration_customer_otp_admin_rls.sql, aur Admin customer list ke liye
 -- migration_customer_directory.sql bhi zaroor run karein.
 -- IMPORTANT: pehle admin account ka trusted app_metadata.role = "admin" set karein;
@@ -403,6 +403,6 @@ $$;
 --    Then sign out/in as admin to refresh the JWT claim.
 -- c) Keep public signups OFF until the admin-only policies are installed.
 -- d) Run migration_customer_otp_admin_rls.sql after this setup script.
--- e) Enable/configure email OTP (template must include {{ .Token }}) and/or SMS OTP.
+-- e) Enable Email auth and allow signups when customer accounts are ready.
+--    Password recovery uses the Supabase Site URL; configure SMTP if needed.
 -- f) Admin customer directory ke liye migration_customer_directory.sql run karein.
--- g) Only after the OTP providers are configured, set VITE_CUSTOMER_OTP_SIGNUP_ENABLED=true if self-signup is wanted.
