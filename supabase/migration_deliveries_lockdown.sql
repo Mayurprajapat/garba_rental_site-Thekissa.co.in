@@ -40,4 +40,4 @@ drop policy if exists "admin delete deliveries" on public.deliveries;
 create policy "admin delete deliveries"
   on public.deliveries for delete
   to authenticated
-  using (true);
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');

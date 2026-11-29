@@ -84,7 +84,9 @@ alter table public.deliveries enable row level security;
 drop policy if exists "public read products" on public.products;
 create policy "public read products" on public.products for select using (true);
 drop policy if exists "admin write products" on public.products;
-create policy "admin write products" on public.products for all to authenticated using (true) with check (true);
+create policy "admin write products" on public.products for all to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- Bookings: website se sirf INSERT (basic sanity: naam 3+ akshar, phone 10+ digit).
 -- READ/UPDATE/DELETE sirf login admin. Anon SELECT policy NAHI hai = public list bilkul band.
@@ -92,11 +94,15 @@ drop policy if exists "anyone can book" on public.bookings;
 create policy "anyone can book" on public.bookings for insert
   with check (char_length(name) >= 3 and char_length(phone) >= 10);
 drop policy if exists "admin read bookings" on public.bookings;
-create policy "admin read bookings" on public.bookings for select to authenticated using (true);
+create policy "admin read bookings" on public.bookings for select to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 drop policy if exists "admin update bookings" on public.bookings;
-create policy "admin update bookings" on public.bookings for update to authenticated using (true) with check (true);
+create policy "admin update bookings" on public.bookings for update to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 drop policy if exists "admin delete bookings" on public.bookings;
-create policy "admin delete bookings" on public.bookings for delete to authenticated using (true);
+create policy "admin delete bookings" on public.bookings for delete to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- Deliveries: tracking links bina login ke chalne chahiye (agent/customer ke paas login nahi hota),
 -- isliye read+insert+update open hai. DELETE sirf login admin.
@@ -109,7 +115,8 @@ create policy "link create deliveries" on public.deliveries for insert to anon, 
 drop policy if exists "link update deliveries" on public.deliveries;
 create policy "link update deliveries" on public.deliveries for update to anon, authenticated using (true) with check (true);
 drop policy if exists "admin delete deliveries" on public.deliveries;
-create policy "admin delete deliveries" on public.deliveries for delete to authenticated using (true);
+create policy "admin delete deliveries" on public.deliveries for delete to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- ============ 5. Product images bucket ============
 insert into storage.buckets (id, name, public)
@@ -120,7 +127,8 @@ drop policy if exists "public read images" on storage.objects;
 create policy "public read images" on storage.objects for select using (bucket_id = 'product-images');
 drop policy if exists "admin upload images" on storage.objects;
 create policy "admin upload images" on storage.objects for all to authenticated
-  using (bucket_id = 'product-images') with check (bucket_id = 'product-images');
+  using (bucket_id = 'product-images' and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check (bucket_id = 'product-images' and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- ============ 6. Seed: current 11 ladies products (website wala catalog) ============
 insert into public.products (id, name, hindi, category, rent1, rent3, rent9, buy, deposit, rating, reviews, sizes, colors, img, badge, "desc", fabric, accessories, stock, active) values

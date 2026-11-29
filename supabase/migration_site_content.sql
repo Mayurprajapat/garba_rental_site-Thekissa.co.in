@@ -24,7 +24,8 @@ create policy "public read site_content" on public.site_content for select using
 -- Likhe sirf login admin (Admin panel cloud mode me login hota hai)
 drop policy if exists "admin write site_content" on public.site_content;
 create policy "admin write site_content" on public.site_content for all to authenticated
-  using (true) with check (true);
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- Realtime: admin Save dabaye → website turant update (dobara safe)
 do $$

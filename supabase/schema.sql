@@ -64,8 +64,8 @@ drop policy if exists "admin write products" on public.products;
 create policy "admin write products"
   on public.products for all
   to authenticated
-  using (true)
-  with check (true);
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- 5. Bookings: koi bhi insert kar sakta hai (public form), read/update sirf admin
 drop policy if exists "anyone can book" on public.bookings;
@@ -77,14 +77,14 @@ drop policy if exists "admin read bookings" on public.bookings;
 create policy "admin read bookings"
   on public.bookings for select
   to authenticated
-  using (true);
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 drop policy if exists "admin update bookings" on public.bookings;
 create policy "admin update bookings"
   on public.bookings for update
   to authenticated
-  using (true)
-  with check (true);
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- 6. Seed: existing 16 products (id same RL-01...)
 insert into public.products (id, name, hindi, category, rent3, rent9, buy, deposit, rating, reviews, sizes, colors, img, badge, "desc", fabric, stock) values
@@ -120,8 +120,8 @@ drop policy if exists "admin upload images" on storage.objects;
 create policy "admin upload images"
   on storage.objects for all
   to authenticated
-  using (bucket_id = 'product-images')
-  with check (bucket_id = 'product-images');
+  using (bucket_id = 'product-images' and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check (bucket_id = 'product-images' and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- 8. Deliveries — live agent tracking (owner map + customer link)
 create table if not exists public.deliveries (
@@ -143,9 +143,18 @@ create table if not exists public.deliveries (
 
 alter table public.deliveries enable row level security;
 
--- agent phone se location update kar sake (public link), owner admin se dekhe
+-- Tracking links remain public; deleting deliveries requires the trusted admin claim.
 drop policy if exists "public delivery upsert" on public.deliveries;
-create policy "public delivery upsert"
-  on public.deliveries for all
-  using (true)
-  with check (true);
+drop policy if exists "link read deliveries" on public.deliveries;
+create policy "link read deliveries" on public.deliveries
+  for select to anon, authenticated using (true);
+drop policy if exists "link create deliveries" on public.deliveries;
+create policy "link create deliveries" on public.deliveries
+  for insert to anon, authenticated with check (true);
+drop policy if exists "link update deliveries" on public.deliveries;
+create policy "link update deliveries" on public.deliveries
+  for update to anon, authenticated using (true) with check (true);
+drop policy if exists "admin delete deliveries" on public.deliveries;
+create policy "admin delete deliveries" on public.deliveries
+  for delete to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');

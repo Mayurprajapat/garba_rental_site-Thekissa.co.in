@@ -45,7 +45,8 @@ create policy "public read approved reviews" on public.reviews for select to ano
   using (status = 'approved');
 drop policy if exists "admin manage reviews" on public.reviews;
 create policy "admin manage reviews" on public.reviews for all to authenticated
-  using (true) with check (true);
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- 3. Review photos bucket
 insert into storage.buckets (id, name, public)

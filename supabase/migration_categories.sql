@@ -24,7 +24,8 @@ create policy "public read categories" on public.categories for select using (tr
 -- Likhe sirf login admin (Admin panel cloud mode me login hota hai)
 drop policy if exists "admin write categories" on public.categories;
 create policy "admin write categories" on public.categories for all to authenticated
-  using (true) with check (true);
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- Realtime: admin tile badle → shop turant update (dobara safe)
 do $$

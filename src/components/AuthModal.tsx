@@ -9,23 +9,22 @@ import { isValidHandle, normalizeHandle, resendCooldownLeft, shortName, useAuth,
  * resend 30s countdown, validation states, smooth open/close.
  */
 export default function AuthModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { user, ticket, busy, error, sendOtp, resendOtp, verify, logout, setError, setBusy } = useAuth();
+  const { user, ticket, busy, error, sendOtp, resendOtp, verify, logout, setError } = useAuth();
   const [channel, setChannel] = useState<AuthChannel>('phone');
   const [handle, setHandle] = useState('');
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
-  const [stage, setStage] = useState<'identify' | 'code'>('identify');
   const [cooldown, setCooldown] = useState(0);
   const [ok, setOk] = useState(false);
   const refs = useRef<(HTMLInputElement | null)[]>([]);
 
   // Resend countdown tick
   useEffect(() => {
-    if (stage !== 'code') return;
-    const tick = () => setCooldown(resendCooldownLeft());
+    if (!open || !ticket || user) return;
+    const tick = () => setCooldown(resendCooldownLeft(useAuth.getState().ticket));
     tick();
     const t = setInterval(tick, 1000);
     return () => clearInterval(t);
-  }, [stage]);
+  }, [open, ticket, user]);
 
   // Modal open/close — body scroll lock + Escape
   useEffect(() => {
@@ -38,24 +37,22 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
     return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
   }, [open, onClose]);
 
-  // Logged-in ho to modal me profile + logout
-  useEffect(() => { if (user && open) setStage('identify'); }, [user, open]);
-
   const validIdent = useMemo(() => isValidHandle(channel, normalizeHandle(channel, handle)), [channel, handle]);
   const codeStr = otp.join('');
 
   const send = async () => {
     if (!validIdent || busy) return;
     const sent = await sendOtp(channel, handle);
-    if (sent) { setStage('code'); setOtp(['', '', '', '', '', '']); setCooldown(resendCooldownLeft()); setTimeout(() => refs.current[0]?.focus(), 150); }
+    if (sent) { setOtp(['', '', '', '', '', '']); setCooldown(resendCooldownLeft(useAuth.getState().ticket)); setTimeout(() => refs.current[0]?.focus(), 150); }
   };
 
   const resend = async () => {
     if (cooldown > 0 || busy) return;
-    await resendOtp();
-    setOtp(['', '', '', '', '', '']);
-    setCooldown(resendCooldownLeft());
-    setTimeout(() => refs.current[0]?.focus(), 100);
+    if (await resendOtp()) {
+      setOtp(['', '', '', '', '', '']);
+      setCooldown(resendCooldownLeft(useAuth.getState().ticket));
+      setTimeout(() => refs.current[0]?.focus(), 100);
+    }
   };
 
   const onDigit = (i: number, v: string) => {
@@ -94,7 +91,16 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
     }
   };
 
-  const reset = () => { setStage('identify'); setOtp(['', '', '', '', '', '']); setError(''); setBusy(false); };
+  const reset = () => {
+    const pending = useAuth.getState().ticket;
+    if (pending) {
+      setChannel(pending.channel);
+      setHandle(pending.handle);
+    }
+    useAuth.getState().clearOtpRequest();
+    setOtp(['', '', '', '', '', '']);
+    setError('');
+  };
 
   return (
     <AnimatePresence>
@@ -128,11 +134,12 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
                 <p className="text-[12.5px] text-black/55 bg-[#faf8f6] border border-black/10 rounded-xl px-3.5 py-2.5 mt-4">
                   You&apos;re signed in — saved items, outfits and orders stay synced on this device.
                 </p>
-                <button onClick={() => { logout(); onClose(); }} className="mt-4 w-full inline-flex items-center justify-center gap-2 border border-black/15 rounded-full py-3 text-[13.5px] font-bold hover:bg-black hover:text-white transition">
-                  <LogOut size={15} /> Sign out
+                {error && <p className="text-[12.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-3">{error}</p>}
+                <button onClick={async () => { if (await logout()) onClose(); }} disabled={busy} className="mt-4 w-full inline-flex items-center justify-center gap-2 border border-black/15 rounded-full py-3 text-[13.5px] font-bold hover:bg-black hover:text-white transition disabled:opacity-50">
+                  {busy ? <Loader2 size={15} className="animate-spin" /> : <LogOut size={15} />} Sign out
                 </button>
               </div>
-            ) : stage === 'identify' ? (
+            ) : !ticket ? (
               <div className="p-6">
                 <span className="inline-flex items-center gap-1.5 text-[10.5px] font-black tracking-[0.14em] uppercase text-[#641629] bg-[#641629]/[.06] border border-[#641629]/15 rounded-full px-3 py-1"><KeyRound size={11} /> Passwordless login</span>
                 <h3 className="font-display font-black text-[22px] leading-tight mt-3">Sign in with a code</h3>
@@ -174,7 +181,7 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
               <div className="p-6">
                 <h3 className="font-display font-black text-[22px] leading-tight">Enter your code</h3>
                 <p className="text-[13px] text-black/55 mt-1">
-                  Sent to <b className="text-black">{channel === 'phone' ? `+91 ${normalizeHandle('phone', ticket?.handle ?? handle)}` : ticket?.handle ?? handle}</b>{' '}
+                  Sent to <b className="text-black">{ticket.channel === 'phone' ? `+91 ${ticket.handle.slice(0, 5)} ${ticket.handle.slice(5)}` : ticket.handle}</b>{' '}
                   <button onClick={reset} className="text-[#641629] font-bold underline underline-offset-2">change</button>
                 </p>
 
@@ -192,13 +199,6 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
                     />
                   ))}
                 </div>
-
-                {/* Mock OTP hint — REAL API aane par ye hata dena */}
-                {ticket?.devCode && (
-                  <p className="text-[11.5px] text-center text-black/50 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-3">
-                    Demo mode — your code is <b className="text-amber-800 tracking-[0.2em]">{ticket.devCode}</b>
-                  </p>
-                )}
 
                 {error && <p className="text-[12.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-3">{error}</p>}
 

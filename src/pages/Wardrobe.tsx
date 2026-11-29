@@ -16,6 +16,7 @@ import { useStore } from '../store/useStore';
  */
 export default function WardrobePage() {
   const user = useAuth((s) => s.user);
+  const authReady = useAuth((s) => s.ready);
   const [authOpen, setAuthOpen] = useState(false);
   const { products, loading } = useProducts();
   const saved = useWardrobe((s) => s.saved);
@@ -60,7 +61,12 @@ export default function WardrobePage() {
         </div>
 
         {/* Auth gate */}
-        {!user ? (
+        {!authReady ? (
+          <div className="mt-8 rounded-[1.5rem] ring-1 ring-black/10 bg-white p-7 sm:p-10 text-center max-w-lg mx-auto" role="status">
+            <p className="font-display font-black text-xl">Restoring your wardrobe…</p>
+            <p className="text-[13.5px] text-black/60 mt-1.5">Checking your secure sign-in session.</p>
+          </div>
+        ) : !user ? (
           <div className="mt-8 rounded-[1.5rem] ring-1 ring-[#c9a44a]/40 bg-gradient-to-b from-white to-[#fbf6ec] p-7 sm:p-10 text-center max-w-lg mx-auto">
             <span className="mx-auto w-14 h-14 rounded-full bg-[#641629]/[.07] border border-[#641629]/15 grid place-items-center"><KeyRound size={24} className="text-[#641629]" /></span>
             <h2 className="font-display font-black text-xl mt-4">Sign in to save your looks</h2>

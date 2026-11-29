@@ -5,7 +5,7 @@
 -- zaroorat kabhi nahi padegi (ye file safe hai: dobara Run karo to bhi kuch
 -- nahi bigdega — tables/columns/policies sab "agar hai to skip" wale hain).
 --
--- Is ek file me sab kuch hai:
+-- Is ek file me sab kuch hai (customer OTP role migration alag hai):
 --   1. products / bookings / deliveries tables (saare columns ke saath)
 --   2. purane DB ho to missing columns auto-add (saare migration_*.sql wale)
 --   3. safe RLS policies (bookings public-read band, admin-only)
@@ -16,8 +16,23 @@
 --   7. Realtime on (products + bookings) — live sync dusre device par bhi
 --
 -- Purani migration_*.sql / schema*.sql files ab chhune ki zaroorat NAHI —
--- ye file un sabko cover karti hai. Koi booking/product DELETE nahi hota.
+-- ye file un sabko cover karti hai. Customer OTP ke liye
+-- migration_customer_otp_admin_rls.sql bhi zaroor run karein.
+-- IMPORTANT: pehle admin account ka trusted app_metadata.role = "admin" set karein;
+-- warna is file ke admin-only policies ke baad Admin panel data access ruk jayega.
+-- Koi booking/product DELETE nahi hota.
 -- ============================================================================
+
+do $$
+begin
+  if not exists (
+    select 1 from auth.users
+    where raw_app_meta_data ->> 'role' = 'admin'
+  ) then
+    raise exception 'Assign app_metadata.role = admin to the existing admin account before applying setup.';
+  end if;
+end
+$$;
 
 -- ============ 1. Products table (saare columns) ============
 create table if not exists public.products (
@@ -131,7 +146,9 @@ alter table public.deliveries enable row level security;
 drop policy if exists "public read products" on public.products;
 create policy "public read products" on public.products for select using (true);
 drop policy if exists "admin write products" on public.products;
-create policy "admin write products" on public.products for all to authenticated using (true) with check (true);
+create policy "admin write products" on public.products for all to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- Bookings: website se sirf INSERT (naam 3+ akshar, phone 10+ digit).
 -- READ/UPDATE/DELETE sirf login admin. Anon SELECT policy NAHI hai = public list bilkul band.
@@ -139,11 +156,15 @@ drop policy if exists "anyone can book" on public.bookings;
 create policy "anyone can book" on public.bookings for insert
   with check (char_length(name) >= 3 and char_length(phone) >= 10);
 drop policy if exists "admin read bookings" on public.bookings;
-create policy "admin read bookings" on public.bookings for select to authenticated using (true);
+create policy "admin read bookings" on public.bookings for select to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 drop policy if exists "admin update bookings" on public.bookings;
-create policy "admin update bookings" on public.bookings for update to authenticated using (true) with check (true);
+create policy "admin update bookings" on public.bookings for update to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 drop policy if exists "admin delete bookings" on public.bookings;
-create policy "admin delete bookings" on public.bookings for delete to authenticated using (true);
+create policy "admin delete bookings" on public.bookings for delete to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- Deliveries: tracking links bina login ke chalne chahiye (agent/customer ke paas login nahi hota).
 -- read+insert+update open, DELETE sirf login admin.
@@ -155,7 +176,8 @@ create policy "link create deliveries" on public.deliveries for insert to anon, 
 drop policy if exists "link update deliveries" on public.deliveries;
 create policy "link update deliveries" on public.deliveries for update to anon, authenticated using (true) with check (true);
 drop policy if exists "admin delete deliveries" on public.deliveries;
-create policy "admin delete deliveries" on public.deliveries for delete to authenticated using (true);
+create policy "admin delete deliveries" on public.deliveries for delete to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- ============ 5. Customer self-lookup (My Orders: dusre phone se bhi) ============
 -- 2 SECURITY DEFINER functions — sirf matching phone / order_id wali rows dete hain,
@@ -271,7 +293,8 @@ create policy "public read approved reviews" on public.reviews for select to ano
 -- Admin: sab kuch (login ke saath)
 drop policy if exists "admin manage reviews" on public.reviews;
 create policy "admin manage reviews" on public.reviews for all to authenticated
-  using (true) with check (true);
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- ============ 6. Product images bucket ============
 insert into storage.buckets (id, name, public)
@@ -286,8 +309,8 @@ create policy "public read images"
 drop policy if exists "admin upload images" on storage.objects;
 create policy "admin upload images"
   on storage.objects for all to authenticated
-  using (bucket_id = 'product-images')
-  with check (bucket_id = 'product-images');
+  using (bucket_id = 'product-images' and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check (bucket_id = 'product-images' and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- ============ 6c. Review photos bucket ============
 insert into storage.buckets (id, name, public)
@@ -362,6 +385,22 @@ end
 $$;
 
 -- ============ DONE — dobara Run karne ki zaroorat nahi ============
--- Handover checklist (sirf ek baar, 2 min):
--- a) Authentication > Users > client ka admin email + strong password > Add.
--- b) Authentication > Sign In / Sign Up > Email provider > "Allow new users to sign up" OFF > Save.
+-- Handover checklist:
+-- a) Authentication > Users > create the client's admin account.
+-- b) In SQL Editor, assign its trusted app_metadata role (replace the email):
+--    do $$
+--    declare matched_admins int;
+--    begin
+--      select count(*) into matched_admins from auth.users
+--      where lower(email) = lower('ADMIN_EMAIL');
+--      if matched_admins <> 1 then raise exception 'Expected exactly one admin user'; end if;
+--      update auth.users
+--      set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+--      where lower(email) = lower('ADMIN_EMAIL');
+--    end
+--    $$;
+--    Then sign out/in as admin to refresh the JWT claim.
+-- c) Keep public signups OFF until the admin-only policies are installed.
+-- d) Run migration_customer_otp_admin_rls.sql after this setup script.
+-- e) Enable/configure email OTP (template must include {{ .Token }}) and/or SMS OTP.
+-- f) Only after that, set VITE_CUSTOMER_OTP_SIGNUP_ENABLED=true if self-signup is wanted.

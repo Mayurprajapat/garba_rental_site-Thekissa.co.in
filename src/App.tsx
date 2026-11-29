@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { ADMIN_PATH } from './lib/localAdmin';
 import { ProductsProvider } from './lib/ProductsContext';
+import { initAuthSync } from './lib/auth';
 import { initSiteContentSync } from './lib/siteContent';
 import { initCategoriesSync } from './lib/categories';
 import Home from './pages/Home';
@@ -48,6 +49,7 @@ export default function App() {
     initSiteContentSync();
     initCategoriesSync();
   }, []);
+  useEffect(() => initAuthSync(), []);
   return (
     <BrowserRouter>
       <ProductsProvider>
