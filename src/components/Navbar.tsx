@@ -1,7 +1,9 @@
-import { Heart, MessageCircle, PackageSearch, Phone, Search, ShoppingBasket } from 'lucide-react';
+import { Heart, MessageCircle, PackageSearch, Phone, Search, ShoppingBasket, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { waLink } from '../data/products';
 import { STORE } from '../data/store';
+import AuthModal from './AuthModal';
+import { useAuth } from '../lib/auth';
 import { getMyOrders, OPEN_ORDERS_EVENT, subscribeMyOrders } from '../lib/myOrders';
 import { getSiteContent, useSiteVersion } from '../lib/siteContent';
 import { useStore } from '../store/useStore';
@@ -16,7 +18,9 @@ export default function Navbar() {
   const setSearch = useStore((s) => s.setSearch);
   const setActiveCat = useStore((s) => s.setActiveCat);
   const pushToast = useStore((s) => s.pushToast);
+  const user = useAuth((s) => s.user);
   const [scrolled, setScrolled] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
   const count = cart.reduce((a, c) => a + c.qty, 0);
   useSiteVersion();
   const site = getSiteContent();
@@ -62,6 +66,7 @@ export default function Navbar() {
   ];
 
   return (
+    <>
     <header className={`sticky top-0 z-40 transition-all duration-300 ${scrolled ? 'shadow-[0_16px_40px_-20px_rgba(0,0,0,.35)]' : ''}`}>
       {site.announcement.show && (
         <div className="bg-[#eee8dc] text-[#3c1722]">
@@ -112,6 +117,12 @@ export default function Navbar() {
               <Heart size={16} className={wishOnly ? 'fill-white text-white' : wishlist.length ? 'fill-black text-black' : 'text-black'} />
               {wishlist.length > 0 && <span className={`absolute -top-1 -right-1 text-[10px] font-bold min-w-5 h-5 px-1 grid place-items-center rounded-full ${wishOnly ? 'bg-white text-black' : 'bg-black text-white'}`}>{wishlist.length}</span>}
             </button>
+            <button onClick={() => setAuthOpen(true)} title={user ? 'Customer account' : 'Customer login'}
+              aria-label={user ? 'Customer account' : 'Customer login'} aria-haspopup="dialog"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#e8dfd2] bg-white px-2.5 text-[#3c1722] transition hover:border-[#641629]/50 sm:h-10 sm:px-3">
+              <UserRound size={16} />
+              <span className="hidden text-[12px] font-semibold sm:inline">{user ? 'Account' : 'Sign in'}</span>
+            </button>
             <button onClick={() => setCartOpen(true)} className="flex items-center gap-1.5 rounded-full bg-[#2a0d17] py-1.5 pl-3 pr-1.5 text-[12px] font-semibold text-[#fffaf1] transition hover:bg-[#481827] sm:gap-2 sm:pl-4 sm:text-[13px]">
               <ShoppingBasket size={15} />
               <span className="hidden sm:inline">Cart</span>
@@ -126,5 +137,7 @@ export default function Navbar() {
         </div>
       </div>
     </header>
+    <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+    </>
   );
 }

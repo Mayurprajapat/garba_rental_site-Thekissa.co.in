@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BellRing,
   CalendarDays,
+  ChevronDown,
+  ChevronUp,
   Eye,
   EyeOff,
   Globe,
@@ -10,10 +12,13 @@ import {
   LayoutDashboard,
   LayoutGrid,
   LogOut,
+  Mail,
   MapPin,
   Package,
   Pencil,
+  Phone,
   Plus,
+  RefreshCw,
   Search,
   Settings,
   Store,
@@ -53,6 +58,15 @@ import Logo from '../components/Logo';
 
 type ProductRow = LiveProduct & { badge: string };
 type BookingRow = LocalBooking & { [k: string]: any };
+type CustomerProfile = {
+  user_id: string;
+  email: string | null;
+  phone: string | null;
+  created_at: string;
+  last_sign_in_at: string | null;
+  email_confirmed_at: string | null;
+  phone_confirmed_at: string | null;
+};
 
 const emptyProduct: ProductRow = {
   id: '', name: '', hindi: '', category: 'women',
@@ -232,10 +246,18 @@ export default function Admin() {
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
   const [msg, setMsg] = useState('');
-  const [view, setView] = useState<'overview' | 'products' | 'categories' | 'website' | 'bookings' | 'deliveries' | 'reports' | 'settings'>('overview');
+  const [view, setView] = useState<'overview' | 'products' | 'categories' | 'website' | 'bookings' | 'customers' | 'deliveries' | 'reports' | 'settings'>('overview');
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [cats, setCats] = useState<ShopCategory[]>([]);
   const [bookings, setBookings] = useState<BookingRow[]>([]);
+  const [customers, setCustomers] = useState<CustomerProfile[]>([]);
+  const [customersLoading, setCustomersLoading] = useState(false);
+  const [customersError, setCustomersError] = useState('');
+  const [customerQuery, setCustomerQuery] = useState('');
+  const [expandedCustomerId, setExpandedCustomerId] = useState<string | null>(null);
+  const [customerOrders, setCustomerOrders] = useState<Record<string, BookingRow[]>>({});
+  const [customerOrdersLoading, setCustomerOrdersLoading] = useState<string | null>(null);
+  const [customerOrdersErrors, setCustomerOrdersErrors] = useState<Record<string, string>>({});
   const [q, setQ] = useState('');
   const [catFilter, setCatFilter] = useState('all');
   const [prodStatus, setProdStatus] = useState<'all' | 'live' | 'oos' | 'hidden'>('all');
@@ -310,7 +332,75 @@ export default function Admin() {
     }
   };
 
+  const loadCustomers = async () => {
+    if (!useCloud || !supabase) {
+      setCustomers([]);
+      setCustomersError('Customer directory needs the Supabase cloud setup.');
+      return;
+    }
+
+    setCustomersLoading(true);
+    setCustomersError('');
+    try {
+      const allCustomers: CustomerProfile[] = [];
+      const pageSize = 500;
+      for (let from = 0; ; from += pageSize) {
+        const { data, error } = await supabase
+          .from('customer_profiles')
+          .select('user_id,email,phone,created_at,last_sign_in_at,email_confirmed_at,phone_confirmed_at')
+          .order('created_at', { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        const page = (data ?? []) as CustomerProfile[];
+        allCustomers.push(...page);
+        if (page.length < pageSize) break;
+      }
+      setCustomers(allCustomers);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      setCustomersError(
+        /customer_profiles|schema cache|does not exist/i.test(message)
+          ? 'Customer directory is not installed yet. Run migration_customer_directory.sql in Supabase.'
+          : `Could not load customers: ${message}`
+      );
+      setCustomers([]);
+    } finally {
+      setCustomersLoading(false);
+    }
+  };
+
+  const toggleCustomerOrders = async (customer: CustomerProfile) => {
+    if (expandedCustomerId === customer.user_id) {
+      setExpandedCustomerId(null);
+      return;
+    }
+    setExpandedCustomerId(customer.user_id);
+    setCustomerOrdersErrors((current) => ({ ...current, [customer.user_id]: '' }));
+    if (!customer.phone) {
+      setCustomerOrders((current) => ({ ...current, [customer.user_id]: [] }));
+      setCustomerOrdersErrors((current) => ({
+        ...current,
+        [customer.user_id]: 'This account has no phone number, so phone-matched orders are unavailable.',
+      }));
+      return;
+    }
+    if (customerOrders[customer.user_id] || !supabase) return;
+
+    setCustomerOrdersLoading(customer.user_id);
+    try {
+      const { data, error } = await supabase.rpc('admin_get_customer_orders', { p_phone: customer.phone });
+      if (error) throw error;
+      setCustomerOrders((current) => ({ ...current, [customer.user_id]: (data ?? []) as BookingRow[] }));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      setCustomerOrdersErrors((current) => ({ ...current, [customer.user_id]: `Could not load orders: ${message}` }));
+    } finally {
+      setCustomerOrdersLoading(null);
+    }
+  };
+
   useEffect(() => { if (loggedIn) { loadProducts(); loadBookings(); setCats(getCategories()); pullCategoriesFromCloud().then((changed) => { if (changed) setCats(getCategories()); }); } }, [loggedIn]);
+  useEffect(() => { if (loggedIn && view === 'customers') void loadCustomers(); }, [loggedIn, view]);
   // Cloud/dusre tab se tile badle to admin list bhi turant refresh
   useEffect(() => {
     const refresh = () => setCats(getCategories());
@@ -529,6 +619,10 @@ export default function Admin() {
     const items = Array.isArray(b.items) ? b.items.map((it: any) => `${it?.name || ''} ${it?.id || ''}`).join(' ') : '';
     return `${b.order_id || ''} ${b.id || ''} ${b.name || ''} ${b.phone || ''} ${b.address || ''} ${b.admin_note || ''} ${b.note || ''} ${b.payment_id || ''} ${items}`.toLowerCase().includes(s);
   });
+  const filteredCustomers = customers.filter((customer) => {
+    const query = customerQuery.trim().toLowerCase();
+    return !query || `${customer.email || ''} ${customer.phone || ''} ${customer.user_id}`.toLowerCase().includes(query);
+  });
 
   const login = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -702,6 +796,7 @@ export default function Admin() {
     { id: 'categories', label: 'Categories', icon: LayoutGrid },
     { id: 'website', label: 'Website', icon: Globe },
     { id: 'bookings', label: 'Bookings', icon: CalendarDays },
+    { id: 'customers', label: 'Customers', icon: Users },
     { id: 'reports', label: 'Reports', icon: TrendingUp },
     { id: 'deliveries', label: 'Deliveries · Map', icon: MapPin },
     { id: 'settings', label: 'Settings', icon: Settings },
@@ -1214,6 +1309,109 @@ export default function Admin() {
                   {filteredBookings.length === 0 && <p className="text-center text-sm text-[#8a7584] py-10">{bq.trim() ? `No bookings match “${bq.trim()}”.` : 'No bookings in this view.'}</p>}
                 </div>
               </div>
+            )}
+
+            {view === 'customers' && (
+              <section>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <label className="flex-1 flex items-center gap-2 bg-[#fffdf9] border border-[#c9a44a]/35 rounded-xl px-3.5 shadow-[0_8px_20px_-14px_rgba(60,30,40,.35)] focus-within:border-[#8a6d1f] focus-within:ring-2 focus-within:ring-[#c9a44a]/25 transition">
+                    <Search size={15} className="text-[#8a6d1f] shrink-0" />
+                    <input value={customerQuery} onChange={(e) => setCustomerQuery(e.target.value)} placeholder="Search customer email, phone or ID…" className="py-2.5 outline-none w-full text-sm bg-transparent" />
+                    {customerQuery && <button onClick={() => setCustomerQuery('')} title="Clear search" className="text-[#8a7584] hover:text-black text-lg leading-none">×</button>}
+                  </label>
+                  <button onClick={() => void loadCustomers()} disabled={customersLoading} className="inline-flex items-center justify-center gap-2 text-xs font-bold rounded-xl px-4 py-2.5 bg-white border border-[#c9a44a]/40 hover:bg-[#faf7ef] disabled:opacity-50">
+                    <RefreshCw size={14} className={customersLoading ? 'animate-spin' : ''} /> Refresh
+                  </button>
+                  <button onClick={() => downloadCSV('customers.csv', filteredCustomers.map((customer) => ({
+                    email: customer.email,
+                    phone: customer.phone,
+                    registered_at: customer.created_at,
+                    last_sign_in_at: customer.last_sign_in_at,
+                    verified: Boolean(customer.email_confirmed_at || customer.phone_confirmed_at),
+                    user_id: customer.user_id,
+                  })))} disabled={!filteredCustomers.length}
+                    className="text-xs font-bold rounded-xl px-4 py-2.5 bg-gradient-to-b from-[#2b141b] to-[#1c0d12] text-[#f7ead0] ring-1 ring-[#c9a44a]/40 disabled:opacity-50">
+                    Export CSV
+                  </button>
+                </div>
+                <p className="text-[12px] text-[#8a7584] mt-2">{filteredCustomers.length} registered customer{filteredCustomers.length === 1 ? '' : 's'}{customerQuery.trim() ? ` matching “${customerQuery.trim()}”` : ''}</p>
+
+                {customersError && <p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] text-rose-800">{customersError}</p>}
+                {customersLoading && <p role="status" className="mt-5 text-center text-sm text-[#8a7584]">Loading customer records…</p>}
+                {!customersLoading && !customersError && (
+                  <div className="admin-card mt-4 overflow-x-auto relative ring-1 ring-[#c9a44a]/25 !rounded-2xl shadow-[0_24px_50px_-30px_rgba(60,30,40,.35)]">
+                    <div aria-hidden className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#e8c66a] via-[#c9a44a] to-[#8e1a4f] rounded-t-2xl" />
+                    <table className="w-full min-w-[840px] text-left">
+                      <thead>
+                        <tr className="border-b border-[#1a0f1e]/10 text-[10px] uppercase tracking-[0.14em] text-[#8a7584]">
+                          <th className="px-4 py-3">Customer account</th>
+                          <th className="px-4 py-3">Registered</th>
+                          <th className="px-4 py-3">Last sign-in</th>
+                          <th className="px-4 py-3">Verification</th>
+                          <th className="px-4 py-3 text-right">Order records</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredCustomers.map((customer) => {
+                          const expanded = expandedCustomerId === customer.user_id;
+                          const orders = customerOrders[customer.user_id];
+                          const isVerified = Boolean(customer.email_confirmed_at || customer.phone_confirmed_at);
+                          return (
+                            <Fragment key={customer.user_id}>
+                              <tr className="border-b border-[#1a0f1e]/[.06] align-top">
+                                <td className="px-4 py-3.5">
+                                  <div className="flex items-center gap-2 text-[13px] font-semibold">
+                                    {customer.email ? <Mail size={14} className="text-[#8a6d1f] shrink-0" /> : <Phone size={14} className="text-[#8a6d1f] shrink-0" />}
+                                    <span className="break-all">{customer.email || customer.phone || 'No contact detail'}</span>
+                                  </div>
+                                  {customer.email && customer.phone && <p className="ml-[22px] mt-1 text-[12px] text-[#8a7584]">{customer.phone}</p>}
+                                  <p className="ml-[22px] mt-1 text-[10px] text-[#a1949c]">ID: {customer.user_id}</p>
+                                </td>
+                                <td className="px-4 py-3.5 text-[12px] text-[#6f5b6a]">{new Date(customer.created_at).toLocaleString('en-IN')}</td>
+                                <td className="px-4 py-3.5 text-[12px] text-[#6f5b6a]">{customer.last_sign_in_at ? new Date(customer.last_sign_in_at).toLocaleString('en-IN') : 'Never'}</td>
+                                <td className="px-4 py-3.5">
+                                  <span className={`rounded-full px-2.5 py-1 text-[10.5px] font-bold ${isVerified ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
+                                    {isVerified ? 'Verified' : 'Pending'}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-3.5 text-right">
+                                  <button onClick={() => void toggleCustomerOrders(customer)} disabled={customerOrdersLoading === customer.user_id}
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-[#c9a44a]/40 px-3 py-1.5 text-[11px] font-bold text-[#3c1722] hover:bg-[#faf7ef] disabled:opacity-50">
+                                    {expanded ? 'Hide orders' : orders ? `View orders (${orders.length})` : 'View orders'}
+                                    {expanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                                  </button>
+                                </td>
+                              </tr>
+                              {expanded && (
+                                <tr className="border-b border-[#1a0f1e]/10 bg-[#faf7ef]/70">
+                                  <td colSpan={5} className="px-4 py-3">
+                                    {customerOrdersLoading === customer.user_id
+                                      ? <p role="status" className="py-2 text-center text-[12px] text-[#8a7584]">Loading matching orders…</p>
+                                      : customerOrdersErrors[customer.user_id]
+                                        ? <p role="alert" className="py-2 text-[12px] text-rose-700">{customerOrdersErrors[customer.user_id]}</p>
+                                        : orders?.length
+                                          ? <div className="space-y-2">{orders.map((order) => (
+                                            <div key={order.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-[#1a0f1e]/[.08] bg-white px-3 py-2 text-[11.5px]">
+                                              <b>{order.order_id || `#${order.id}`}</b>
+                                              <span className="text-[#6f5b6a]">{new Date(order.created_at).toLocaleDateString('en-IN')}</span>
+                                              <span className="min-w-0 flex-1 truncate text-[#6f5b6a]">{itemsShort(order)}</span>
+                                              <span className="capitalize text-[#6f5b6a]">{order.status}</span>
+                                              <b className="text-[#641629]">{inr(order.total || order.subtotal)}</b>
+                                            </div>
+                                          ))}</div>
+                                          : <p className="py-2 text-[12px] text-[#8a7584]">No orders found for this customer phone.</p>}
+                                  </td>
+                                </tr>
+                              )}
+                            </Fragment>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                    {filteredCustomers.length === 0 && <p className="text-center text-sm text-[#8a7584] py-10">{customerQuery.trim() ? 'No customers match this search.' : 'No registered customers yet.'}</p>}
+                  </div>
+                )}
+              </section>
             )}
 
             {view === 'deliveries' && <DeliveriesPanel bookings={bookings} />}

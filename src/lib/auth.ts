@@ -108,8 +108,11 @@ function authErrorMessage(message: string, action: 'send' | 'verify' | 'logout')
   if (/user.*not found|signups? (are )?not allowed|signup.*disabled/.test(text)) {
     return 'This account is not enabled for OTP yet. Please contact TheKissa.';
   }
-  if (/smtp|email provider|sms provider|phone provider/.test(text)) {
-    return 'OTP delivery is not configured for this method yet. Please contact TheKissa.';
+  if (/sms provider|phone provider/.test(text)) {
+    return 'Phone OTP is not configured in Supabase yet. Please use Email or contact TheKissa to enable SMS delivery.';
+  }
+  if (/smtp|email provider/.test(text)) {
+    return 'Email OTP delivery is not configured in Supabase yet. Please contact TheKissa.';
   }
   if (action === 'send') return 'Could not send the code. Check your details and try again.';
   if (action === 'verify') return 'Could not verify the code. Please try again.';

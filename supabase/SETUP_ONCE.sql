@@ -17,7 +17,8 @@
 --
 -- Purani migration_*.sql / schema*.sql files ab chhune ki zaroorat NAHI —
 -- ye file un sabko cover karti hai. Customer OTP ke liye
--- migration_customer_otp_admin_rls.sql bhi zaroor run karein.
+-- migration_customer_otp_admin_rls.sql, aur Admin customer list ke liye
+-- migration_customer_directory.sql bhi zaroor run karein.
 -- IMPORTANT: pehle admin account ka trusted app_metadata.role = "admin" set karein;
 -- warna is file ke admin-only policies ke baad Admin panel data access ruk jayega.
 -- Koi booking/product DELETE nahi hota.
@@ -403,4 +404,5 @@ $$;
 -- c) Keep public signups OFF until the admin-only policies are installed.
 -- d) Run migration_customer_otp_admin_rls.sql after this setup script.
 -- e) Enable/configure email OTP (template must include {{ .Token }}) and/or SMS OTP.
--- f) Only after that, set VITE_CUSTOMER_OTP_SIGNUP_ENABLED=true if self-signup is wanted.
+-- f) Admin customer directory ke liye migration_customer_directory.sql run karein.
+-- g) Only after the OTP providers are configured, set VITE_CUSTOMER_OTP_SIGNUP_ENABLED=true if self-signup is wanted.
