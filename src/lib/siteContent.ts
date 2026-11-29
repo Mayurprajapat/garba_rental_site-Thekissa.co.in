@@ -273,7 +273,7 @@ function normalize(c: SiteContent): SiteContent {
   const savedAnnouncement = (c as any).announcement || {};
   const savedProcess = (c as any).process || {};
   const savedLooks = c.looks || {};
-  const legacyCopy = /\b(?:rent\w*|garba|navratri|deposit|refundable|pickup|event|book\w*|outfit|stain|damage cover|dry-clean\w*|sanitis\w*)\b|same[- ]day|doorstep|1\s*[-–]\s*2\s*hours/i;
+  const legacyCopy = /\b(?:rent\w*|garba|navratri|deposit|refundable|pickup|event|book\w*|outfit|return\w*|exchange\w*|stain|damage cover|dry-clean\w*|sanitis\w*)\b|free[- ](?:shipping|delivery)|same[- ]day|doorstep|1\s*[-–]\s*2\s*hours/i;
   const cleanCopy = (value: unknown, fallback: string): string =>
     typeof value === 'string' && value.trim() && !legacyCopy.test(value) ? value : fallback;
   const heroTitleA = cleanCopy(savedHero.titleA, DEFAULT_CONTENT.hero.titleA);
