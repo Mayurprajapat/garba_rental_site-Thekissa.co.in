@@ -25,15 +25,15 @@ export default function TryOnPage() {
   }, [outfitParam]);
 
   return (
-    <div className="min-h-screen bg-[#fbf8f3]">
+    <div className="min-h-screen bg-[#11100e] text-[#f4efe4]">
       <Navbar />
       <main className="container-x py-6 sm:py-10">
         <div className="max-w-2xl">
           <p className="eyebrow">Virtual try-on</p>
           <h1 className="premium-heading font-display font-black text-2xl sm:text-4xl mt-1.5 leading-[1.05]">
-            The 3D <span className="font-display-i text-[#641629]">fitting room</span>
+            The 3D <span className="font-display-i text-[#d8bd77]">fitting room</span>
           </h1>
-          <p className="text-[14px] text-black/60 mt-2">
+          <p className="text-[14px] text-[#b8b0a1] mt-2">
             Rotate the model 360°, switch between Men &amp; Women, and layer tops, bottoms and outerwear
             before you add anything to your bag.
           </p>

@@ -41,11 +41,11 @@ export function FeatureBanner() {
   const icons = [Sparkles, ShieldCheck, Navigation];
   const items = getSiteContent().features.map((t, i) => ({ icon: icons[i % icons.length], t }));
   return (
-    <div className="border-b border-[#e7ded2] bg-[#fffdfa]">
-      <div className="container-x grid grid-cols-2 divide-x divide-[#e7ded2] py-4 lg:grid-cols-4">
+    <div className="border-b border-[#c9a44a]/25 bg-[#171613]">
+      <div className="container-x grid grid-cols-2 divide-x divide-[#c9a44a]/20 py-4 lg:grid-cols-4">
         {items.map((it) => (
-          <span key={it.t} className="flex items-center justify-center gap-2.5 px-2 py-2 text-[11px] font-semibold leading-snug text-[#55463f] sm:text-[12px]">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#f2ece2] text-[#806b4e]">
+          <span key={it.t} className="flex items-center justify-center gap-2.5 px-2 py-2 text-[11px] font-semibold leading-snug text-[#e2d5b6] sm:text-[12px]">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#11100e] text-[#d8bd77] ring-1 ring-[#c9a44a]/35">
               <it.icon size={15} />
             </span>
             <span className="max-w-[180px]">{it.t}</span>
@@ -60,11 +60,11 @@ export function Process() {
   useSiteVersion();
   const proc = getSiteContent().process;
   return (
-    <section id="process" className="bg-[#f4efe7] border-y border-[#e5dbce]">
+    <section id="process" className="bg-[#11100e] border-y border-[#c9a44a]/20">
       <div className="container-x py-5">
       <div className="flex flex-col sm:flex-row sm:items-end gap-1 sm:gap-4">
         <h2 className="premium-heading font-display font-black text-lg sm:text-xl">{proc.title}</h2>
-        <a href="#shop" className="text-[13px] font-semibold text-[#641629] underline underline-offset-2 decoration-[#c9a44a] sm:ml-auto shrink-0">Explore the collection →</a>
+        <a href="#shop" className="text-[13px] font-semibold text-[#d8bd77] underline underline-offset-2 decoration-[#c9a44a] sm:ml-auto shrink-0">Explore the collection →</a>
       </div>
       <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2.5 mt-3">
         {proc.steps.map((s, i) => (
@@ -72,7 +72,7 @@ export function Process() {
             className="card card-hover p-3.5 relative overflow-hidden">
             <span className="chip-gold !text-[10px] !tracking-[0.18em]">{s.n}</span>
             <h3 className="font-semibold text-[13.5px] mt-2">{s.h}</h3>
-            <p className="text-[12px] text-[#6f5b6a] mt-1 leading-relaxed">{s.p}</p>
+            <p className="text-[12px] text-[#b8b0a1] mt-1 leading-relaxed">{s.p}</p>
           </motion.div>
         ))}
       </div>
@@ -115,7 +115,7 @@ export function Looks() {
           </motion.button>
         ))}
       </div>
-      <p className="text-center text-[11px] text-[#6f5b6a] mt-2">{looks.note} · Tap any photo to zoom</p>
+      <p className="text-center text-[11px] text-[#b8b0a1] mt-2">{looks.note} · Tap any photo to zoom</p>
       {/* Full-view lightbox */}
       <AnimatePresence>
         {zoom !== null && imgs[zoom] && (
@@ -125,10 +125,10 @@ export function Looks() {
               className="relative bg-white rounded-2xl overflow-hidden max-w-md w-full shadow-2xl">
               <img key={imgs[zoom]} src={imgs[zoom]} alt={`TheKissa clothing look ${zoom + 1} — full view`} className="w-full max-h-[72vh] object-contain bg-black" />
               <div className="flex items-center gap-2 p-3">
-                <button onClick={() => setZoom((zoom - 1 + imgs.length) % imgs.length)} aria-label="Previous photo" className="w-9 h-9 grid place-items-center rounded-full bg-black/5 hover:bg-[#641629] hover:text-white transition shrink-0"><ChevronLeft size={16} /></button>
+                <button onClick={() => setZoom((zoom - 1 + imgs.length) % imgs.length)} aria-label="Previous photo" className="w-9 h-9 grid place-items-center rounded-full bg-black/5 hover:bg-[#c9a44a] hover:text-black transition shrink-0"><ChevronLeft size={16} /></button>
                 <b className="text-[13px] flex-1 text-center tabular-nums">{zoom + 1} / {imgs.length}</b>
-                <button onClick={() => setZoom((zoom + 1) % imgs.length)} aria-label="Next photo" className="w-9 h-9 grid place-items-center rounded-full bg-black/5 hover:bg-[#641629] hover:text-white transition shrink-0"><ChevronRight size={16} /></button>
-                <button onClick={() => setZoom(null)} aria-label="Close photo" className="w-9 h-9 grid place-items-center rounded-full bg-black text-white hover:bg-[#641629] transition shrink-0"><X size={15} /></button>
+                <button onClick={() => setZoom((zoom + 1) % imgs.length)} aria-label="Next photo" className="w-9 h-9 grid place-items-center rounded-full bg-black/5 hover:bg-[#c9a44a] hover:text-black transition shrink-0"><ChevronRight size={16} /></button>
+                <button onClick={() => setZoom(null)} aria-label="Close photo" className="w-9 h-9 grid place-items-center rounded-full bg-black text-white hover:bg-[#c9a44a] hover:text-black transition shrink-0"><X size={15} /></button>
               </div>
             </motion.div>
           </motion.div>
@@ -143,7 +143,7 @@ export function Faq() {
   useSiteVersion();
   const faqs = getSiteContent().faqs;
   return (
-    <section id="faq" className="cv-auto bg-[#f5f0e8] border-y border-[#e5dbce]">
+    <section id="faq" className="cv-auto bg-[#171613] border-y border-[#c9a44a]/20">
       <div className="max-w-3xl mx-auto px-4 py-5">
       <h2 className="premium-heading font-display font-black text-lg sm:text-xl text-center">Frequently asked questions</h2>
       <div className="mt-3 space-y-2">
@@ -154,7 +154,7 @@ export function Faq() {
             </button>
             <AnimatePresence>{open === i && (
               <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden">
-                <p className="px-4 pb-4 text-sm text-[#6f5b6a] leading-relaxed">{f.a}</p>
+                <p className="px-4 pb-4 text-sm text-[#b8b0a1] leading-relaxed">{f.a}</p>
               </motion.div>
             )}</AnimatePresence>
           </div>
@@ -167,9 +167,9 @@ export function Faq() {
 
 export function MobileBar() {
   return (
-    <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#fbf8f3]/95 backdrop-blur border-t border-[#e7ded2] px-4 pt-2.5" style={{ paddingBottom: 'calc(0.65rem + env(safe-area-inset-bottom))' }}>
+    <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#11100e]/95 backdrop-blur border-t border-[#c9a44a]/35 px-4 pt-2.5" style={{ paddingBottom: 'calc(0.65rem + env(safe-area-inset-bottom))' }}>
       <div className="grid grid-cols-2 gap-2.5">
-        <a href="#shop" className="bg-[#221114] text-white text-center font-semibold text-[13.5px] rounded-full py-3">Shop collection</a>
+        <a href="#shop" className="bg-[#c9a44a] text-[#11100e] text-center font-semibold text-[13.5px] rounded-full py-3">Shop collection</a>
         <a href={waLink('Hi TheKissa.co! I need help choosing a product.')} target="_blank" className="bg-[#25d366] text-white text-center font-semibold text-[13.5px] rounded-full py-3">WhatsApp us</a>
       </div>
     </div>
@@ -180,7 +180,7 @@ export function Footer() {
   useSiteVersion();
   const foot = getSiteContent().footer;
   return (
-    <footer id="contact" className="cv-auto bg-gradient-to-b from-[#2b070e] via-[#25060d] to-[#160309] text-white/70 relative overflow-hidden">
+    <footer id="contact" className="cv-auto bg-gradient-to-b from-[#1a1814] via-[#11100e] to-[#090908] text-white/70 relative overflow-hidden">
       <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#c9a44a]/70 to-transparent" />
       <div aria-hidden className="pointer-events-none select-none absolute -bottom-6 left-1/2 -translate-x-1/2 font-display font-black whitespace-nowrap leading-none text-[20vw] sm:text-[10rem] text-white/[.035]">TheKissa.co</div>
       <div className="container-x py-5 grid grid-cols-2 lg:grid-cols-4 gap-6 text-sm">
@@ -196,7 +196,7 @@ export function Footer() {
         <div><h4 className="text-[#e8c66a] font-semibold mb-4 text-[13px] tracking-[0.14em]">SHOP</h4><div className="space-y-2.5 flex flex-col text-[13.5px]">{[['Women’s collection', '#shop'], ['Men’s collection', '#shop'], ['Accessories', '#shop']].map(([l, h]) => <a key={l as string} href={h as string} className="hover:text-white w-fit">{l as string}</a>)}</div></div>
         <div><h4 className="text-[#e8c66a] font-semibold mb-4 text-[13px] tracking-[0.14em]">SUPPORT</h4><div className="space-y-2.5 flex flex-col text-[13.5px]">{[['Our approach', '#process'], ['FAQs', '#faq'], ['Track an order', '/track'], ['About us', '/about'], ['Contact us', '/contact']].map(([l, h]) => <a key={l as string} href={h as string} className="hover:text-white w-fit">{l as string}</a>)}</div></div>
         <div><h4 className="text-[#e8c66a] font-semibold mb-4 text-[13px] tracking-[0.14em] flex items-center gap-1.5"><MapPin size={14} /> THEKISSA</h4><p className="text-[13px] leading-relaxed">{foot.delivery}<br /><br />{STORE.hours}</p>
-          <a href="/track" className="inline-flex items-center gap-1.5 mt-4 bg-white text-[#641629] font-semibold rounded-full px-4 py-2.5 text-xs hover:bg-[#e8c66a] hover:text-[#3d0a1a] transition">Track your delivery →</a>
+          <a href="/track" className="inline-flex items-center gap-1.5 mt-4 bg-[#c9a44a] text-[#11100e] font-semibold rounded-full px-4 py-2.5 text-xs hover:bg-[#dfc477] transition">Track your delivery →</a>
         </div>
       </div>
       <div className="border-t border-white/10">

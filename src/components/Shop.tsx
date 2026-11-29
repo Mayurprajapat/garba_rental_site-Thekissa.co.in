@@ -58,7 +58,7 @@ function ProductCard({ p, index, featured = false }: { p: LiveProduct; index: nu
 
   return (
     <div
-      className={`card card-hover group cursor-pointer h-full overflow-hidden flex flex-col !rounded-[18px] border-[#e7ded2] bg-[#fffdfa] shadow-[0_8px_24px_-20px_rgba(52,36,29,.28)] ${featured ? 'lg:col-span-2' : ''}`}
+      className={`card card-hover group cursor-pointer h-full overflow-hidden flex flex-col !rounded-[18px] border-[#c9a44a]/25 bg-[#191815] shadow-[0_8px_24px_-20px_rgba(0,0,0,.8)] ${featured ? 'lg:col-span-2' : ''}`}
       onClick={() => setQuickView(p.id, 'buy')}
     >
       <div className={`relative overflow-hidden bg-[#f3eee6] img-sheen ${featured ? 'aspect-[3/4] sm:aspect-[4/5]' : 'aspect-[3/4]'}`}>
@@ -66,10 +66,10 @@ function ProductCard({ p, index, featured = false }: { p: LiveProduct; index: nu
         <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300" />
         {soldOut && <span className="absolute inset-0 grid place-items-center bg-black/45 z-[1]"><span className="bg-white text-black text-[11px] font-black tracking-[0.14em] rounded-full px-3.5 py-1.5">OUT OF STOCK</span></span>}
         <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5 z-[2]">
-          {rank && <span className="bg-[#f2e9dc]/95 text-[#765b3d] text-[9px] font-bold tracking-[0.12em] rounded-full px-2.5 py-1.5">{rank}</span>}
-          <span className="bg-white/95 backdrop-blur text-[#5b2030] text-[10px] font-bold tracking-[0.08em] uppercase rounded-full px-2.5 py-1 border border-[#e7ded2]">{catLabel}</span>
+          {rank && <span className="bg-[#11100e]/95 text-[#d8bd77] ring-1 ring-[#c9a44a]/45 text-[9px] font-bold tracking-[0.12em] rounded-full px-2.5 py-1.5">{rank}</span>}
+          <span className="bg-[#11100e]/95 backdrop-blur text-[#e2cb8d] text-[10px] font-bold tracking-[0.08em] uppercase rounded-full px-2.5 py-1 border border-[#c9a44a]/35">{catLabel}</span>
           {p.badge && (
-            <span className="bg-[#5b2030]/90 backdrop-blur text-white text-[10px] font-bold tracking-[0.1em] rounded-full px-2.5 py-1.5">{p.badge}</span>
+            <span className="bg-[#c9a44a]/95 backdrop-blur text-[#11100e] text-[10px] font-bold tracking-[0.1em] rounded-full px-2.5 py-1.5">{p.badge}</span>
           )}
         </div>
         <button
@@ -77,45 +77,45 @@ function ProductCard({ p, index, featured = false }: { p: LiveProduct; index: nu
           aria-label="Wishlist"
           className={`absolute top-3 right-3 w-10 h-10 grid place-items-center rounded-full bg-white/95 backdrop-blur shadow-[0_6px_16px_-8px_rgba(0,0,0,.4)] hover:scale-110 transition z-[2] ${wished ? 'heart-pop' : ''}`}
         >
-          <Heart size={15} className={wished ? 'fill-[#641629] text-[#641629]' : 'text-black'} />
+          <Heart size={15} className={wished ? 'fill-[#c9a44a] text-[#c9a44a]' : 'text-[#11100e]'} />
         </button>
         {frames.length > 1 && (
           <span className="absolute bottom-3 left-3 z-[2] bg-black/65 backdrop-blur text-white text-[10px] font-bold tracking-wide rounded-full px-2.5 py-1">⟳ 360°</span>
         )}
       </div>
       <div className="p-2.5 sm:p-3.5 flex flex-col flex-1">
-        <h3 className="font-display font-semibold text-[13.5px] sm:text-[15.5px] leading-snug line-clamp-2 text-black tracking-tight min-h-[38px] sm:min-h-[42px]">{p.name}</h3>
+        <h3 className="font-display font-semibold text-[13.5px] sm:text-[15.5px] leading-snug line-clamp-2 text-[#f4efe4] tracking-tight min-h-[38px] sm:min-h-[42px]">{p.name}</h3>
         <div className="flex flex-wrap gap-1 mt-1.5">
-          <span className="text-[10px] sm:text-[10.5px] font-bold text-[#3d2b36] bg-[#faf3ea] border border-[#c9a44a]/40 rounded-full px-2 py-0.5 sm:py-1 truncate max-w-full">{p.fabric}</span>
+          <span className="text-[10px] sm:text-[10.5px] font-bold text-[#e2cb8d] bg-[#11100e] border border-[#c9a44a]/40 rounded-full px-2 py-0.5 sm:py-1 truncate max-w-full">{p.fabric}</span>
           {p.colors?.[0] && (
-            <span className="inline-flex items-center gap-1 text-[10px] sm:text-[10.5px] font-bold text-[#3d2b36] bg-white border border-black/10 rounded-full px-2 py-0.5 sm:py-1">
+            <span className="inline-flex items-center gap-1 text-[10px] sm:text-[10.5px] font-bold text-[#e2cb8d] bg-[#11100e] border border-[#c9a44a]/25 rounded-full px-2 py-0.5 sm:py-1">
               <span className="w-2.5 h-2.5 rounded-full ring-1 ring-black/15" style={{ background: colorHex(p.colors[0]) }} /> {p.colors[0]}
             </span>
           )}
         </div>
-        <p className="text-[11.5px] sm:text-[12px] text-neutral-500 mt-1.5 leading-snug sm:leading-relaxed line-clamp-2">{p.desc}</p>
+        <p className="text-[11.5px] sm:text-[12px] text-[#b8b0a1] mt-1.5 leading-snug sm:leading-relaxed line-clamp-2">{p.desc}</p>
         <div className="flex items-center gap-1 text-xs font-semibold text-[#8a6d00] mt-1.5">
           <Star size={12} className="fill-[#c9960a] text-[#c9960a]" /> {p.rating}
-          <span className="text-[#8a7584] font-normal">({p.reviews})</span>
+          <span className="text-[#a9a08f] font-normal">({p.reviews})</span>
         </div>
         <div className="hairline-premium my-1.5 sm:my-2" />
         <div className="flex items-end justify-between gap-2 mt-auto pt-2">
           <div className="min-w-0">
-            <span className="block text-[8px] sm:text-[9px] font-bold tracking-[0.16em] text-[#897b70] uppercase">Price</span>
-            <b className="block font-display text-[17px] sm:text-[19px] text-[#5b2030] tabular-nums leading-tight truncate">₹{price.toLocaleString('en-IN')}</b>
+            <span className="block text-[8px] sm:text-[9px] font-bold tracking-[0.16em] text-[#c9a44a] uppercase">Price</span>
+            <b className="block font-display text-[17px] sm:text-[19px] text-[#e2cb8d] tabular-nums leading-tight truncate">₹{price.toLocaleString('en-IN')}</b>
           </div>
-          <span className="text-[10px] sm:text-[11px] text-[#81756d] text-right">One-time<br className="sm:hidden" /> purchase</span>
+          <span className="text-[10px] sm:text-[11px] text-[#a9a08f] text-right">One-time<br className="sm:hidden" /> purchase</span>
         </div>
         {freeDandiya && <p className="text-[10.5px] sm:text-[11.5px] font-black text-emerald-700 mt-0.5">✓ FREE Dandiya</p>}
         <div className="grid grid-cols-2 gap-1 sm:gap-1.5 mt-1.5 sm:mt-2">
           <button onClick={(e) => { e.stopPropagation(); if (!soldOut) setQuickView(p.id, 'buy'); }}
             disabled={soldOut}
-            className="inline-flex items-center justify-center gap-1 text-white text-[12px] sm:text-[12.5px] font-bold rounded-full py-2.5 px-1 bg-[#5b2030] hover:bg-[#481825] transition disabled:opacity-40 whitespace-nowrap">
+            className="inline-flex items-center justify-center gap-1 text-[#11100e] text-[12px] sm:text-[12.5px] font-bold rounded-full py-2.5 px-1 bg-[#c9a44a] hover:bg-[#dfc477] transition disabled:opacity-40 whitespace-nowrap">
             <ShoppingBasket size={13} className="shrink-0" /> {soldOut ? 'Stock out' : 'Buy now'}
           </button>
           <button onClick={(e) => { e.stopPropagation(); if (!soldOut) addToCart(p.id, sizes0(p), 'buy'); }}
             disabled={soldOut}
-            className="inline-flex items-center justify-center gap-1 text-[#5b2030] text-[12px] sm:text-[12.5px] font-bold rounded-full py-2.5 px-1 bg-[#f2ece2] border border-[#e3d8c9] hover:bg-[#e8dfd3] transition disabled:opacity-40 whitespace-nowrap">
+            className="inline-flex items-center justify-center gap-1 text-[#e2cb8d] text-[12px] sm:text-[12.5px] font-bold rounded-full py-2.5 px-1 bg-[#11100e] border border-[#c9a44a]/45 hover:bg-[#272319] transition disabled:opacity-40 whitespace-nowrap">
             <ShoppingBag size={13} className="shrink-0" /> Add to Bag
           </button>
         </div>
@@ -136,31 +136,31 @@ function SingleCard({ item }: { item: SingleItem }) {
   const parent = products.find((x) => x.id === item.productId);
 
   return (
-    <div className="card card-hover group h-full overflow-hidden flex flex-col !rounded-[18px] border-[#e7ded2] bg-[#fffdfa] shadow-[0_8px_24px_-20px_rgba(52,36,29,.28)]">
+    <div className="card card-hover group h-full overflow-hidden flex flex-col !rounded-[18px] border-[#c9a44a]/25 bg-[#191815] shadow-[0_8px_24px_-20px_rgba(0,0,0,.8)]">
       <div className="relative aspect-[3/4] overflow-hidden bg-[#f3eee6] img-sheen">
         <img src={item.img} alt={item.name} loading="lazy" decoding="async" className="w-full h-full object-contain transition duration-700 group-hover:scale-[1.06]" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300" />
       </div>
       <div className="p-3 sm:p-3.5 flex flex-col flex-1">
         <div className="flex items-center gap-1 text-xs font-semibold text-[#8a6d00]">
-          <Gem size={12} className="text-[#c9960a]" />
-          <span className="text-[10px] font-bold text-[#641629] bg-[#641629]/[.06] border border-[#641629]/20 rounded-full px-2 py-0.5">One size</span>
+          <Gem size={12} className="text-[#c9a44a]" />
+          <span className="text-[10px] font-bold text-[#e2cb8d] bg-[#11100e] border border-[#c9a44a]/35 rounded-full px-2 py-0.5">One size</span>
         </div>
-        <h3 className="font-display font-semibold text-[14.5px] sm:text-[15.5px] leading-snug mt-1.5 line-clamp-2 text-black tracking-tight min-h-[42px]">{item.name}</h3>
-        <p className="text-[12px] text-neutral-500 mt-2 leading-relaxed line-clamp-2">Available for one-time purchase.</p>
+        <h3 className="font-display font-semibold text-[14.5px] sm:text-[15.5px] leading-snug mt-1.5 line-clamp-2 text-[#f4efe4] tracking-tight min-h-[42px]">{item.name}</h3>
+        <p className="text-[12px] text-[#b8b0a1] mt-2 leading-relaxed line-clamp-2">Available for one-time purchase.</p>
         <div className="hairline-premium my-2" />
         <div className="flex items-end justify-between gap-2 mt-auto pt-2">
           <div>
-            <span className="block text-[8px] sm:text-[9px] font-bold tracking-[0.16em] text-[#897b70] uppercase">Price</span>
-            <b className="font-display text-[19px] sm:text-[20px] text-[#5b2030] tabular-nums leading-none">₹{item.price.toLocaleString('en-IN')}</b>
+            <span className="block text-[8px] sm:text-[9px] font-bold tracking-[0.16em] text-[#c9a44a] uppercase">Price</span>
+            <b className="font-display text-[19px] sm:text-[20px] text-[#e2cb8d] tabular-nums leading-none">₹{item.price.toLocaleString('en-IN')}</b>
           </div>
-          <span className="text-[10px] sm:text-[11px] text-[#81756d]">One-time purchase</span>
+          <span className="text-[10px] sm:text-[11px] text-[#a9a08f]">One-time purchase</span>
         </div>
         <button onClick={() => addToCart(item.productId, 'One-size', 'buy', undefined, { name: item.name, price: item.price, img: item.img })}
-          className="mt-3 w-full inline-flex items-center justify-center gap-2 text-white text-[13px] font-bold rounded-full py-2.5 bg-[#5b2030] hover:bg-[#481825] hover:-translate-y-px active:translate-y-0 transition">
+          className="mt-3 w-full inline-flex items-center justify-center gap-2 text-[#11100e] text-[13px] font-bold rounded-full py-2.5 bg-[#c9a44a] hover:bg-[#dfc477] hover:-translate-y-px active:translate-y-0 transition">
           <ShoppingBag size={14} /> Add to Bag
         </button>
-        <button onClick={() => setQuickView(item.productId, 'buy')} className="mt-1.5 text-[12px] font-semibold text-neutral-400 hover:text-[#641629] transition">View look →</button>
+        <button onClick={() => setQuickView(item.productId, 'buy')} className="mt-1.5 text-[12px] font-semibold text-[#b8b0a1] hover:text-[#d8bd77] transition">View look →</button>
         {parent && <span className="sr-only">{parent.name}</span>}
       </div>
     </div>
@@ -340,16 +340,16 @@ export default function Shop() {
   }, [PRODUCTS, cats, siteV]);
 
   return (
-    <section id="shop" className="bg-[#fbf8f3] border-b border-[#e7ded2] scroll-mt-[112px]">
+    <section id="shop" className="bg-[#11100e] border-b border-[#c9a44a]/20 scroll-mt-[112px]">
       <div className="container-x pt-7 pb-3 sm:pt-10 sm:pb-4">
         <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
           <div>
             <p className="eyebrow">{isItemMode ? activeCat?.label ?? 'The collection' : 'The collection'}</p>
-            <h2 className="premium-heading font-display font-medium text-2xl sm:text-3xl mt-1 text-[#2a221f] tracking-tight">
-              {isItemMode ? <>{activeCat?.label} — <span className="font-display-i text-[#641629]">accessories</span></> : <>Discover the <span className="font-display-i text-[#641629]">Collection</span></>}
+            <h2 className="premium-heading font-display font-medium text-2xl sm:text-3xl mt-1 text-[#f4efe4] tracking-tight">
+              {isItemMode ? <>{activeCat?.label} — <span className="font-display-i text-[#d8bd77]">accessories</span></> : <>Discover the <span className="font-display-i text-[#d8bd77]">Collection</span></>}
             </h2>
           </div>
-          <p className="text-[11px] font-medium tracking-wide text-[#81756d] sm:ml-auto">
+          <p className="text-[11px] font-medium tracking-wide text-[#b8b0a1] sm:ml-auto">
             {loading ? 'Updating collection…' : live ? 'Live stock' : 'Current collection'}
           </p>
         </div>
@@ -364,10 +364,10 @@ export default function Shop() {
               const n = tileCounts.get(c.id) ?? 0;
               return (
                 <button key={c.id} onClick={() => pickCat(on ? null : c)}
-                  className={`relative shrink-0 w-[140px] sm:w-[160px] h-[100px] sm:h-[112px] rounded-[1.1rem] overflow-hidden bg-[#3c2528] text-left transition-all duration-200 ${on ? 'ring-2 ring-white ring-offset-2 ring-offset-[#fbf8f3] shadow-[0_14px_28px_-18px_rgba(55,35,29,.45)] -translate-y-0.5' : 'ring-1 ring-[#d9cdbd] hover:ring-[#9b8160]/65 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-18px_rgba(55,35,29,.4)]'}`}>
+                  className={`relative shrink-0 w-[140px] sm:w-[160px] h-[100px] sm:h-[112px] rounded-[1.1rem] overflow-hidden bg-[#11100e] text-left transition-all duration-200 ${on ? 'ring-2 ring-[#c9a44a] ring-offset-2 ring-offset-[#11100e] shadow-[0_14px_28px_-18px_rgba(0,0,0,.8)] -translate-y-0.5' : 'ring-1 ring-[#c9a44a]/35 hover:ring-[#c9a44a]/80 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-18px_rgba(0,0,0,.7)]'}`}>
                   <TileImg src={c.img} alt={c.label} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
-                  <span className="absolute top-2 right-2 text-[8.5px] font-bold tracking-wider uppercase bg-[#fbf8f3]/95 text-[#5b2030] rounded-full px-2 py-1">{n} {c.kind === 'item' ? (n === 1 ? 'Item' : 'Items') : (n === 1 ? 'Design' : 'Designs')}</span>
+                  <span className="absolute top-2 right-2 text-[8.5px] font-bold tracking-wider uppercase bg-[#11100e]/95 text-[#e2cb8d] ring-1 ring-[#c9a44a]/45 rounded-full px-2 py-1">{n} {c.kind === 'item' ? (n === 1 ? 'Item' : 'Items') : (n === 1 ? 'Design' : 'Designs')}</span>
                   <span className="absolute bottom-0 inset-x-0 px-2.5 pb-2 pt-5 bg-gradient-to-t from-black/70 to-transparent flex items-center gap-1">
                     <span className="text-[12px] font-bold text-white leading-tight line-clamp-2 drop-shadow">{c.label}</span>
                     <span className="ml-auto text-white/85 text-[13px] font-black shrink-0">→</span>
@@ -384,30 +384,30 @@ export default function Shop() {
         <div className="container-x py-2 flex flex-col gap-2">
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
             <button onClick={() => pickCat(null)}
-              className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-semibold border transition-all duration-200 ${!activeCat && !search.trim() && !wishOnly ? 'bg-[#5b2030] text-white border-[#5b2030]' : 'bg-[#fffdfa] text-[#51443d] border-[#e5dbce] hover:border-[#5b2030]/35 hover:text-[#5b2030]'}`}>
+              className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-semibold border transition-all duration-200 ${!activeCat && !search.trim() && !wishOnly ? 'bg-[#c9a44a] text-[#11100e] border-[#c9a44a]' : 'bg-[#191815] text-[#e2cb8d] border-[#c9a44a]/30 hover:border-[#c9a44a]/70 hover:text-[#f4efe4]'}`}>
               All Styles
             </button>
             {cats.map((c) => (
               <button key={c.id} onClick={() => pickCat(c)}
-                className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-semibold border transition-all duration-200 ${activeCat?.id === c.id ? 'bg-[#5b2030] text-white border-[#5b2030]' : 'bg-[#fffdfa] text-[#51443d] border-[#e5dbce] hover:border-[#5b2030]/35 hover:text-[#5b2030]'}`}>
+                className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-semibold border transition-all duration-200 ${activeCat?.id === c.id ? 'bg-[#c9a44a] text-[#11100e] border-[#c9a44a]' : 'bg-[#191815] text-[#e2cb8d] border-[#c9a44a]/30 hover:border-[#c9a44a]/70 hover:text-[#f4efe4]'}`}>
                 {c.label}
               </button>
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex flex-1 items-center gap-1.5 bg-[#fffdfa] border border-[#e5dbce] rounded-full pl-3 pr-1 py-1 focus-within:border-[#9b8160]/65 transition min-w-0">
-              <Search size={14} className="text-black/35 shrink-0" />
+            <div className="flex flex-1 items-center gap-1.5 bg-[#191815] border border-[#c9a44a]/30 rounded-full pl-3 pr-1 py-1 focus-within:border-[#c9a44a]/70 transition min-w-0">
+              <Search size={14} className="text-[#c9a44a] shrink-0" />
               <input id="shop-search" value={search} onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search — mirror, red, blouse…"
-                className="flex-1 bg-transparent outline-none text-[12.5px] min-w-0 placeholder:text-black/35" />
+                className="flex-1 bg-transparent text-[#f4efe4] outline-none text-[12.5px] min-w-0 placeholder:text-[#918a7c]" />
               {search.trim() && (
                 <button onClick={() => setSearch('')} aria-label="Clear search" className="w-7 h-7 grid place-items-center rounded-full bg-black/5 hover:bg-black hover:text-white transition shrink-0"><X size={12} /></button>
               )}
             </div>
             <button onClick={() => setShowFilters((v) => !v)}
-              className="shrink-0 relative flex items-center gap-1.5 text-[12.5px] font-semibold border border-[#e5dbce] rounded-full px-3.5 py-1.5 hover:border-[#9b8160]/60 bg-[#fffdfa] transition">
+              className="shrink-0 relative flex items-center gap-1.5 text-[12.5px] font-semibold text-[#e2cb8d] border border-[#c9a44a]/30 rounded-full px-3.5 py-1.5 hover:border-[#c9a44a]/70 bg-[#191815] transition">
               <SlidersHorizontal size={14} /> <span className="hidden sm:inline">Filters</span>
-              {activeFilters > 0 &&               <span className="w-4 h-4 rounded-full bg-[#5b2030] text-white text-[9px] font-bold grid place-items-center">{activeFilters}</span>}
+              {activeFilters > 0 &&               <span className="w-4 h-4 rounded-full bg-[#c9a44a] text-[#11100e] text-[9px] font-bold grid place-items-center">{activeFilters}</span>}
             </button>
           </div>
 
@@ -421,7 +421,7 @@ export default function Shop() {
           )}
           {activeCat && (
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 bg-[#641629] text-white text-[12px] font-semibold rounded-full pl-3.5 pr-1.5 py-1">
+              <span className="inline-flex items-center gap-1.5 bg-[#c9a44a] text-[#11100e] text-[12px] font-semibold rounded-full pl-3.5 pr-1.5 py-1">
                 {activeCat.label} · {isItemMode ? 'accessories' : 'styles'}
                 <button onClick={clearCat} aria-label="Clear category" className="w-7 h-7 grid place-items-center rounded-full bg-white/20 hover:bg-white hover:text-black transition"><X size={12} /></button>
               </span>
@@ -438,7 +438,7 @@ export default function Shop() {
 
           {showFilters && (
             <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-center gap-3 bg-[#f2ece2] ring-1 ring-[#e5dbce] rounded-2xl px-4 py-3">
+              <div className="flex flex-wrap items-center gap-3 bg-[#191815] ring-1 ring-[#c9a44a]/25 rounded-2xl px-4 py-3">
                 <select value={sort} onChange={(e) => setSort(e.target.value as never)} className="input-pro !w-auto !py-1.5 text-[12.5px]">
                   <option value="pop">Most popular</option>
                   <option value="low">Price: low to high</option>
@@ -493,7 +493,7 @@ export default function Shop() {
               </motion.div>
               {itemList.length === 0 && !loading && (
                 <div className="text-center py-10">
-                  <span className="mx-auto w-14 h-14 rounded-full bg-[#641629]/[.06] grid place-items-center"><Gem size={22} className="text-[#641629]" /></span>
+                  <span className="mx-auto w-14 h-14 rounded-full bg-[#191815] ring-1 ring-[#c9a44a]/40 grid place-items-center"><Gem size={22} className="text-[#c9a44a]" /></span>
                   <p className="font-display font-semibold text-lg mt-4">No items in this category yet</p>
                   <button onClick={resetFilters} className="btn-primary mt-4 !py-2.5 !text-[13px]">Show all</button>
                 </div>
@@ -511,11 +511,11 @@ export default function Shop() {
               </motion.div>
               {list.length === 0 && !loading && (
                 <div className="text-center py-12">
-                  <span className="mx-auto w-14 h-14 rounded-full bg-[#641629]/[.06] grid place-items-center"><SearchX size={22} className="text-[#641629]" /></span>
+                  <span className="mx-auto w-14 h-14 rounded-full bg-[#191815] ring-1 ring-[#c9a44a]/40 grid place-items-center"><SearchX size={22} className="text-[#c9a44a]" /></span>
                   <p className="font-display font-semibold text-lg mt-4">
                     {gender === 'men' ? "Men's edit is coming soon" : 'Nothing found'}
                   </p>
-                  <p className="text-[#6f5b6a] text-[13px] mt-1">
+                  <p className="text-[#b8b0a1] text-[13px] mt-1">
                     {gender === 'men'
                       ? 'The men’s collection drops shortly — meanwhile the women’s edit is ready.'
                       : 'Try another search, colour or price band.'}
@@ -531,7 +531,7 @@ export default function Shop() {
             </>
           )}
         </GenderSwipe>
-        <p className="text-center text-xs text-[#8a7584] mt-4">{getSiteContent().shopNote}</p>
+        <p className="text-center text-xs text-[#b8b0a1] mt-4">{getSiteContent().shopNote}</p>
       </div>
     </section>
   );

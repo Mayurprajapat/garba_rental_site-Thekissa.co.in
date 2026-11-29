@@ -74,36 +74,36 @@ export default function Navbar() {
 
   return (
     <>
-    <header className={`sticky top-0 z-40 transition-all duration-300 ${scrolled ? 'shadow-[0_14px_36px_-24px_rgba(48,34,27,.28)]' : ''}`}>
+    <header className={`sticky top-0 z-40 transition-all duration-300 ${scrolled ? 'shadow-[0_14px_36px_-24px_rgba(0,0,0,.8)]' : ''}`}>
       {site.announcement.show && (
-        <div className="bg-[#f0ebe3] text-[#3c302b]">
+        <div className="bg-[#1b1915] text-[#f4efe4] border-b border-[#c9a44a]/20">
             <div className="container-x flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2 px-3 text-center">
-              <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.17em] text-[#5b2030] sm:text-[10px]">
-                <span className="h-1 w-1 rounded-full bg-[#9b8160]" /> {site.announcement.badge}
+              <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.17em] text-[#d8bd77] sm:text-[10px]">
+                <span className="h-1 w-1 rounded-full bg-[#c9a44a]" /> {site.announcement.badge}
             </span>
-              <p className="text-[10px] font-medium leading-snug text-[#6b5d55] sm:text-[11px]">{site.announcement.msg}</p>
+              <p className="text-[10px] font-medium leading-snug text-[#b8b0a1] sm:text-[11px]">{site.announcement.msg}</p>
           </div>
         </div>
       )}
 
-        <div className="border-b border-[#e7ded2] bg-[#fbf8f3]/95 backdrop-blur-xl">
+        <div className="border-b border-[#c9a44a]/25 bg-[#11100e]/95 backdrop-blur-xl">
           <div className="container-x grid h-[62px] grid-cols-[1fr_auto] items-center gap-2 sm:h-[72px] sm:gap-4 lg:grid-cols-[1fr_auto_1fr]">
           <a href="#top" className="flex items-center gap-1.5 sm:gap-2 group min-w-0">
               <span className="transition group-hover:scale-[1.03] shrink-0"><Logo className="w-8 h-8 min-[400px]:w-9 min-[400px]:h-9 sm:w-10 sm:h-10" /></span>
             <span className="leading-tight min-w-0 shrink-0">
-                <b className="block whitespace-nowrap font-display text-[15px] font-semibold tracking-tight text-[#3c1722] min-[400px]:text-[19px] sm:text-[21px]">{STORE.brand}</b>
-                <small className="hidden text-[8px] font-semibold tracking-[0.18em] text-[#8a6d1f] min-[400px]:block sm:text-[8.5px]">CLOTHING & STYLE</small>
+                <b className="block whitespace-nowrap font-display text-[15px] font-semibold tracking-tight text-[#f4efe4] min-[400px]:text-[19px] sm:text-[21px]">{STORE.brand}</b>
+                <small className="hidden text-[8px] font-semibold tracking-[0.18em] text-[#d8bd77] min-[400px]:block sm:text-[8.5px]">CLOTHING & STYLE</small>
             </span>
           </a>
 
-            <nav className="hidden items-center gap-7 text-[12px] font-semibold text-[#6d5f5a] lg:flex">
+            <nav className="hidden items-center gap-7 text-[12px] font-semibold text-[#d0c8b9] lg:flex">
             {links.map(([l, h]) => (
-                <a key={l} href={h} className="relative transition-colors after:absolute after:left-0 after:-bottom-1 after:h-px after:w-0 after:bg-[#641629] after:transition-all hover:text-[#641629] hover:after:w-full">{l}</a>
+                <a key={l} href={h} className="relative transition-colors after:absolute after:left-0 after:-bottom-1 after:h-px after:w-0 after:bg-[#c9a44a] after:transition-all hover:text-[#d8bd77] hover:after:w-full">{l}</a>
             ))}
           </nav>
 
             <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2 lg:justify-self-end">
-              <a href={STORE.phoneHref} className="hidden items-center gap-1.5 rounded-full border border-[#e8dfd2] px-3 py-2 text-[12px] font-semibold text-[#3c1722] transition hover:border-[#641629]/40 xl:flex">
+              <a href={STORE.phoneHref} className="hidden items-center gap-1.5 rounded-full border border-[#c9a44a]/30 px-3 py-2 text-[12px] font-semibold text-[#e2cb8d] transition hover:border-[#c9a44a]/70 xl:flex">
               <Phone size={14} /> {STORE.phoneShort}
             </a>
             <a href={waLink('Hi TheKissa.co! I need help with a product or order.')} target="_blank"
@@ -116,27 +116,27 @@ export default function Navbar() {
                 document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
                 setTimeout(() => document.getElementById('shop-search')?.focus({ preventScroll: true }), 500);
               }}
-              className="hidden h-9 w-9 place-items-center rounded-full border border-[#e8dfd2] bg-white text-[#3c1722] transition hover:border-[#641629]/50 sm:h-10 sm:w-10 min-[380px]:grid" title="Search collection" aria-label="Search collection">
+              className="hidden h-9 w-9 place-items-center rounded-full border border-[#c9a44a]/30 bg-[#1a1915] text-[#e2cb8d] transition hover:border-[#c9a44a]/70 sm:h-10 sm:w-10 min-[380px]:grid" title="Search collection" aria-label="Search collection">
               <Search size={16} />
             </button>
             <button onClick={toggleWishlist} title={wishOnly ? 'Show all styles' : 'Show wishlist only'} aria-label="Wishlist"
-              className={`relative grid h-9 w-9 place-items-center rounded-full border bg-white transition sm:h-10 sm:w-10 ${wishOnly ? 'border-[#641629] bg-[#641629] text-white' : 'border-[#e8dfd2] text-[#3c1722] hover:border-[#641629]/50'}`}>
-              <Heart size={16} className={wishOnly ? 'fill-white text-white' : wishlist.length ? 'fill-black text-black' : 'text-black'} />
-              {wishlist.length > 0 && <span className={`absolute -top-1 -right-1 text-[10px] font-bold min-w-5 h-5 px-1 grid place-items-center rounded-full ${wishOnly ? 'bg-white text-black' : 'bg-black text-white'}`}>{wishlist.length}</span>}
+              className={`relative grid h-9 w-9 place-items-center rounded-full border transition sm:h-10 sm:w-10 ${wishOnly ? 'border-[#c9a44a] bg-[#c9a44a] text-[#11100e]' : 'border-[#c9a44a]/30 bg-[#1a1915] text-[#e2cb8d] hover:border-[#c9a44a]/70'}`}>
+              <Heart size={16} className={wishOnly ? 'fill-[#11100e] text-[#11100e]' : wishlist.length ? 'fill-[#d8bd77] text-[#d8bd77]' : 'text-[#e2cb8d]'} />
+              {wishlist.length > 0 && <span className={`absolute -top-1 -right-1 text-[10px] font-bold min-w-5 h-5 px-1 grid place-items-center rounded-full ${wishOnly ? 'bg-[#11100e] text-[#e2cb8d]' : 'bg-[#c9a44a] text-[#11100e]'}`}>{wishlist.length}</span>}
             </button>
             <button onClick={() => setAuthOpen(true)} title={user ? 'Customer account' : 'Customer login'}
               aria-label={user ? 'Customer account' : 'Customer login'} aria-haspopup="dialog"
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#e8dfd2] bg-white px-2.5 text-[#3c1722] transition hover:border-[#641629]/50 sm:h-10 sm:px-3">
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#c9a44a]/30 bg-[#1a1915] px-2.5 text-[#e2cb8d] transition hover:border-[#c9a44a]/70 sm:h-10 sm:px-3">
               <UserRound size={16} />
               <span className="hidden text-[12px] font-semibold sm:inline">{user ? 'Account' : 'Sign in'}</span>
             </button>
-            <button onClick={() => setCartOpen(true)} className="flex items-center gap-1.5 rounded-full bg-[#5b2030] py-1.5 pl-3 pr-1.5 text-[12px] font-semibold text-[#fffaf1] transition hover:bg-[#481825] sm:gap-2 sm:pl-4 sm:text-[13px]">
+            <button onClick={() => setCartOpen(true)} className="flex items-center gap-1.5 rounded-full bg-[#c9a44a] py-1.5 pl-3 pr-1.5 text-[12px] font-bold text-[#11100e] transition hover:bg-[#dfc477] sm:gap-2 sm:pl-4 sm:text-[13px]">
               <ShoppingBasket size={15} />
               <span className="hidden sm:inline">Cart</span>
-              <span className="grid h-7 min-w-7 place-items-center rounded-full bg-[#efe5d5] px-1.5 text-xs font-bold text-[#4b2730]">{count}</span>
+              <span className="grid h-7 min-w-7 place-items-center rounded-full bg-[#11100e] px-1.5 text-xs font-bold text-[#e2cb8d]">{count}</span>
             </button>
             <button onClick={openOrders} title="View your orders" aria-label="My Orders"
-              className="relative grid h-9 w-9 place-items-center rounded-full border border-[#e8dfd2] bg-white text-[#3c1722] transition hover:border-[#641629]/50 sm:h-10 sm:w-10">
+              className="relative grid h-9 w-9 place-items-center rounded-full border border-[#c9a44a]/30 bg-[#1a1915] text-[#e2cb8d] transition hover:border-[#c9a44a]/70 sm:h-10 sm:w-10">
               <PackageSearch size={16} />
               {orderCount > 0 && <span className="absolute -top-1 -right-1 text-[10px] font-bold min-w-5 h-5 px-1 grid place-items-center rounded-full bg-emerald-600 text-white">{orderCount}</span>}
             </button>

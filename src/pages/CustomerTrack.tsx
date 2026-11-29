@@ -34,7 +34,7 @@ export default function CustomerTrack() {
 
   if (!d) {
     return (
-      <div className="min-h-screen grid place-items-center bg-[#fbf8f3] p-6 text-center">
+      <div className="min-h-screen grid place-items-center bg-[#11100e] p-6 text-center">
         <div className="card p-8 max-w-sm w-full">
           <p className="eyebrow">Live tracking</p>
           <h1 className="font-display font-black text-2xl mt-2">Finding your delivery…</h1>
@@ -51,7 +51,7 @@ export default function CustomerTrack() {
   const stepIdx = Math.max(0, STEPS.indexOf(d.status));
 
   return (
-    <div className="min-h-screen bg-[#fbf8f3]">
+    <div className="min-h-screen bg-[#11100e] text-[#f4efe4]">
       <div className="container-x py-6 sm:py-8 max-w-3xl">
         <Link to="/" className="flex items-center gap-2">
           <Logo className="w-9 h-9" />
@@ -59,7 +59,7 @@ export default function CustomerTrack() {
         </Link>
         <p className="eyebrow mt-5">Live delivery · {d.code} {live && <span className="text-emerald-600 font-bold">· LIVE ●</span>}</p>
         <h1 className="font-display font-black text-[26px] sm:text-4xl mt-2 leading-tight">Your outfit is {d.status === 'delivered' ? 'delivered' : 'on its way'}.</h1>
-        <p className="text-[13px] text-[#6f5b6a] mt-2 break-words">{d.customer} · {d.address} · Agent: {d.agent} ({d.agentPhone})</p>
+        <p className="text-[13px] text-[#b8b0a1] mt-2 break-words">{d.customer} · {d.address} · Agent: {d.agent} ({d.agentPhone})</p>
 
         <div className="grid grid-cols-3 gap-2 sm:gap-3 mt-4 sm:mt-5">
           <div className="card p-3 sm:p-4 text-center"><p className="text-[10px] font-bold text-[#8a7584]">DISTANCE</p><b className="font-display text-base sm:text-xl">{km !== null ? `${km.toFixed(1)} km` : `${storeKm.toFixed(1)} km`}</b></div>
@@ -70,7 +70,7 @@ export default function CustomerTrack() {
         <div className="flex items-center gap-1.5 mt-5">
           {STEPS.map((s, i) => (
             <div key={s} className="flex-1 min-w-0">
-              <div className={`h-1.5 rounded-full ${i <= stepIdx ? 'bg-[#641629]' : 'bg-black/10'}`} />
+              <div className={`h-1.5 rounded-full ${i <= stepIdx ? 'bg-[#c9a44a]' : 'bg-white/15'}`} />
               <p className={`text-[9.5px] sm:text-[10.5px] font-bold capitalize mt-1.5 truncate ${i <= stepIdx ? '' : 'text-[#8a7584]'}`}>{s}</p>
             </div>
           ))}
@@ -79,8 +79,8 @@ export default function CustomerTrack() {
         <div className="mt-4 sm:mt-5">
           <DeliveryMap agent={agent} dest={{ lat: d.destLat, lng: d.destLng }} height={320} />
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-3 text-[11.5px] text-[#6f5b6a]">
-          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: '#641629' }} /> Dispatch hub</span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mt-3 text-[11.5px] text-[#b8b0a1]">
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: '#c9a44a' }} /> Dispatch hub</span>
           <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: '#e8590c' }} /> Delivery partner</span>
           <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full inline-block" style={{ background: '#0f9d58' }} /> Your address</span>
           <span className="ml-auto">Updated: {d.updatedAt ? new Date(d.updatedAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '—'}</span>

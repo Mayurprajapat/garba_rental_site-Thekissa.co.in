@@ -126,7 +126,7 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
               </div>
             ) : recoveryView ? (
               <form onSubmit={submit} className="p-6">
-                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-black tracking-[0.14em] uppercase text-[#641629] bg-[#641629]/[.06] border border-[#641629]/15 rounded-full px-3 py-1"><KeyRound size={11} /> Password recovery</span>
+                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-black tracking-[0.14em] uppercase text-[#765b20] bg-[#c9a44a]/[.12] border border-[#c9a44a]/35 rounded-full px-3 py-1"><KeyRound size={11} /> Password recovery</span>
                 <h3 className="font-display font-black text-[22px] leading-tight mt-3">Choose a new password</h3>
                 <p className="text-[13px] text-black/55 mt-1">Set a password with at least 8 characters.</p>
                 <label className="block text-[11px] font-bold tracking-wide mt-4">
@@ -139,7 +139,7 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
                     required
                     value={password}
                     onChange={(event) => { setPassword(event.target.value); setError(''); }}
-                    className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-[15px] outline-none focus:border-[#641629] focus:ring-2 focus:ring-[#641629]/15 transition"
+                    className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-[15px] outline-none focus:border-[#c9a44a] focus:ring-2 focus:ring-[#c9a44a]/20 transition"
                   />
                 </label>
                 <label className="block text-[11px] font-bold tracking-wide mt-3">
@@ -151,19 +151,19 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
                     required
                     value={confirmPassword}
                     onChange={(event) => { setConfirmPassword(event.target.value); setError(''); }}
-                    className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-[15px] outline-none focus:border-[#641629] focus:ring-2 focus:ring-[#641629]/15 transition"
+                    className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-[15px] outline-none focus:border-[#c9a44a] focus:ring-2 focus:ring-[#c9a44a]/20 transition"
                   />
                 </label>
                 {error && <p role="alert" className="text-[12.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-3">{error}</p>}
                 <button type="submit" disabled={busy || password.length < 8 || !confirmPassword}
-                  className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-[#1c0d12] text-white rounded-full py-3.5 text-[14px] font-bold disabled:opacity-45 transition hover:brightness-125">
+                  className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-[#c9a44a] text-[#11100e] rounded-full py-3.5 text-[14px] font-bold disabled:opacity-45 transition hover:brightness-110">
                   {busy ? <><Loader2 size={16} className="animate-spin" /> Updating…</> : 'Update password'}
                 </button>
               </form>
             ) : user ? (
               <div className="p-6">
                 <div className="flex items-center gap-3">
-                  <span className="w-12 h-12 rounded-full bg-[#641629] text-white grid place-items-center font-display font-black text-lg">{shortName(user).slice(0, 2).toUpperCase()}</span>
+                  <span className="w-12 h-12 rounded-full bg-[#c9a44a] text-[#11100e] grid place-items-center font-display font-black text-lg">{shortName(user).slice(0, 2).toUpperCase()}</span>
                   <div className="min-w-0">
                     <b className="block text-[15px] truncate">{shortName(user)}</b>
                     <span className="block text-[12px] text-black/50 truncate">{user.handle}</span>
@@ -179,7 +179,7 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
               </div>
             ) : (
               <form onSubmit={submit} className="p-6">
-                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-black tracking-[0.14em] uppercase text-[#641629] bg-[#641629]/[.06] border border-[#641629]/15 rounded-full px-3 py-1"><KeyRound size={11} /> Email & password</span>
+                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-black tracking-[0.14em] uppercase text-[#765b20] bg-[#c9a44a]/[.12] border border-[#c9a44a]/35 rounded-full px-3 py-1"><KeyRound size={11} /> Email & password</span>
                 <h3 className="font-display font-black text-[22px] leading-tight mt-3">
                   {view === 'signup' ? 'Create your account' : view === 'forgot' ? 'Reset your password' : 'Sign in to your account'}
                 </h3>
@@ -196,7 +196,7 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
                         autoComplete="name"
                         value={name}
                         onChange={(event) => setName(event.target.value)}
-                        className="w-full border border-black/15 rounded-xl pl-10 pr-3.5 py-2.5 text-[15px] outline-none focus:border-[#641629] focus:ring-2 focus:ring-[#641629]/15 transition"
+                        className="w-full border border-black/15 rounded-xl pl-10 pr-3.5 py-2.5 text-[15px] outline-none focus:border-[#c9a44a] focus:ring-2 focus:ring-[#c9a44a]/20 transition"
                       />
                     </span>
                   </label>
@@ -213,7 +213,7 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
                       required
                       value={email}
                       onChange={(event) => { setEmail(event.target.value); setError(''); }}
-                      className="w-full border border-black/15 rounded-xl pl-10 pr-3.5 py-2.5 text-[15px] outline-none focus:border-[#641629] focus:ring-2 focus:ring-[#641629]/15 transition"
+                      className="w-full border border-black/15 rounded-xl pl-10 pr-3.5 py-2.5 text-[15px] outline-none focus:border-[#c9a44a] focus:ring-2 focus:ring-[#c9a44a]/20 transition"
                     />
                   </span>
                 </label>
@@ -228,14 +228,14 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
                       required
                       value={password}
                       onChange={(event) => { setPassword(event.target.value); setError(''); }}
-                      className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-[15px] outline-none focus:border-[#641629] focus:ring-2 focus:ring-[#641629]/15 transition"
+                      className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-[15px] outline-none focus:border-[#c9a44a] focus:ring-2 focus:ring-[#c9a44a]/20 transition"
                     />
                     {view === 'signup' && <span className="block mt-1 text-[11px] font-normal text-black/45">At least 8 characters.</span>}
                   </label>
                 )}
 
                 {view === 'signin' && (
-                  <button type="button" onClick={() => changeView('forgot')} className="mt-2 text-[12px] font-semibold text-[#641629] hover:underline">
+                  <button type="button" onClick={() => changeView('forgot')} className="mt-2 text-[12px] font-semibold text-[#8a6d1f] hover:underline">
                     Forgot password?
                   </button>
                 )}
@@ -244,14 +244,14 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
                 {error && <p role="alert" className="text-[12.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-3">{error}</p>}
 
                 <button type="submit" disabled={busy || !isValidEmail(email) || (view === 'signup' && password.length < 8)}
-                  className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-[#1c0d12] text-white rounded-full py-3.5 text-[14px] font-bold disabled:opacity-45 transition hover:brightness-125">
+                  className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-[#c9a44a] text-[#11100e] rounded-full py-3.5 text-[14px] font-bold disabled:opacity-45 transition hover:brightness-110">
                   {busy ? <><Loader2 size={16} className="animate-spin" /> Please wait…</> : view === 'signup' ? 'Create account' : view === 'forgot' ? 'Send reset link' : 'Sign in'}
                 </button>
 
                 <p className="text-[12px] text-black/55 text-center mt-4">
                   {view === 'signup' ? 'Already have an account?' : view === 'forgot' ? 'Remember your password?' : 'New to TheKissa?'}
                   {' '}
-                  <button type="button" onClick={() => changeView(view === 'signup' || view === 'forgot' ? 'signin' : 'signup')} className="font-bold text-[#641629] hover:underline">
+                  <button type="button" onClick={() => changeView(view === 'signup' || view === 'forgot' ? 'signin' : 'signup')} className="font-bold text-[#8a6d1f] hover:underline">
                     {view === 'signup' || view === 'forgot' ? 'Sign in' : 'Create account'}
                   </button>
                 </p>

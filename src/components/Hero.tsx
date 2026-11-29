@@ -49,10 +49,10 @@ export default function Hero() {
 
   return (
     <>
-      <section id="top" className="relative isolate overflow-hidden bg-[#f6f1e9] text-[#302125] scroll-mt-28">
-        <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full border border-[#8b7557]/[.08]" />
-        <div aria-hidden className="pointer-events-none absolute -left-20 -top-20 h-[24rem] w-[24rem] rounded-full border border-[#8b7557]/[.08]" />
-        <div aria-hidden className="pointer-events-none absolute -right-36 -bottom-56 h-[36rem] w-[36rem] rounded-full bg-[#e8dfd2]/35 blur-3xl" />
+      <section id="top" className="relative isolate overflow-hidden bg-[#11100e] text-[#f4efe4] scroll-mt-28">
+        <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full border border-[#c9a44a]/[.12]" />
+        <div aria-hidden className="pointer-events-none absolute -left-20 -top-20 h-[24rem] w-[24rem] rounded-full border border-[#c9a44a]/[.12]" />
+        <div aria-hidden className="pointer-events-none absolute -right-36 -bottom-56 h-[36rem] w-[36rem] rounded-full bg-[#c9a44a]/[.07] blur-3xl" />
 
         <div className="container-x relative grid items-center gap-9 py-9 sm:py-12 md:min-h-[560px] md:grid-cols-[1.05fr_.95fr] md:gap-8 lg:min-h-[620px] lg:gap-12 lg:py-14">
           <motion.div
@@ -62,20 +62,20 @@ export default function Hero() {
             className="relative z-10 min-w-0 md:order-2"
           >
             <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.24em] text-[#8b7557]">
-              <span className="h-px w-8 bg-[#8b7557]" />
+              <span className="h-px w-8 bg-[#c9a44a]" />
               TheKissa.co · Indore
             </p>
 
-            <h1 className="mt-5 max-w-[680px] font-display text-[clamp(2.8rem,5.8vw,5.8rem)] font-medium leading-[.94] tracking-[-.055em] text-[#302125]">
+            <h1 className="mt-5 max-w-[680px] font-display text-[clamp(2.8rem,5.8vw,5.8rem)] font-medium leading-[.94] tracking-[-.055em] text-[#f4efe4]">
               {hero.titleA}
-              <span className="mt-1 block font-display-i font-normal text-[#641629]">{hero.titleB}</span>
+              <span className="mt-1 block font-display-i font-normal text-[#d8bd77]">{hero.titleB}</span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-[14px] leading-7 text-[#716267] sm:text-[16px]">
+            <p className="mt-5 max-w-xl text-[14px] leading-7 text-[#b8b0a1] sm:text-[16px]">
               {hero.subtitle.includes('{price}') ? (
                 <>
                   {hero.subtitle.split('{price}')[0]}
-                  <b className="font-semibold text-[#302125]">{hero.minPrice}</b>
+                  <b className="font-semibold text-[#f4efe4]">{hero.minPrice}</b>
                   {hero.subtitle.split('{price}').slice(1).join('{price}')}
                 </>
               ) : hero.subtitle}
@@ -84,7 +84,7 @@ export default function Hero() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <button
                 onClick={goShop}
-                className="inline-flex items-center gap-2 rounded-full bg-[#5b2030] px-5 py-3 text-[13px] font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#481825]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#c9a44a] px-5 py-3 text-[13px] font-bold text-[#11100e] transition hover:-translate-y-0.5 hover:bg-[#dfc477]"
               >
                 Explore the collection <ArrowDownRight size={16} />
               </button>
@@ -92,7 +92,7 @@ export default function Hero() {
                 href={waLink('Hi TheKissa.co! I need help choosing an item from the collection.')}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-[#5b2030]/20 px-5 py-3 text-[13px] font-semibold text-[#5b2030] transition hover:border-[#5b2030]/40 hover:bg-white/50"
+                className="inline-flex items-center gap-2 rounded-full border border-[#c9a44a]/45 px-5 py-3 text-[13px] font-semibold text-[#e2cb8d] transition hover:border-[#c9a44a] hover:bg-white/[.04]"
               >
                 WhatsApp us
               </a>
@@ -100,25 +100,25 @@ export default function Hero() {
 
             <form
               onSubmit={onSearch}
-              className="mt-6 flex max-w-lg items-center gap-3 rounded-full border border-[#ded4c7] bg-[#fffdfa]/85 p-1.5 pl-4 transition focus-within:border-[#9b8160]/65 focus-within:bg-white"
+              className="mt-6 flex max-w-lg items-center gap-3 rounded-full border border-[#c9a44a]/35 bg-[#1a1915] p-1.5 pl-4 transition focus-within:border-[#c9a44a]/75 focus-within:bg-[#201e18]"
             >
-              <Search size={17} className="shrink-0 text-[#8a7f7a]" />
+              <Search size={17} className="shrink-0 text-[#c9a44a]" />
               <input
                 value={q}
                 onChange={(event) => setQ(event.target.value)}
                 placeholder="Find a colour, style or outfit…"
                 aria-label="Search collection"
-                className="min-w-0 flex-1 bg-transparent py-2 text-[14px] text-[#302125] outline-none placeholder:text-[#8a7f7a]"
+                className="min-w-0 flex-1 bg-transparent py-2 text-[14px] text-[#f4efe4] outline-none placeholder:text-[#918a7c]"
               />
-              <button type="submit" className="rounded-full bg-[#eee5d7] px-4 py-2.5 text-[12px] font-bold text-[#4d0f1f] transition hover:bg-[#e6d8c3]">
+              <button type="submit" className="rounded-full bg-[#c9a44a] px-4 py-2.5 text-[12px] font-bold text-[#11100e] transition hover:bg-[#dfc477]">
                 Search
               </button>
             </form>
 
-            <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-[11px] font-medium text-[#716267] sm:text-[12px]">
-              <span className="inline-flex items-center gap-2"><Star size={14} className="fill-[#a68a62] text-[#a68a62]" /> 4.9 rated</span>
-              <span className="inline-flex items-center gap-2"><Truck size={15} className="text-[#8b7557]" /> Order updates</span>
-              <span className="inline-flex items-center gap-2"><ShieldCheck size={15} className="text-[#8b7557]" /> Secure checkout</span>
+            <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-[11px] font-medium text-[#b8b0a1] sm:text-[12px]">
+              <span className="inline-flex items-center gap-2"><Star size={14} className="fill-[#c9a44a] text-[#c9a44a]" /> 4.9 rated</span>
+              <span className="inline-flex items-center gap-2"><Truck size={15} className="text-[#c9a44a]" /> Order updates</span>
+              <span className="inline-flex items-center gap-2"><ShieldCheck size={15} className="text-[#c9a44a]" /> Secure checkout</span>
             </div>
           </motion.div>
 
@@ -128,12 +128,12 @@ export default function Hero() {
             transition={{ duration: 0.65, delay: 0.08 }}
             className="relative mx-auto w-full max-w-[620px] pb-5 pl-2 sm:pl-5 md:order-1 lg:pb-7"
           >
-            <div className="absolute -right-3 top-8 h-28 w-28 rounded-full border border-[#8a6d1f]/20 sm:-right-5 sm:h-40 sm:w-40" />
+            <div className="absolute -right-3 top-8 h-28 w-28 rounded-full border border-[#c9a44a]/35 sm:-right-5 sm:h-40 sm:w-40" />
             <button
               type="button"
               onClick={() => setZoom(0)}
               title="View outfit photo"
-              className="relative block aspect-[1.03] w-full overflow-hidden rounded-[1.4rem] border border-[#e2d9ce] bg-[#f0eae1] p-3 shadow-[0_28px_70px_-46px_rgba(48,33,37,.38)] sm:rounded-[1.8rem] sm:p-5"
+              className="relative block aspect-[1.03] w-full overflow-hidden rounded-[1.4rem] border border-[#c9a44a]/45 bg-[#e9e1d3] p-3 shadow-[0_28px_70px_-46px_rgba(0,0,0,.8)] sm:rounded-[1.8rem] sm:p-5"
             >
               <img
                 src={gallery[0]}
@@ -142,10 +142,10 @@ export default function Hero() {
                 className="h-full w-full object-contain mix-blend-multiply"
                 draggable={false}
               />
-              <span className="absolute left-5 top-5 rounded-full bg-[#5b2030] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.18em] text-white sm:left-7 sm:top-7">
+              <span className="absolute left-5 top-5 rounded-full bg-[#11100e] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.18em] text-[#d8bd77] ring-1 ring-[#c9a44a]/55 sm:left-7 sm:top-7">
                 TheKissa edit
               </span>
-              <span className="absolute right-5 top-5 inline-flex items-center gap-1.5 rounded-full border border-[#302125]/10 bg-white/90 px-3 py-1.5 text-[10px] font-semibold text-[#302125] backdrop-blur sm:right-7 sm:top-7">
+              <span className="absolute right-5 top-5 inline-flex items-center gap-1.5 rounded-full border border-[#c9a44a]/45 bg-[#11100e]/90 px-3 py-1.5 text-[10px] font-semibold text-[#f4efe4] backdrop-blur sm:right-7 sm:top-7">
                 <Star size={12} className="fill-[#c9960a] text-[#c9960a]" /> 4.9 rated
               </span>
             </button>
@@ -154,7 +154,7 @@ export default function Hero() {
               type="button"
               onClick={() => setZoom(1)}
               title="View another outfit"
-              className="absolute -bottom-1 left-0 h-28 w-24 overflow-hidden rounded-2xl border-4 border-[#f6f1e9] bg-[#f0eae1] shadow-[0_14px_34px_-18px_rgba(40,28,21,.45)] transition hover:-translate-y-1 sm:h-36 sm:w-32 sm:rounded-[1.4rem]"
+              className="absolute -bottom-1 left-0 h-28 w-24 overflow-hidden rounded-2xl border-4 border-[#11100e] bg-[#e9e1d3] shadow-[0_14px_34px_-18px_rgba(0,0,0,.8)] transition hover:-translate-y-1 sm:h-36 sm:w-32 sm:rounded-[1.4rem]"
             >
               <img src={gallery[1]} alt="More festive outfit styles" className="h-full w-full object-contain mix-blend-multiply" loading="lazy" />
             </button>

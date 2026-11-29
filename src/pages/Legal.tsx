@@ -18,8 +18,8 @@ export const BUSINESS = {
 
 function Shell({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#fbf8f3]">
-      <header className="bg-gradient-to-r from-[#4d0f1f] via-[#641629] to-[#4d0f1f] text-white">
+    <div className="min-h-screen bg-[#11100e] text-[#f4efe4]">
+      <header className="bg-gradient-to-r from-[#1a1814] via-[#11100e] to-[#1a1814] text-white border-b border-[#c9a44a]/30">
         <div className="container-x py-4 flex items-center gap-2.5">
           <Link to="/" className="flex items-center gap-2.5">
             <Logo className="w-9 h-9" />
@@ -29,9 +29,9 @@ function Shell({ title, updated, children }: { title: string; updated: string; c
         </div>
       </header>
       <main className="container-x py-10 md:py-14 max-w-3xl">
-        <h1 className="font-display font-black text-3xl sm:text-4xl text-[#641629]">{title}</h1>
-        <p className="text-xs text-black/45 mt-2">Last updated: {updated}</p>
-        <div className="mt-6 space-y-5 text-[14.5px] leading-relaxed text-[#3d2b36]">{children}</div>
+        <h1 className="font-display font-black text-3xl sm:text-4xl text-[#d8bd77]">{title}</h1>
+        <p className="text-xs text-[#b8b0a1] mt-2">Last updated: {updated}</p>
+        <div className="mt-6 space-y-5 text-[14.5px] leading-relaxed text-[#ded5c4]">{children}</div>
       </main>
       <Footer />
     </div>
@@ -39,7 +39,7 @@ function Shell({ title, updated, children }: { title: string; updated: string; c
 }
 
 function H({ children }: { children: React.ReactNode }) {
-  return <h2 className="font-bold text-[17px] text-[#641629] pt-2">{children}</h2>;
+  return <h2 className="font-bold text-[17px] text-[#d8bd77] pt-2">{children}</h2>;
 }
 
 function P({ children }: { children: React.ReactNode }) {

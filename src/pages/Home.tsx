@@ -7,7 +7,7 @@ import Shop from '../components/Shop';
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-[#fbf8f3]">
+    <div className="storefront min-h-screen bg-[#11100e] text-[#f4efe4]">
       <Navbar />
       <Hero />
       <FeatureBanner />

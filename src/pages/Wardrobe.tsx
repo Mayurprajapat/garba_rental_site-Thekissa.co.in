@@ -42,7 +42,7 @@ export default function WardrobePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fbf8f3]">
+    <div className="min-h-screen bg-[#11100e] text-[#f4efe4]">
       <Navbar />
       <main className="container-x py-6 sm:py-10">
         {/* Header */}
@@ -50,9 +50,9 @@ export default function WardrobePage() {
           <div className="min-w-0">
             <p className="eyebrow">Your closet</p>
             <h1 className="premium-heading font-display font-black text-2xl sm:text-4xl mt-1.5 leading-[1.05]">
-              My <span className="font-display-i text-[#641629]">Wardrobe</span>
+              My <span className="font-display-i text-[#d8bd77]">Wardrobe</span>
             </h1>
-            <p className="text-[14px] text-black/60 mt-2 max-w-xl">
+            <p className="text-[14px] text-[#b8b0a1] mt-2 max-w-xl">
               Save pieces you love, group them into looks — Casual, Party, Office — and preview any look
               on the 3D model in one click.
             </p>
