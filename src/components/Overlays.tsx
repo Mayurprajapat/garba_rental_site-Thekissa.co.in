@@ -71,8 +71,8 @@ export function QuickView() {
         <motion.div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <div className="absolute inset-0 bg-black/70 backdrop-blur-md" onClick={() => setQuickView(null)} />
           <motion.div initial={{ y: 60, scale: 0.99 }} animate={{ y: 0, scale: 1 }} exit={{ y: 60, scale: 0.99 }} transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-            className="relative bg-white rounded-t-[1.5rem] sm:rounded-[1.5rem] max-w-4xl w-full overflow-y-auto md:overflow-hidden overscroll-contain grid md:grid-cols-[0.9fr_1.1fr] max-h-[94dvh] sm:max-h-[92vh] shadow-[0_60px_120px_-40px_rgba(0,0,0,.7)] ring-1 ring-[#c9a44a]/50">
-            <div className="bg-[#f4f1ea] flex flex-col min-h-0 img-sheen">
+            className="relative bg-[#fffdfa] rounded-t-[1.5rem] sm:rounded-[1.5rem] max-w-4xl w-full overflow-y-auto md:overflow-hidden overscroll-contain grid md:grid-cols-[0.9fr_1.1fr] max-h-[94dvh] sm:max-h-[92vh] shadow-[0_50px_110px_-42px_rgba(35,25,20,.62)] ring-1 ring-[#e2d9ce]">
+            <div className="bg-[#f3eee6] flex flex-col min-h-0 img-sheen">
               <div className="relative aspect-[3/4] max-h-[44dvh] md:aspect-auto md:h-[540px] md:max-h-[80vh] overflow-hidden shrink-0">
                 {spin && canSpin ? (
                   <SpinViewer photos={frames} name={p.name} />
@@ -80,7 +80,7 @@ export function QuickView() {
                 <>
                 <img key={photos[photoIdx] ?? p.img} src={photos[photoIdx] ?? p.img} alt={p.name} decoding="async" className="w-full h-full object-contain" />
                 {soldOut && <span className="absolute inset-0 grid place-items-center bg-black/45 z-[2]"><span className="bg-white text-black text-[12px] font-black tracking-[0.14em] rounded-full px-4 py-2">OUT OF STOCK</span></span>}
-                {p.badge && !soldOut && <span className="absolute top-4 left-4 bg-gradient-to-br from-[#f0d78c] to-[#c9a44a] text-[#641629] text-[10px] font-bold tracking-[0.12em] rounded-full px-3 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,.5)] z-[2]">{p.badge}</span>}
+                {p.badge && !soldOut && <span className="absolute top-4 left-4 bg-[#f3eadc] text-[#5b2030] text-[10px] font-bold tracking-[0.12em] rounded-full px-3 py-1.5 border border-white/70 z-[2]">{p.badge}</span>}
                 {photoIdx > 0 && (
                   <span className="absolute top-4 right-4 bg-black/60 backdrop-blur text-white text-[10.5px] font-semibold rounded-full px-3 py-1.5">Same dress • another angle</span>
                 )}
@@ -791,8 +791,8 @@ export function CartDrawer() {
         <div className="fixed inset-0 z-50">
           <motion.div className="absolute inset-0 bg-black/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={resetAndClose} />
           <motion.aside initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className="absolute right-0 top-0 h-full w-full max-w-md bg-[#fffdf9] flex flex-col ring-1 ring-[#c9a44a]/30">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-[#c9a44a]/25 bg-gradient-to-b from-[#fbf3df] to-[#fffdf9]">
+            className="absolute right-0 top-0 h-full w-full max-w-md bg-[#fffdfa] flex flex-col ring-1 ring-[#e2d9ce]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[#e7ded2] bg-[#f7f2ea]">
               <div>
                 <h3 className="font-semibold text-[17px] tracking-tight">Shopping cart {step === 'cart' ? `(${cart.reduce((a, c) => a + c.qty, 0)})` : step === 'details' ? '— Details' : step === 'qr' ? '— QR Payment' : '— Order received'}</h3>
                 <p className="text-[11px] text-black/50 mt-0.5">Step {step === 'cart' ? '1/3 Cart' : step === 'details' ? '2/3 Details' : step === 'qr' ? '3/3 QR Payment' : '3/3 Order'} · Secure checkout</p>
@@ -801,8 +801,8 @@ export function CartDrawer() {
             </div>
             {step === 'cart' && (
               <div className="flex gap-1.5 px-4 pt-3">
-                <button onClick={() => setTab('list')} className={`flex-1 rounded-full py-2 text-[12.5px] font-bold transition ${tab === 'list' ? 'bg-gradient-to-b from-[#2b141b] to-[#1c0d12] text-[#f7ead0] ring-1 ring-[#c9a44a]/40' : 'bg-black/5 text-black/60'}`}>Cart ({cart.reduce((a, c) => a + c.qty, 0)})</button>
-                <button onClick={() => setTab('orders')} className={`flex-1 rounded-full py-2 text-[12.5px] font-bold transition ${tab === 'orders' ? 'bg-gradient-to-b from-[#2b141b] to-[#1c0d12] text-[#f7ead0] ring-1 ring-[#c9a44a]/40' : 'bg-black/5 text-black/60'}`}>My Orders ({orders.length})</button>
+                <button onClick={() => setTab('list')} className={`flex-1 rounded-full py-2 text-[12.5px] font-bold transition ${tab === 'list' ? 'bg-[#5b2030] text-white' : 'bg-[#f1ebe2] text-black/60'}`}>Cart ({cart.reduce((a, c) => a + c.qty, 0)})</button>
+                <button onClick={() => setTab('orders')} className={`flex-1 rounded-full py-2 text-[12.5px] font-bold transition ${tab === 'orders' ? 'bg-[#5b2030] text-white' : 'bg-[#f1ebe2] text-black/60'}`}>My Orders ({orders.length})</button>
               </div>
             )}
 

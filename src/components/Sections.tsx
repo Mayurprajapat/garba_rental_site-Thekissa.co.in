@@ -19,8 +19,8 @@ const TORAN_DROPS = [10, 18, 13, 22, 15, 20, 12, 24];
 
 export function ToranDivider() {
   return (
-    <div aria-hidden className="bg-[#faf8f6] overflow-hidden select-none">
-      <div className="h-[2px] bg-gradient-to-r from-transparent via-[#c9a44a]/80 to-transparent" />
+    <div aria-hidden className="bg-[#fbf8f3] overflow-hidden select-none">
+      <div className="h-px bg-gradient-to-r from-transparent via-[#b59a72]/65 to-transparent" />
       <div className="flex items-start justify-around max-w-6xl mx-auto px-1">
         {Array.from({ length: 30 }).map((_, i) => {
           const b = TORAN_BLOOMS[i % TORAN_BLOOMS.length];
@@ -41,11 +41,11 @@ export function FeatureBanner() {
   const icons = [Sparkles, ShieldCheck, Navigation];
   const items = getSiteContent().features.map((t, i) => ({ icon: icons[i % icons.length], t }));
   return (
-    <div className="border-b border-[#e9e1d5] bg-[#fbf8f2]">
-      <div className="container-x grid grid-cols-2 divide-x divide-[#e9e1d5] py-4 md:grid-cols-3">
+    <div className="border-b border-[#e7ded2] bg-[#fffdfa]">
+      <div className="container-x grid grid-cols-2 divide-x divide-[#e7ded2] py-4 lg:grid-cols-4">
         {items.map((it) => (
-          <span key={it.t} className="flex items-center justify-center gap-2.5 px-2 py-2 text-[11px] font-semibold leading-snug text-[#4c3940] sm:text-[12px]">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#f0e8d9] text-[#7b5624]">
+          <span key={it.t} className="flex items-center justify-center gap-2.5 px-2 py-2 text-[11px] font-semibold leading-snug text-[#55463f] sm:text-[12px]">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#f2ece2] text-[#806b4e]">
               <it.icon size={15} />
             </span>
             <span className="max-w-[180px]">{it.t}</span>
@@ -60,7 +60,7 @@ export function Process() {
   useSiteVersion();
   const proc = getSiteContent().process;
   return (
-    <section id="process" className="bg-[#F6EFE3] border-y border-[#c9a44a]/25">
+    <section id="process" className="bg-[#f4efe7] border-y border-[#e5dbce]">
       <div className="container-x py-5">
       <div className="flex flex-col sm:flex-row sm:items-end gap-1 sm:gap-4">
         <h2 className="premium-heading font-display font-black text-lg sm:text-xl">{proc.title}</h2>
@@ -143,7 +143,7 @@ export function Faq() {
   useSiteVersion();
   const faqs = getSiteContent().faqs;
   return (
-    <section id="faq" className="cv-auto bg-[#F4EBDD] border-y border-[#4d0f1f]/10">
+    <section id="faq" className="cv-auto bg-[#f5f0e8] border-y border-[#e5dbce]">
       <div className="max-w-3xl mx-auto px-4 py-5">
       <h2 className="premium-heading font-display font-black text-lg sm:text-xl text-center">Frequently asked questions</h2>
       <div className="mt-3 space-y-2">
@@ -167,7 +167,7 @@ export function Faq() {
 
 export function MobileBar() {
   return (
-    <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-black/10 px-4 pt-2.5" style={{ paddingBottom: 'calc(0.65rem + env(safe-area-inset-bottom))' }}>
+    <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#fbf8f3]/95 backdrop-blur border-t border-[#e7ded2] px-4 pt-2.5" style={{ paddingBottom: 'calc(0.65rem + env(safe-area-inset-bottom))' }}>
       <div className="grid grid-cols-2 gap-2.5">
         <a href="#shop" className="bg-[#221114] text-white text-center font-semibold text-[13.5px] rounded-full py-3">Shop collection</a>
         <a href={waLink('Hi TheKissa.co! I need help choosing a product.')} target="_blank" className="bg-[#25d366] text-white text-center font-semibold text-[13.5px] rounded-full py-3">WhatsApp us</a>

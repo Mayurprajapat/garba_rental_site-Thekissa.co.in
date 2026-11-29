@@ -42,7 +42,7 @@ export default function WardrobePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#faf8f6]">
+    <div className="min-h-screen bg-[#fbf8f3]">
       <Navbar />
       <main className="container-x py-6 sm:py-10">
         {/* Header */}
@@ -106,7 +106,7 @@ export default function WardrobePage() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-4">
                   {savedProducts.map((p) => p && (
                     <div key={p.id} className="group rounded-2xl overflow-hidden bg-white ring-1 ring-black/10 hover:ring-[#c9a44a]/70 transition card-hover">
-                      <button onClick={() => useStore.getState().setQuickView(p.id, 'buy')} className="block w-full relative aspect-[3/4] bg-[#f4f1ea] overflow-hidden">
+                      <button onClick={() => useStore.getState().setQuickView(p.id, 'buy')} className="block w-full relative aspect-[3/4] bg-[#f3eee6] overflow-hidden">
                         <img src={p.img} alt={p.name} loading="lazy" className="w-full h-full object-cover transition duration-500 group-hover:scale-[1.05]" />
                         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent text-white text-[11px] font-bold px-3 py-4 opacity-0 group-hover:opacity-100 transition">Quick view</span>
                       </button>

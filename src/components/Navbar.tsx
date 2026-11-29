@@ -74,22 +74,22 @@ export default function Navbar() {
 
   return (
     <>
-    <header className={`sticky top-0 z-40 transition-all duration-300 ${scrolled ? 'shadow-[0_16px_40px_-20px_rgba(0,0,0,.35)]' : ''}`}>
+    <header className={`sticky top-0 z-40 transition-all duration-300 ${scrolled ? 'shadow-[0_14px_36px_-24px_rgba(48,34,27,.28)]' : ''}`}>
       {site.announcement.show && (
-        <div className="bg-[#eee8dc] text-[#3c1722]">
+        <div className="bg-[#f0ebe3] text-[#3c302b]">
             <div className="container-x flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2 px-3 text-center">
-              <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.17em] text-[#641629] sm:text-[10px]">
-                <span className="h-1 w-1 rounded-full bg-[#a47836]" /> {site.announcement.badge}
+              <span className="inline-flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.17em] text-[#5b2030] sm:text-[10px]">
+                <span className="h-1 w-1 rounded-full bg-[#9b8160]" /> {site.announcement.badge}
             </span>
-              <p className="text-[10px] font-medium leading-snug text-[#625753] sm:text-[11px]">{site.announcement.msg}</p>
+              <p className="text-[10px] font-medium leading-snug text-[#6b5d55] sm:text-[11px]">{site.announcement.msg}</p>
           </div>
         </div>
       )}
 
-        <div className="border-b border-[#e8dfd2] bg-[#fffdf9]/95 backdrop-blur-xl">
+        <div className="border-b border-[#e7ded2] bg-[#fbf8f3]/95 backdrop-blur-xl">
           <div className="container-x grid h-[62px] grid-cols-[1fr_auto] items-center gap-2 sm:h-[72px] sm:gap-4 lg:grid-cols-[1fr_auto_1fr]">
           <a href="#top" className="flex items-center gap-1.5 sm:gap-2 group min-w-0">
-              <span className="transition group-hover:scale-105 shrink-0"><Logo className="w-8 h-8 min-[400px]:w-9 min-[400px]:h-9 sm:w-10 sm:h-10" /></span>
+              <span className="transition group-hover:scale-[1.03] shrink-0"><Logo className="w-8 h-8 min-[400px]:w-9 min-[400px]:h-9 sm:w-10 sm:h-10" /></span>
             <span className="leading-tight min-w-0 shrink-0">
                 <b className="block whitespace-nowrap font-display text-[15px] font-semibold tracking-tight text-[#3c1722] min-[400px]:text-[19px] sm:text-[21px]">{STORE.brand}</b>
                 <small className="hidden text-[8px] font-semibold tracking-[0.18em] text-[#8a6d1f] min-[400px]:block sm:text-[8.5px]">CLOTHING & STYLE</small>
@@ -130,10 +130,10 @@ export default function Navbar() {
               <UserRound size={16} />
               <span className="hidden text-[12px] font-semibold sm:inline">{user ? 'Account' : 'Sign in'}</span>
             </button>
-            <button onClick={() => setCartOpen(true)} className="flex items-center gap-1.5 rounded-full bg-[#2a0d17] py-1.5 pl-3 pr-1.5 text-[12px] font-semibold text-[#fffaf1] transition hover:bg-[#481827] sm:gap-2 sm:pl-4 sm:text-[13px]">
+            <button onClick={() => setCartOpen(true)} className="flex items-center gap-1.5 rounded-full bg-[#5b2030] py-1.5 pl-3 pr-1.5 text-[12px] font-semibold text-[#fffaf1] transition hover:bg-[#481825] sm:gap-2 sm:pl-4 sm:text-[13px]">
               <ShoppingBasket size={15} />
               <span className="hidden sm:inline">Cart</span>
-              <span className="grid h-7 min-w-7 place-items-center rounded-full bg-[#e8c66a] px-1.5 text-xs font-bold text-[#2a0d17]">{count}</span>
+              <span className="grid h-7 min-w-7 place-items-center rounded-full bg-[#efe5d5] px-1.5 text-xs font-bold text-[#4b2730]">{count}</span>
             </button>
             <button onClick={openOrders} title="View your orders" aria-label="My Orders"
               className="relative grid h-9 w-9 place-items-center rounded-full border border-[#e8dfd2] bg-white text-[#3c1722] transition hover:border-[#641629]/50 sm:h-10 sm:w-10">

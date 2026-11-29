@@ -25,7 +25,7 @@ export default function TryOnPage() {
   }, [outfitParam]);
 
   return (
-    <div className="min-h-screen bg-[#faf8f6]">
+    <div className="min-h-screen bg-[#fbf8f3]">
       <Navbar />
       <main className="container-x py-6 sm:py-10">
         <div className="max-w-2xl">

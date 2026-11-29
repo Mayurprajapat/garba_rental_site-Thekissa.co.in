@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Gem, Heart, Search, SearchX, ShoppingBag, ShoppingBasket, SlidersHorizontal, Star, X } from 'lucide-react';
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { lookFor, spinFramesFor, type Product } from '../data/products';
 import type { LiveProduct } from '../lib/ProductsContext';
 import { categoriesEvent, dressInTile, getCategories, isOutfit, itemInTile, type ShopCategory } from '../lib/categories';
@@ -58,24 +58,18 @@ function ProductCard({ p, index, featured = false }: { p: LiveProduct; index: nu
 
   return (
     <div
-      className={`card card-hover card-shine card-glow-border group cursor-pointer h-full overflow-hidden flex flex-col !rounded-[20px] ring-1 ring-[#c9a44a]/35 hover:ring-[#c9a44a]/70 ${featured ? 'lg:col-span-2' : ''}`}
-      style={{ '--glow-delay': `${-((index % 6) * 1.08)}s` } as CSSProperties}
+      className={`card card-hover group cursor-pointer h-full overflow-hidden flex flex-col !rounded-[18px] border-[#e7ded2] bg-[#fffdfa] shadow-[0_8px_24px_-20px_rgba(52,36,29,.28)] ${featured ? 'lg:col-span-2' : ''}`}
       onClick={() => setQuickView(p.id, 'buy')}
     >
-      <div className={`relative overflow-hidden bg-[#f4f1ea] img-sheen ${featured ? 'aspect-[3/4] sm:aspect-[4/5]' : 'aspect-[3/4]'}`}>
+      <div className={`relative overflow-hidden bg-[#f3eee6] img-sheen ${featured ? 'aspect-[3/4] sm:aspect-[4/5]' : 'aspect-[3/4]'}`}>
         <img src={p.img} alt={p.name} loading="lazy" decoding="async" className={`w-full h-full transition duration-700 group-hover:scale-[1.06] ${featured ? 'object-cover' : 'object-contain'}`} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300" />
-        <div aria-hidden className="pointer-events-none absolute inset-2 rounded-xl ring-1 ring-inset ring-[#e8c66a]/60 z-[2]" />
-        <span aria-hidden className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-[#c9a44a] rounded-tl-lg z-[2]" />
-        <span aria-hidden className="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-[#c9a44a] rounded-tr-lg z-[2]" />
-        <span aria-hidden className="absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-[#c9a44a] rounded-bl-lg z-[2]" />
-        <span aria-hidden className="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-[#c9a44a] rounded-br-lg z-[2]" />
         {soldOut && <span className="absolute inset-0 grid place-items-center bg-black/45 z-[1]"><span className="bg-white text-black text-[11px] font-black tracking-[0.14em] rounded-full px-3.5 py-1.5">OUT OF STOCK</span></span>}
         <div className="absolute top-3 left-3 flex flex-col items-start gap-1.5 z-[2]">
-          {rank && <span className="bg-gradient-to-br from-[#f5e3ae] via-[#e8c66a] to-[#b98a2e] text-[#3d0a1a] text-[10px] font-black tracking-[0.1em] rounded-full px-2.5 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,.6),0_6px_14px_-6px_rgba(120,85,20,.5)]">{rank}</span>}
-          <span className="bg-white/95 backdrop-blur text-[#641629] text-[10px] font-bold tracking-[0.08em] uppercase rounded-full px-2.5 py-1 ring-1 ring-[#c9a44a]/35">{catLabel}</span>
+          {rank && <span className="bg-[#f2e9dc]/95 text-[#765b3d] text-[9px] font-bold tracking-[0.12em] rounded-full px-2.5 py-1.5">{rank}</span>}
+          <span className="bg-white/95 backdrop-blur text-[#5b2030] text-[10px] font-bold tracking-[0.08em] uppercase rounded-full px-2.5 py-1 border border-[#e7ded2]">{catLabel}</span>
           {p.badge && (
-            <span className="bg-[#3d0a1a]/90 backdrop-blur text-[#f0d78c] text-[10px] font-bold tracking-[0.1em] rounded-full px-2.5 py-1.5 ring-1 ring-[#c9a44a]/40">{p.badge}</span>
+            <span className="bg-[#5b2030]/90 backdrop-blur text-white text-[10px] font-bold tracking-[0.1em] rounded-full px-2.5 py-1.5">{p.badge}</span>
           )}
         </div>
         <button
@@ -105,21 +99,23 @@ function ProductCard({ p, index, featured = false }: { p: LiveProduct; index: nu
           <span className="text-[#8a7584] font-normal">({p.reviews})</span>
         </div>
         <div className="hairline-premium my-1.5 sm:my-2" />
-        <div className="rounded-lg sm:rounded-xl border border-[#641629]/25 bg-[#641629]/[.05] px-1 py-1 sm:py-1.5 text-center min-w-0 overflow-hidden mt-auto">
-          <span className="block text-[7.5px] sm:text-[8.5px] font-black tracking-[0.06em] text-[#641629] whitespace-nowrap">PRICE</span>
-          <b className="block font-display text-[13px] sm:text-[16px] text-[#641629] tabular-nums leading-tight truncate">₹{price.toLocaleString('en-IN')}</b>
+        <div className="flex items-end justify-between gap-2 mt-auto pt-2">
+          <div className="min-w-0">
+            <span className="block text-[8px] sm:text-[9px] font-bold tracking-[0.16em] text-[#897b70] uppercase">Price</span>
+            <b className="block font-display text-[17px] sm:text-[19px] text-[#5b2030] tabular-nums leading-tight truncate">₹{price.toLocaleString('en-IN')}</b>
+          </div>
+          <span className="text-[10px] sm:text-[11px] text-[#81756d] text-right">One-time<br className="sm:hidden" /> purchase</span>
         </div>
-        <p className="text-[10.5px] sm:text-[11.5px] font-bold text-[#641629] mt-1 sm:mt-1.5 leading-snug">One-time purchase</p>
         {freeDandiya && <p className="text-[10.5px] sm:text-[11.5px] font-black text-emerald-700 mt-0.5">✓ FREE Dandiya</p>}
         <div className="grid grid-cols-2 gap-1 sm:gap-1.5 mt-1.5 sm:mt-2">
           <button onClick={(e) => { e.stopPropagation(); if (!soldOut) setQuickView(p.id, 'buy'); }}
             disabled={soldOut}
-            className="inline-flex items-center justify-center gap-1 text-[#f7ead0] text-[12px] sm:text-[12.5px] font-bold rounded-full py-2.5 px-1 bg-gradient-to-b from-[#2b141b] to-[#1c0d12] ring-1 ring-[#c9a44a]/40 shadow-[0_12px_22px_-12px_rgba(34,17,20,.55)] hover:brightness-125 transition disabled:opacity-40 whitespace-nowrap">
+            className="inline-flex items-center justify-center gap-1 text-white text-[12px] sm:text-[12.5px] font-bold rounded-full py-2.5 px-1 bg-[#5b2030] hover:bg-[#481825] transition disabled:opacity-40 whitespace-nowrap">
             <ShoppingBasket size={13} className="shrink-0" /> {soldOut ? 'Stock out' : 'Buy now'}
           </button>
           <button onClick={(e) => { e.stopPropagation(); if (!soldOut) addToCart(p.id, sizes0(p), 'buy'); }}
             disabled={soldOut}
-            className="inline-flex items-center justify-center gap-1 text-[#641629] text-[12px] sm:text-[12.5px] font-bold rounded-full py-2.5 px-1 bg-white border border-[#641629]/35 hover:bg-[#641629] hover:text-white transition disabled:opacity-40 whitespace-nowrap">
+            className="inline-flex items-center justify-center gap-1 text-[#5b2030] text-[12px] sm:text-[12.5px] font-bold rounded-full py-2.5 px-1 bg-[#f2ece2] border border-[#e3d8c9] hover:bg-[#e8dfd3] transition disabled:opacity-40 whitespace-nowrap">
             <ShoppingBag size={13} className="shrink-0" /> Add to Bag
           </button>
         </div>
@@ -133,18 +129,17 @@ function sizes0(p: Product): string {
   return (p.sizes?.[0] ?? 'M');
 }
 
-function SingleCard({ item, index = 0 }: { item: SingleItem; index?: number }) {
+function SingleCard({ item }: { item: SingleItem }) {
   const addToCart = useStore((s) => s.addToCart);
   const setQuickView = useStore((s) => s.setQuickView);
   const { products } = useProducts();
   const parent = products.find((x) => x.id === item.productId);
 
   return (
-    <div className="card card-hover card-shine card-glow-border group h-full overflow-hidden flex flex-col !rounded-[18px] ring-1 ring-[#c9a44a]/30 hover:ring-[#c9a44a]/70" style={{ '--glow-delay': `${-((index % 6) * 1.08)}s` } as CSSProperties}>
-      <div className="relative aspect-[3/4] overflow-hidden bg-[#f4f1ea] img-sheen">
+    <div className="card card-hover group h-full overflow-hidden flex flex-col !rounded-[18px] border-[#e7ded2] bg-[#fffdfa] shadow-[0_8px_24px_-20px_rgba(52,36,29,.28)]">
+      <div className="relative aspect-[3/4] overflow-hidden bg-[#f3eee6] img-sheen">
         <img src={item.img} alt={item.name} loading="lazy" decoding="async" className="w-full h-full object-contain transition duration-700 group-hover:scale-[1.06]" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300" />
-        <div aria-hidden className="pointer-events-none absolute inset-2 rounded-xl ring-1 ring-inset ring-[#e8c66a]/60 z-[1]" />
       </div>
       <div className="p-3 sm:p-3.5 flex flex-col flex-1">
         <div className="flex items-center gap-1 text-xs font-semibold text-[#8a6d00]">
@@ -154,12 +149,15 @@ function SingleCard({ item, index = 0 }: { item: SingleItem; index?: number }) {
         <h3 className="font-display font-semibold text-[14.5px] sm:text-[15.5px] leading-snug mt-1.5 line-clamp-2 text-black tracking-tight min-h-[42px]">{item.name}</h3>
         <p className="text-[12px] text-neutral-500 mt-2 leading-relaxed line-clamp-2">Available for one-time purchase.</p>
         <div className="hairline-premium my-2" />
-        <div className="flex items-baseline gap-2 mt-auto">
-          <b className="font-display text-[19px] sm:text-[20px] text-[#641629] tabular-nums leading-none">₹{item.price.toLocaleString('en-IN')}</b>
-          <span className="text-[11.5px] font-semibold text-neutral-500">purchase price</span>
+        <div className="flex items-end justify-between gap-2 mt-auto pt-2">
+          <div>
+            <span className="block text-[8px] sm:text-[9px] font-bold tracking-[0.16em] text-[#897b70] uppercase">Price</span>
+            <b className="font-display text-[19px] sm:text-[20px] text-[#5b2030] tabular-nums leading-none">₹{item.price.toLocaleString('en-IN')}</b>
+          </div>
+          <span className="text-[10px] sm:text-[11px] text-[#81756d]">One-time purchase</span>
         </div>
         <button onClick={() => addToCart(item.productId, 'One-size', 'buy', undefined, { name: item.name, price: item.price, img: item.img })}
-          className="mt-3 w-full inline-flex items-center justify-center gap-2 text-white text-[13px] font-bold rounded-full py-2.5 bg-[#221114] shadow-[0_12px_22px_-12px_rgba(34,17,20,.55)] hover:brightness-125 hover:-translate-y-px active:translate-y-0 transition">
+          className="mt-3 w-full inline-flex items-center justify-center gap-2 text-white text-[13px] font-bold rounded-full py-2.5 bg-[#5b2030] hover:bg-[#481825] hover:-translate-y-px active:translate-y-0 transition">
           <ShoppingBag size={14} /> Add to Bag
         </button>
         <button onClick={() => setQuickView(item.productId, 'buy')} className="mt-1.5 text-[12px] font-semibold text-neutral-400 hover:text-[#641629] transition">View look →</button>
@@ -342,16 +340,16 @@ export default function Shop() {
   }, [PRODUCTS, cats, siteV]);
 
   return (
-    <section id="shop" className="bg-[#faf8f6] border-b border-[#641629]/10 scroll-mt-[112px]">
-      <div className="container-x pt-4 pb-2">
+    <section id="shop" className="bg-[#fbf8f3] border-b border-[#e7ded2] scroll-mt-[112px]">
+      <div className="container-x pt-7 pb-3 sm:pt-10 sm:pb-4">
         <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
           <div>
             <p className="eyebrow">{isItemMode ? activeCat?.label ?? 'The collection' : 'The collection'}</p>
-            <h2 className="premium-heading font-display font-black text-xl sm:text-2xl mt-1 text-black">
+            <h2 className="premium-heading font-display font-medium text-2xl sm:text-3xl mt-1 text-[#2a221f] tracking-tight">
               {isItemMode ? <>{activeCat?.label} — <span className="font-display-i text-[#641629]">accessories</span></> : <>Discover the <span className="font-display-i text-[#641629]">Collection</span></>}
             </h2>
           </div>
-          <p className="text-[12.5px] text-neutral-400 sm:ml-auto">
+          <p className="text-[11px] font-medium tracking-wide text-[#81756d] sm:ml-auto">
             {loading ? 'Updating collection…' : live ? 'Live stock' : 'Current collection'}
           </p>
         </div>
@@ -366,14 +364,13 @@ export default function Shop() {
               const n = tileCounts.get(c.id) ?? 0;
               return (
                 <button key={c.id} onClick={() => pickCat(on ? null : c)}
-                  className={`relative shrink-0 w-[140px] sm:w-[160px] h-[100px] sm:h-[112px] rounded-2xl overflow-hidden bg-[#2b0a18] text-left transition-all duration-200 ${on ? 'ring-[3px] ring-[#e8c66a] ring-offset-2 ring-offset-[#faf8f6] shadow-[0_16px_32px_-14px_rgba(201,164,74,.8)] -translate-y-0.5' : 'ring-1 ring-[#c9a44a]/50 hover:ring-[#e8c66a] hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-14px_rgba(201,164,74,.7)]'}`}>
+                  className={`relative shrink-0 w-[140px] sm:w-[160px] h-[100px] sm:h-[112px] rounded-[1.1rem] overflow-hidden bg-[#3c2528] text-left transition-all duration-200 ${on ? 'ring-2 ring-white ring-offset-2 ring-offset-[#fbf8f3] shadow-[0_14px_28px_-18px_rgba(55,35,29,.45)] -translate-y-0.5' : 'ring-1 ring-[#d9cdbd] hover:ring-[#9b8160]/65 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-18px_rgba(55,35,29,.4)]'}`}>
                   <TileImg src={c.img} alt={c.label} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
-                  <div aria-hidden className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#e8c66a]/80 to-transparent" />
-                  <span className="absolute top-1.5 right-1.5 text-[8.5px] font-black tracking-wider uppercase bg-gradient-to-b from-[#f5e3ae] to-[#c9a44a] text-[#3d0a1a] rounded-full px-2 py-0.5 shadow">{n} {c.kind === 'item' ? (n === 1 ? 'Item' : 'Items') : (n === 1 ? 'Design' : 'Designs')}</span>
+                  <span className="absolute top-2 right-2 text-[8.5px] font-bold tracking-wider uppercase bg-[#fbf8f3]/95 text-[#5b2030] rounded-full px-2 py-1">{n} {c.kind === 'item' ? (n === 1 ? 'Item' : 'Items') : (n === 1 ? 'Design' : 'Designs')}</span>
                   <span className="absolute bottom-0 inset-x-0 px-2.5 pb-2 pt-5 bg-gradient-to-t from-black/70 to-transparent flex items-center gap-1">
                     <span className="text-[12px] font-bold text-white leading-tight line-clamp-2 drop-shadow">{c.label}</span>
-                    <span className="ml-auto text-[#e8c66a] text-[13px] font-black shrink-0">→</span>
+                    <span className="ml-auto text-white/85 text-[13px] font-black shrink-0">→</span>
                   </span>
                 </button>
               );
@@ -383,22 +380,22 @@ export default function Shop() {
       )}
 
       {/* Sticky filter bar — filters stay in reach while the collection scrolls */}
-      <div className="sticky top-[116px] sm:top-[100px] z-30 glass border-y border-black/[.07] shadow-[0_12px_28px_-22px_rgba(0,0,0,.45)]">
+      <div className="sticky top-[116px] sm:top-[100px] z-30 glass border-y border-[#e7ded2] shadow-[0_10px_24px_-22px_rgba(48,34,27,.35)]">
         <div className="container-x py-2 flex flex-col gap-2">
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
             <button onClick={() => pickCat(null)}
-              className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-bold border transition-all duration-200 ${!activeCat && !search.trim() && !wishOnly ? 'bg-[#641629] text-white border-[#641629] shadow-[0_8px_18px_-8px_rgba(77,15,31,.7)]' : 'bg-white text-[#3d2b36] border-black/10 hover:border-[#641629]/50 hover:text-[#641629]'}`}>
+              className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-semibold border transition-all duration-200 ${!activeCat && !search.trim() && !wishOnly ? 'bg-[#5b2030] text-white border-[#5b2030]' : 'bg-[#fffdfa] text-[#51443d] border-[#e5dbce] hover:border-[#5b2030]/35 hover:text-[#5b2030]'}`}>
               All Styles
             </button>
             {cats.map((c) => (
               <button key={c.id} onClick={() => pickCat(c)}
-                className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-bold border transition-all duration-200 ${activeCat?.id === c.id ? 'bg-[#641629] text-white border-[#641629] shadow-[0_8px_18px_-8px_rgba(77,15,31,.7)]' : 'bg-white text-[#3d2b36] border-black/10 hover:border-[#641629]/50 hover:text-[#641629]'}`}>
+                className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-semibold border transition-all duration-200 ${activeCat?.id === c.id ? 'bg-[#5b2030] text-white border-[#5b2030]' : 'bg-[#fffdfa] text-[#51443d] border-[#e5dbce] hover:border-[#5b2030]/35 hover:text-[#5b2030]'}`}>
                 {c.label}
               </button>
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <div className="flex flex-1 items-center gap-1.5 bg-white border border-black/10 rounded-full pl-3 pr-1 py-1 focus-within:border-[#641629]/60 transition min-w-0">
+            <div className="flex flex-1 items-center gap-1.5 bg-[#fffdfa] border border-[#e5dbce] rounded-full pl-3 pr-1 py-1 focus-within:border-[#9b8160]/65 transition min-w-0">
               <Search size={14} className="text-black/35 shrink-0" />
               <input id="shop-search" value={search} onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search — mirror, red, blouse…"
@@ -408,9 +405,9 @@ export default function Shop() {
               )}
             </div>
             <button onClick={() => setShowFilters((v) => !v)}
-              className="shrink-0 relative flex items-center gap-1.5 text-[12.5px] font-semibold border border-black/10 rounded-full px-3.5 py-1.5 hover:border-black/40 bg-white transition">
+              className="shrink-0 relative flex items-center gap-1.5 text-[12.5px] font-semibold border border-[#e5dbce] rounded-full px-3.5 py-1.5 hover:border-[#9b8160]/60 bg-[#fffdfa] transition">
               <SlidersHorizontal size={14} /> <span className="hidden sm:inline">Filters</span>
-              {activeFilters > 0 && <span className="w-4 h-4 rounded-full bg-[#641629] text-white text-[9px] font-bold grid place-items-center">{activeFilters}</span>}
+              {activeFilters > 0 &&               <span className="w-4 h-4 rounded-full bg-[#5b2030] text-white text-[9px] font-bold grid place-items-center">{activeFilters}</span>}
             </button>
           </div>
 
@@ -441,7 +438,7 @@ export default function Shop() {
 
           {showFilters && (
             <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-center gap-3 bg-black/[.03] ring-1 ring-black/5 rounded-2xl px-4 py-3">
+              <div className="flex flex-wrap items-center gap-3 bg-[#f2ece2] ring-1 ring-[#e5dbce] rounded-2xl px-4 py-3">
                 <select value={sort} onChange={(e) => setSort(e.target.value as never)} className="input-pro !w-auto !py-1.5 text-[12.5px]">
                   <option value="pop">Most popular</option>
                   <option value="low">Price: low to high</option>
@@ -487,10 +484,10 @@ export default function Shop() {
           )}
           {isItemMode ? (
             <>
-              <motion.div layout className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 mt-4">
+              <motion.div layout className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mt-5">
                 <AnimatePresence mode="popLayout">
-                  {itemList.map((it, i) => (
-                    <SingleCard key={it.name} item={it} index={i} />
+                  {itemList.map((it) => (
+                    <SingleCard key={it.name} item={it} />
                   ))}
                 </AnimatePresence>
               </motion.div>
@@ -505,7 +502,7 @@ export default function Shop() {
           ) : (
             <>
               {/* Bento-grid showcase — pehla har row ka hero piece (2-column) */}
-              <motion.div layout className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3 mt-4">
+              <motion.div layout className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mt-5">
                 <AnimatePresence mode="popLayout">
                   {list.map((p, i) => (
                     <ProductCard key={p.id} p={p} index={i} featured={i === 0 || i === 6} />

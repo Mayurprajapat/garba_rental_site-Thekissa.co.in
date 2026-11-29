@@ -169,7 +169,7 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
                     <span className="block text-[12px] text-black/50 truncate">{user.handle}</span>
                   </div>
                 </div>
-                <p className="text-[12.5px] text-black/55 bg-[#faf8f6] border border-black/10 rounded-xl px-3.5 py-2.5 mt-4">
+                <p className="text-[12.5px] text-black/55 bg-[#fbf8f3] border border-[#e7ded2] rounded-xl px-3.5 py-2.5 mt-4">
                   You&apos;re signed in — saved items, outfits and orders stay synced on this device.
                 </p>
                 {error && <p role="alert" className="text-[12.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-3">{error}</p>}

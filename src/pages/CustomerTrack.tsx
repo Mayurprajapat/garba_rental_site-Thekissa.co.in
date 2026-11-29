@@ -34,7 +34,7 @@ export default function CustomerTrack() {
 
   if (!d) {
     return (
-      <div className="min-h-screen grid place-items-center bg-[#fdf9f0] p-6 text-center">
+      <div className="min-h-screen grid place-items-center bg-[#fbf8f3] p-6 text-center">
         <div className="card p-8 max-w-sm w-full">
           <p className="eyebrow">Live tracking</p>
           <h1 className="font-display font-black text-2xl mt-2">Finding your delivery…</h1>
@@ -51,7 +51,7 @@ export default function CustomerTrack() {
   const stepIdx = Math.max(0, STEPS.indexOf(d.status));
 
   return (
-    <div className="min-h-screen bg-[#fdf9f0]">
+    <div className="min-h-screen bg-[#fbf8f3]">
       <div className="container-x py-6 sm:py-8 max-w-3xl">
         <Link to="/" className="flex items-center gap-2">
           <Logo className="w-9 h-9" />

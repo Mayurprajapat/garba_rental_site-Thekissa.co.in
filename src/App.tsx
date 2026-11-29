@@ -21,7 +21,7 @@ const WardrobePage = lazy(() => import('./pages/Wardrobe'));
 
 function PageLoader() {
   return (
-    <div className="min-h-screen grid place-items-center bg-[#fdf9f0] p-6 text-center">
+    <div className="min-h-screen grid place-items-center bg-[#fbf8f3] p-6 text-center">
       <div>
         <p className="font-display font-black text-2xl">TheKissa.co…</p>
         <p className="text-sm text-black/50 mt-1">Loading…</p>
@@ -69,7 +69,7 @@ export default function App() {
             <Route path="/tryon" element={<TryOnPage />} />
             <Route path="/wardrobe" element={<WardrobePage />} />
           <Route path="*" element={
-            <div className="min-h-screen grid place-items-center bg-[#fdf9f0] p-6 text-center">
+            <div className="min-h-screen grid place-items-center bg-[#fbf8f3] p-6 text-center">
               <div>
                 <h1 className="font-display font-black text-3xl">404 — Page not found</h1>
                 <Link to="/" className="underline font-bold">Go home</Link>
