@@ -44,7 +44,6 @@ interface Store {
   setActiveCat: (c: ActiveCat | null) => void;
   wishOnly: boolean;
   setWishOnly: (b: boolean) => void;
-  eventDate: string;
   promo: string;
   toasts: Toast[];
   setCategory: (c: Category | 'all') => void;
@@ -57,7 +56,6 @@ interface Store {
   setGender: (g: 'women' | 'men') => void;
   setQuickView: (id: string | null, mode?: 'rent' | 'buy') => void;
   setCartOpen: (b: boolean) => void;
-  setEventDate: (d: string) => void;
   setPromo: (p: string) => void;
   addToCart: (id: string, size: string, plan: Plan, addons?: string[], single?: { name: string; price: number; img?: string }, qty?: number) => void;
   removeFromCart: (id: string, size: string, plan: Plan, addons?: string[], singleName?: string) => void;
@@ -85,13 +83,12 @@ export const useStore = create<Store>()(
       colors: [],
       gender: 'women',
       quickView: null,
-      quickViewMode: 'rent',
+      quickViewMode: 'buy',
       cartOpen: false,
       activeCat: null,
       setActiveCat: (activeCat) => set({ activeCat }),
       wishOnly: false,
       setWishOnly: (wishOnly) => set({ wishOnly }),
-      eventDate: '',
       promo: '',
       toasts: [],
       setCategory: (category) => set({ category }),
@@ -102,12 +99,12 @@ export const useStore = create<Store>()(
       setPriceRange: (minPrice, maxPrice) => set({ minPrice, maxPrice }),
       setColors: (colors) => set({ colors }),
       setGender: (gender) => set({ gender }),
-      setQuickView: (quickView, mode) => set(() => ({ quickView, quickViewMode: mode ?? 'rent' })),
+      setQuickView: (quickView, mode) => set(() => ({ quickView, quickViewMode: mode ?? 'buy' })),
       setCartOpen: (cartOpen) => set({ cartOpen }),
-      setEventDate: (eventDate) => set({ eventDate }),
       setPromo: (promo) => set({ promo }),
-      addToCart: (id, size, plan, addons, single, qty = 1) => {
+      addToCart: (id, size, _plan, addons, single, qty = 1) => {
         const { cart } = get();
+        const plan: Plan = 'buy';
         const key = (addons ?? []).join('|');
         const sName = single?.name ?? '';
         const dedupeKey = `${id}|${size}|${plan}|${key}|${sName}`;
@@ -122,7 +119,7 @@ export const useStore = create<Store>()(
           ? cart.map((c) => (c === found ? { ...c, qty: c.qty + want } : c))
           : [...cart, { id, size, plan, qty: want, addons: addons?.length ? [...addons] : undefined, single: single ? { ...single } : undefined }];
         set({ cart: next, cartOpen: true });
-        get().pushToast(single ? `Only ${single.name} added to the list!` : addons?.length ? 'Dress + accessories added!' : 'Added to your booking list!');
+        get().pushToast(single ? `${single.name} added to your cart!` : 'Added to your cart!');
       },
       setQty: (id, size, plan, addons, singleName, qty) => {
         const q = Math.max(1, Math.round(qty) || 1);
@@ -155,12 +152,30 @@ export const useStore = create<Store>()(
         setTimeout(() => set({ toasts: get().toasts.filter((t) => t.id !== id) }), 2600);
       },
     }),
-    { name: 'raasleela-store', partialize: (s) => ({ cart: s.cart, wishlist: s.wishlist, eventDate: s.eventDate }) as Store }
+    {
+      name: 'raasleela-store',
+      version: 1,
+      migrate: (persistedState, version) => {
+        const persisted = (persistedState && typeof persistedState === 'object'
+          ? persistedState
+          : {}) as Partial<Store>;
+        if (version < 1) {
+          return {
+            ...persisted,
+            cart: Array.isArray(persisted.cart)
+              ? persisted.cart.map((item) => ({ ...item, plan: 'buy' as const }))
+              : [],
+          } as Store;
+        }
+        return persisted as Store;
+      },
+      partialize: (s) => ({ cart: s.cart, wishlist: s.wishlist }) as Store,
+    }
   )
 );
 
 export function promoDiscount(subtotal: number, promo: string): number {
-  // Promo codes Admin panel → Website se aate hain (NAVRATRI20 jaise fixed nahi)
+  // Promo codes are configured through Admin → Website.
   const p = promo.trim().toUpperCase();
   if (!p) return 0;
   const found = getSiteContent().promos.find((x) => (x.code || '').toUpperCase() === p);

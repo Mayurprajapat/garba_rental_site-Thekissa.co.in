@@ -2,17 +2,14 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { BadgeCheck, Check, CheckCircle2, CreditCard, Download, Heart, Mail, MapPin, MessageCircle, Minus, Plus, ReceiptText, ShieldCheck, ShoppingBasket, Sparkles, Star, Trash2, Truck, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { addonTotal, lookFor, normalizeSizes, photosFor, spinFramesFor, STORE, waLink, type Accessory, type Category } from '../data/products';
-import { isBuyOnly, isBuyOnlySingle } from '../lib/categories';
 import { itemImgFor } from '../lib/items';
 import { fetchOrderById, fetchOrdersByPhone, cloudLookupDiag, isUtrUsed, saveBooking } from '../lib/db';
 import { looksFakeUtr } from '../lib/utr';
-import { formatINR, halfAdvance, isValidIndianPhone, makeOrderId, refundableExtra, getRefundablePct } from '../lib/order';
+import { formatINR, isValidIndianPhone, makeOrderId } from '../lib/order';
 import { useProducts } from '../lib/ProductsContext';
 import { QRCodeSVG } from 'qrcode.react';
 import { getSiteContent, useSiteVersion } from '../lib/siteContent';
 import { isValidVpa, merchantUpi, upiUrl } from '../lib/upi';
-import { bookedQtyFor } from '../lib/slots';
-import { isPickableDate } from '../lib/availability';
 import { fetchApprovedReviews, getLocalReviews, submitReview, type Review } from '../lib/reviews';
 import { validReview } from '../lib/reviewForm';
 import { OPEN_ORDERS_EVENT, clearMyOrdersFully, getMyOrders, saveMyOrder, subscribeMyOrders, type MyOrder, type MyOrderItem } from '../lib/myOrders';
@@ -27,7 +24,6 @@ export function QuickView() {
   const { products } = useProducts();
   const siteV = useSiteVersion();
   const id = useStore((s) => s.quickView);
-  const initialMode = useStore((s) => s.quickViewMode);
   const setQuickView = useStore((s) => s.setQuickView);
   const addToCart = useStore((s) => s.addToCart);
   const toggleWish = useStore((s) => s.toggleWish);
@@ -38,14 +34,7 @@ export function QuickView() {
   const [spin, setSpin] = useState(false);
   const [qty, setQty] = useState(1);
   const [size, setSize] = useState('');
-  const [mode, setMode] = useState<'rent' | 'buy'>('rent');
-  // Date availability checker (additive — Add to list flow stays the same)
-  const [availDate, setAvailDate] = useState('');
-  const [avail, setAvail] = useState<{ checking: boolean; qty: number } | null>(null);
-  const buyOnly = p ? isBuyOnly(p) : false;
-  useEffect(() => { setPicked([]); setPhotoIdx(0); setSpin(false); setQty(1); setSize(''); setMode(p && isBuyOnly(p) ? 'buy' : (initialMode ?? 'rent')); setAvailDate(''); setAvail(null); }, [id, initialMode]);
-  // Buy-only product khulne par mode hamesha buy rahe (purana rent mode na atke)
-  useEffect(() => { if (p && isBuyOnly(p)) setMode('buy'); }, [p?.id]);
+  useEffect(() => { setPicked([]); setPhotoIdx(0); setSpin(false); setQty(1); setSize(''); }, [id]);
   // When the modal is open, lock the background page — all scrolling stays inside the card
   useEffect(() => {
     if (!p) return;
@@ -58,7 +47,6 @@ export function QuickView() {
   const completeLook = getSiteContent().completeLook;
   const lookTitle = completeLook?.title?.trim() || 'THE MODEL WORE THIS';
   const lookSubtitle = completeLook?.subtitle?.trim() || 'The complete look is right here — nothing to search for.';
-  const lookHint = completeLook?.hint?.trim() || 'Tick = joins the dress · Only this = rent the item alone, without the dress.';
   const look = useMemo(() => (p ? lookFor(p) : []), [p, siteV]);
   const sizes = useMemo(() => normalizeSizes((p as any)?.sizes), [p]);
   const selSize = sizes.includes(size) ? size : sizes[0];
@@ -68,28 +56,15 @@ export function QuickView() {
   const paidAddons = look.filter((a) => a.tag === 'addon');
   const pickedTotal = p ? addonTotal(p, picked) : 0;
   const soldOut = (p?.stock ?? 1) <= 0;
-  const isBuy = buyOnly ? true : mode === 'buy';
-  const basePrice = p ? (isBuy ? p.buy : p.rent1) : 0;
+  const basePrice = p?.buy ?? 0;
   const lineTotal = basePrice + pickedTotal;
   const togglePick = (name: string) =>
     setPicked((prev) => (prev.includes(name) ? prev.filter((x) => x !== name) : [...prev, name]));
   const addDress = () => {
     if (!p || soldOut) return;
-    addToCart(p.id, selSize, isBuy ? 'buy' : '1day', picked.length ? picked : undefined, undefined, qty);
+    addToCart(p.id, selSize, 'buy', picked.length ? picked : undefined, undefined, qty);
     setQuickView(null);
   };
-  const checkAvail = async (d: string) => {
-    setAvailDate(d);
-    if (!p || !isPickableDate(d)) { setAvail(null); return; }
-    setAvail({ checking: true, qty: 0 });
-    try {
-      const r = await bookedQtyFor(p.id, d);
-      setAvail({ checking: false, qty: r.qty });
-    } catch {
-      setAvail(null);
-    }
-  };
-
   return (
     <AnimatePresence>
       {p && (
@@ -153,7 +128,6 @@ export function QuickView() {
                     ))}
                     {paidAddons.map((a) => {
                       const on = picked.includes(a.name);
-                      const singleBuyOnly = buyOnly || isBuyOnlySingle(a.name, p);
                       return (
                         <div key={a.name} className="flex gap-1.5">
                           <button onClick={() => togglePick(a.name)} title="Add with the dress"
@@ -165,54 +139,27 @@ export function QuickView() {
                             <b className="text-[12px]">+₹{(a.price ?? 0).toLocaleString('en-IN')}</b>
                           </button>
                           <button
-                            onClick={() => { addToCart(p.id, 'One-size', singleBuyOnly ? 'buy' : '1day', undefined, { name: a.name, price: a.price ?? 0, img: itemImgFor(a.name, p.img) }, qty); }}
-                            title={singleBuyOnly ? 'Buy only this item, without the dress' : 'Rent only this item, without the dress'}
+                            onClick={() => { addToCart(p.id, 'One-size', 'buy', undefined, { name: a.name, price: a.price ?? 0, img: itemImgFor(a.name, p.img) }, qty); }}
+                            title="Purchase this accessory separately"
                             className="shrink-0 text-[11px] font-bold border border-emerald-600 text-emerald-700 rounded-xl px-2.5 hover:bg-emerald-600 hover:text-white transition">
-                            {singleBuyOnly ? <>Buy<br />only</> : <>Only<br />this</>}
+                            Buy<br />only
                           </button>
                         </div>
                       );
                     })}
                   </div>
                   {!!paidAddons.length && (
-                    <p className="text-[11px] text-[#6f5b6a] mt-2">{buyOnly ? 'Tick = joins the dress · Buy only = buy the item alone, without the dress.' : lookHint}</p>
+                    <p className="text-[11px] text-[#6f5b6a] mt-2">Select an item to add it to your look, or buy it separately.</p>
                   )}
                 </div>
               )}
-              {buyOnly ? (
-                <div className="mt-4 rounded-2xl border border-[#641629]/25 bg-[#faf7ef] p-3.5">
-                  <p className="label-pro">Buy only</p>
-                  <div className="flex items-baseline gap-2 mt-1">
-                    <b className="text-[18px]">₹{p.buy.toLocaleString('en-IN')}</b>
-                    <span className="text-[11px] font-black text-white bg-[#641629] rounded-full px-2 py-0.5">BUY · NO RETURN</span>
-                  </div>
-                  <p className="text-[12px] text-black/55 font-medium mt-1 leading-snug">This blouse / jewellery piece is for purchase only — no rent, no deposit, no return needed.</p>
-                </div>
-              ) : (
-              <div className="mt-4">
-                <p className="label-pro">Rent or Buy — you choose</p>
-                <div className="grid grid-cols-2 gap-2 mt-2">
-                  <button type="button" onClick={() => setMode('rent')}
-                    className={`text-left border rounded-2xl p-2.5 sm:p-3 transition min-w-0 ${!isBuy ? 'border-[#641629] bg-[#faf7ef] ring-2 ring-[#641629]/20' : 'border-black/10 bg-white hover:border-black/30'}`}>
-                    <span className="flex items-center gap-1.5 text-[13px] font-bold">
-                      <span className={`w-4 h-4 rounded-full border-2 grid place-items-center shrink-0 ${!isBuy ? 'border-[#641629]' : 'border-black/25'}`}>{!isBuy && <span className="w-2 h-2 rounded-full bg-[#641629]" />}</span>
-                      Rent
-                    </span>
-                    <b className="block text-[15px] mt-1 truncate">₹{p.rent1.toLocaleString('en-IN')}</b>
-                    <span className="block text-[11px] text-[#6f5b6a] leading-snug">1-day · return after event</span>
-                  </button>
-                  <button type="button" onClick={() => setMode('buy')}
-                    className={`text-left border rounded-2xl p-2.5 sm:p-3 transition min-w-0 ${isBuy ? 'border-[#641629] bg-[#faf7ef] ring-2 ring-[#641629]/20' : 'border-black/10 bg-white hover:border-black/30'}`}>
-                    <span className="flex items-center gap-1.5 text-[13px] font-bold">
-                      <span className={`w-4 h-4 rounded-full border-2 grid place-items-center shrink-0 ${isBuy ? 'border-[#641629]' : 'border-black/25'}`}>{isBuy && <span className="w-2 h-2 rounded-full bg-[#641629]" />}</span>
-                      Buy
-                    </span>
-                    <b className="block text-[15px] mt-1 truncate">₹{p.buy.toLocaleString('en-IN')}</b>
-                    <span className="block text-[11px] text-[#6f5b6a] leading-snug">Yours forever · no return</span>
-                  </button>
+              <div className="mt-4 rounded-2xl border border-[#641629]/25 bg-[#faf7ef] p-3.5">
+                <p className="label-pro">Purchase price</p>
+                <div className="flex items-baseline gap-2 mt-1">
+                  <b className="text-[18px]">₹{p.buy.toLocaleString('en-IN')}</b>
+                  <span className="text-[11px] font-black text-white bg-[#641629] rounded-full px-2 py-0.5">ONE-TIME PURCHASE</span>
                 </div>
               </div>
-              )}
               <div className="mt-3">
                 <p className="label-pro">Select size</p>
                 <div className="flex flex-wrap gap-1.5 mt-2">
@@ -225,27 +172,10 @@ export function QuickView() {
                   ))}
                 </div>
               </div>
-              {!isBuy && (
-              <div className="mt-3 rounded-2xl border border-[#c9a44a]/50 bg-[#fffdf9] p-3.5">
-                <p className="label-pro">Check date availability</p>
-                <input type="date" value={availDate} min={new Date().toISOString().slice(0, 10)} onChange={(e) => checkAvail(e.target.value)} className="input-pro !py-2 text-[13px] mt-2" />
-                {avail?.checking && <p className="text-[12px] text-black/55 mt-2">Checking live bookings…</p>}
-                {avail && !avail.checking && avail.qty === 0 && (
-                  <p className="text-[12.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 mt-2">✓ Available on {availDate} — book it before someone else does.</p>
-                )}
-                {avail && !avail.checking && avail.qty > 0 && (
-                  <p className="text-[12.5px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-2">
-                    {avail.qty} already booked that day — <a href={waLink(`Hi TheKissa.co! Is ${p.name} (${p.id}) available on ${availDate}?`)} target="_blank" className="underline">ask us to confirm yours →</a>
-                  </p>
-                )}
-              </div>
-              )}
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mt-3"><b className="font-display text-[22px]">₹{(lineTotal * qty).toLocaleString('en-IN')}</b>{!isBuy && p.buy > p.rent1 && <><s className="text-[#8a7584] text-sm">₹{p.buy.toLocaleString('en-IN')}</s><span className="text-[11px] font-black text-white bg-emerald-600 rounded-full px-2 py-0.5">SAVE {Math.round((1 - p.rent1 / p.buy) * 100)}%</span></>}{isBuy && <span className="text-[11px] font-black text-white bg-[#641629] rounded-full px-2 py-0.5">BUY · NO RETURN</span>}</div>
-              {!isBuy
-                ? <p className="text-[11.5px] text-emerald-700 font-semibold mt-0.5">+ ₹{refundableExtra(p.rent1).toLocaleString('en-IN')} refundable extra ({getRefundablePct()}% — you get it back)</p>
-                : <p className="text-[11.5px] text-black/55 font-medium mt-0.5">One-time price · no deposit, no return needed</p>}
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mt-3"><b className="font-display text-[22px]">₹{(lineTotal * qty).toLocaleString('en-IN')}</b><span className="text-[11px] font-black text-white bg-[#641629] rounded-full px-2 py-0.5">PURCHASE</span></div>
+              <p className="text-[11.5px] text-black/55 font-medium mt-0.5">One-time purchase price.</p>
               <div className="flex items-center justify-between mt-4 border border-black/10 rounded-2xl px-3.5 py-2.5">
-                <span className="text-[12.5px] font-bold">Quantity <span className="block text-[11px] font-normal text-black/50">How many dresses do you need?</span></span>
+                <span className="text-[12.5px] font-bold">Quantity <span className="block text-[11px] font-normal text-black/50">How many would you like?</span></span>
                 <span className="flex items-center gap-2">
                   <button onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Decrease quantity" className="w-9 h-9 grid place-items-center rounded-full border border-black/15 hover:bg-black hover:text-white transition disabled:opacity-30"><Minus size={15} /></button>
                   <b className="w-6 text-center text-[15px] tabular-nums">{qty}</b>
@@ -253,15 +183,15 @@ export function QuickView() {
                 </span>
               </div>
               <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 mt-3">
-                <button onClick={addDress} disabled={soldOut} className="btn-primary !py-3 !text-[13px] disabled:opacity-40"><ShoppingBasket size={15} /> {soldOut ? 'Out of stock' : <>{isBuy ? 'Buy now' : 'Rent now'}{qty > 1 ? ` ${qty}` : ''}{pickedTotal ? ` +₹${pickedTotal.toLocaleString('en-IN')}` : ''}</>}</button>
+                <button onClick={addDress} disabled={soldOut} className="btn-primary !py-3 !text-[13px] disabled:opacity-40"><ShoppingBasket size={15} /> {soldOut ? 'Out of stock' : <>Add to cart{qty > 1 ? ` ${qty}` : ''}{pickedTotal ? ` +₹${pickedTotal.toLocaleString('en-IN')}` : ''}</>}</button>
                 <button onClick={() => toggleWish(p.id)} className="btn-outline-dark !py-3 !text-[13px]"><Heart size={15} className={wishlist.includes(p.id) ? 'fill-[#641629] text-[#641629]' : ''} /> Wishlist</button>
               </div>
-              {soldOut && <p className="text-[12px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-2 text-center">This outfit is currently out of stock. Please check back soon or ask on WhatsApp.</p>}
-              <a href={waLink(`Hi TheKissa.co! I want to ${isBuy ? 'BUY' : 'RENT'} ${p.name} (${p.id}), size ${selSize} — ${isBuy ? `buy ₹${p.buy}` : '1-day rent'} available?`)} target="_blank" className="mt-2 w-full inline-flex items-center justify-center gap-1.5 border border-[#641629]/15 rounded-full py-3 text-[13px] font-semibold hover:border-[#641629] transition"><MessageCircle size={15} /> Ask on WhatsApp</a>
+              {soldOut && <p className="text-[12px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-2 text-center">This item is currently out of stock. Please check back soon or ask on WhatsApp.</p>}
+              <a href={waLink(`Hi TheKissa.co! I’m interested in ${p.name} (${p.id}), size ${selSize}, priced at ₹${p.buy}. Is it available?`)} target="_blank" className="mt-2 w-full inline-flex items-center justify-center gap-1.5 border border-[#641629]/15 rounded-full py-3 text-[13px] font-semibold hover:border-[#641629] transition"><MessageCircle size={15} /> Ask on WhatsApp</a>
               <ProductReviews productId={p.id} productName={p.name} />
               <div className="grid grid-cols-3 gap-2 mt-5 text-[11px] font-medium text-[#6f5b6a] border-t border-[#641629]/8 pt-4">
-                <span className="flex items-center gap-1.5"><ShieldCheck size={13} className="text-emerald-600" /> Sanitised</span>
-                <span className="flex items-center gap-1.5"><Truck size={13} className="text-emerald-600" /> Same-day</span>
+                <span className="flex items-center gap-1.5"><ShieldCheck size={13} className="text-emerald-600" /> One-time purchase</span>
+                <span className="flex items-center gap-1.5"><Truck size={13} className="text-emerald-600" /> Order updates</span>
                 <span className="flex items-center gap-1.5"><BadgeCheck size={13} className="text-emerald-600" /> Quality checked</span>
               </div>
             </div>
@@ -390,8 +320,6 @@ export function CartDrawer() {
   const remove = useStore((s) => s.removeFromCart);
   const setQty = useStore((s) => s.setQty);
   const clear = useStore((s) => s.clearCart);
-  const eventDate = useStore((s) => s.eventDate);
-  const setEventDate = useStore((s) => s.setEventDate);
 
   const [step, setStep] = useState<'cart' | 'details' | 'qr' | 'done'>('cart');
   const [name, setName] = useState('');
@@ -415,9 +343,8 @@ export function CartDrawer() {
   const [lookupBusy, setLookupBusy] = useState(false);
   const [lookupMsg, setLookupMsg] = useState('');
   const [order, setOrder] = useState<{ id: string; paymentId: string; mode: string; token: number; total: number; deposit: number; lines: string[]; items: MyOrder['items'] } | null>(null);
-  const [payChoice, setPayChoice] = useState<'half' | 'full'>('full');
   const [promo, setPromo] = useState('');
-  // Full-view (lightbox) for order photos in the booking list
+  // Full-view (lightbox) for order photos in the cart
   const [viewPhoto, setViewPhoto] = useState<{ src: string; name: string } | null>(null);
   // Older orders did not save img — find a fallback photo from the catalog (pid → name → id in detail)
   const orderImgFor = (it: MyOrderItem): string | undefined => {
@@ -438,7 +365,7 @@ export function CartDrawer() {
   const resetAndClose = () => {
     setViewPhoto(null);
     setOpen(false);
-    setTimeout(() => { setStep('cart'); setOrder(null); setErr(''); setUtr(''); setShot(null); setPayChoice('full'); setPromo(''); setName(''); setPhone(''); setEmail(''); setAddress(''); setLookupMsg(''); }, 400);
+    setTimeout(() => { setStep('cart'); setOrder(null); setErr(''); setUtr(''); setShot(null); setPromo(''); setName(''); setPhone(''); setEmail(''); setAddress(''); setLookupMsg(''); }, 400);
   };
 
   // Compress screenshot immediately on pick (photos up to 8MB are OK)
@@ -477,8 +404,8 @@ export function CartDrawer() {
     return () => window.removeEventListener(OPEN_ORDERS_EVENT, openOrders);
   }, [setOpen]);
 
-  const rowPrice = (r: { p: { rent1: number; buy: number; category: Category; desc: string; accessories?: Accessory[] }; plan: '1day' | 'buy'; addons?: string[]; single?: { price: number } }) =>
-    r.single ? r.single.price : ((r.plan === 'buy' ? r.p.buy : r.p.rent1) + addonTotal(r.p, r.addons));
+  const rowPrice = (r: { p: { buy: number; category: Category; desc: string; accessories?: Accessory[] }; plan: '1day' | 'buy'; addons?: string[]; single?: { price: number } }) =>
+    r.single ? r.single.price : (r.p.buy + addonTotal(r.p, r.addons));
 
   // Lock the background page when the drawer is open + close on Escape
   useEffect(() => {
@@ -610,7 +537,7 @@ export function CartDrawer() {
       s === 'confirmed' ? 'Confirmed ✓'
       : s === 'onway' ? 'On the way 🚚 — arriving soon'
       : s === 'delivered' ? 'Delivered ✓ — enjoy!'
-      : s === 'returned' ? 'Returned ✓'
+      : s === 'returned' ? 'Completed ✓'
       : s === 'cancelled' ? 'Cancelled — tap My Orders' : 'Order update — tap My Orders';
     const fastTick = async () => {
       try {
@@ -640,23 +567,10 @@ export function CartDrawer() {
 
   const rows = useMemo(() => cart.map((c) => ({ ...c, p: products.find((x) => x.id === c.id)! })).filter((r) => r.p), [cart, products]);
   const subtotal = rows.reduce((a, r) => a + rowPrice(r) * r.qty, 0);
-  // Deposit sirf rent par — buy + single accessory par zero
-  const deposit = rows.reduce((a, r) => a + (r.single || r.plan === 'buy' ? 0 : refundableExtra(rowPrice(r) * r.qty)), 0);
-  const hasBuy = rows.some((r) => !r.single && r.plan === 'buy');
-  const hasRent = rows.some((r) => !r.single && r.plan !== 'buy');
+  const deposit = 0;
   const disc = promo.trim() ? promoDiscount(subtotal, promo) : 0;
   const total = subtotal - disc;
-  const half = halfAdvance(total);
-  // Buy ho to sirf full payment — half sirf rent ke liye
-  const effectivePayChoice = hasBuy ? 'full' as const : payChoice;
-  // Full = rent + refundable extra together (nothing on delivery, extra returned later).
-  // Half = 50% rent now, remaining rent + refundable extra on delivery.
-  // Buy items hon to half band — sirf full.
-  // Admin → Website se % badalta hai, live re-render ke liye fresh read.
-  const pct = getRefundablePct();
-  const payAmount = effectivePayChoice === 'full' ? total + deposit : half;
-  const rentBalance = effectivePayChoice === 'full' ? 0 : total - half;
-  const extraDue = effectivePayChoice === 'full' ? 0 : deposit;
+  const payAmount = total;
 
   // Restore orders after another phone / cache-clear (via the same mobile number or Order ID)
   const runLookupByPhone = async () => {
@@ -709,7 +623,7 @@ export function CartDrawer() {
       date: new Date().toISOString(),
       name: name.trim() || 'Customer',
       phone: phone.trim(),
-      event: eventDate || 'TBD',
+      event: '',
       items: order.items,
       total: order.total,
       deposit: order.deposit,
@@ -722,14 +636,12 @@ export function CartDrawer() {
     if (name.trim().length < 3) return 'Please enter your full name';
     if (!isValidIndianPhone(phone)) return 'Please enter a valid 10-digit mobile number';
     if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return 'Please enter a valid email address';
-    if (!eventDate) return 'Please select the event date';
-    if (eventDate < new Date().toISOString().slice(0, 10)) return 'Please choose today or a future event date';
     if (!rows.length) return 'Your list is empty';
     return '';
   };
 
   const rowLabel = (r: { plan: '1day' | 'buy'; size: string; qty: number; addons?: string[] }) => {
-    const base = r.plan === 'buy' ? `Buy · ${r.size} x${r.qty}` : `1-day · ${r.size} x${r.qty}`;
+    const base = `Purchase · ${r.size} x${r.qty}`;
     return r.addons?.length ? `${base} + ${r.addons.join(', ')}` : base;
   };
 
@@ -741,10 +653,10 @@ export function CartDrawer() {
     date: new Date().toISOString(),
     name: name.trim(),
     phone: phone.trim(),
-    event: eventDate || 'TBD',
+    event: '',
     items: rows.map((r) => ({
       name: r.single ? r.single.name : r.p.name,
-      detail: r.single ? `${r.p.id} look · without dress` : rowLabel(r),
+      detail: r.single ? `${r.p.id} collection item` : rowLabel(r),
       qty: r.qty,
       price: rowPrice(r) * r.qty,
       img: r.single?.img ?? r.p.img,
@@ -758,29 +670,21 @@ export function CartDrawer() {
     proof,
   });
 
-  const buildCustomerMsg = (o: { id: string; total: number; deposit: number; token: number; mode: string }) => {
-    const pct = getRefundablePct();
-    return `Your order has been placed successfully!\n\nOrder ID: ${o.id}\nName: ${name}\nEvent: ${eventDate || 'TBD'}\nTotal${hasRent ? ' rent' : ''}${hasBuy && hasRent ? ' + buy' : hasBuy ? ' (buy)' : ''}: ${formatINR(o.total)}\nPaid now: ${formatINR(o.token)}${o.mode === 'upi-qr-full' ? (o.deposit > 0 ? ` (rent + ${pct}% extra — nothing due on delivery)` : ' (full payment — nothing due on delivery)') : ''}${o.deposit > 0 ? `\nRefundable extra ${pct}%: ${formatINR(o.deposit)} — you will get this back when you return the outfit.` : ''}\n\nThank you for shopping with TheKissa.co! Delivery updates will be shared with you on WhatsApp/SMS.`;
-  };
+  const buildCustomerMsg = (o: { id: string; total: number; token: number }) =>
+    `Order received — payment verification is pending.\n\nOrder ID: ${o.id}\nName: ${name}\nTotal: ${formatINR(o.total)}\nPayment submitted: ${formatINR(o.token)}\n\nYou can check order updates in My Orders. Thank you for shopping with TheKissa.co!`;
 
   const orderLines = () => rows.map((r, i) => r.single
     ? `${i + 1}. ${r.single.name} (accessory only — ${r.p.id} look) x${r.qty} = ${formatINR(r.single.price * r.qty)}`
     : `${i + 1}. ${r.p.name} (${r.p.id}) — ${rowLabel(r)} = ${formatINR(rowPrice(r) * r.qty)}`);
 
-  // Store notification — ALWAYS goes to the client's number/email.
-  // Earning (rent+buy) vs refundable deposit vs total collection — on three separate lines,
-  // so the store sees at a glance how much to keep and how much to return.
-  // The order is 'new' — the admin confirms/cancels after checking the UTR + screenshot.
-  const buildStoreMsg = (o: { id: string; mode: string; token: number; total: number; deposit: number; lines: string[]; paymentId: string }) => {
-    const pct = getRefundablePct();
-    return `New order ${o.id} — TheKissa.co\n\n${(o.lines.length ? o.lines : ['(full item list in Admin → Bookings)']).join('\n')}\n\nName: ${name}\nMobile: ${phone}\nEvent: ${eventDate || 'TBD'}\n\nTotal (your earning): ${formatINR(o.total)}\n${o.mode === 'upi-qr-full' ? `Payment: Full ${formatINR(o.token)}${o.deposit > 0 ? ` (rent + ${pct}% extra)` : ''} received via QR (UTR ${o.paymentId}) — VERIFY in Reports → Payments, then confirm` : o.mode === 'upi-qr-half' ? `Payment: Half ${formatINR(o.token)} received via QR (UTR ${o.paymentId}), balance ${formatINR(o.total - o.token)} + ${pct}% extra ${formatINR(o.deposit)} on delivery — VERIFY in Reports → Payments, then confirm` : `Payment: Token ${formatINR(o.token)} received via QR (UTR ${o.paymentId}) — VERIFY in Reports → Payments, then confirm`}${o.deposit > 0 ? `\nRefundable extra ${pct}%: ${formatINR(o.deposit)}${o.mode === 'upi-qr-full' ? ' (already received — return on outfit return)' : ' — collect on delivery, return on outfit return'}` : '\nNo deposit — buy order, no return needed.'}\nTotal collection: ${formatINR(o.total + o.deposit)} (${formatINR(o.token)} received + ${formatINR(Math.max(0, o.total - o.token + (o.mode === 'upi-qr-full' ? 0 : o.deposit)))} on delivery)`;
-  };
+  const buildStoreMsg = (o: { id: string; token: number; total: number; lines: string[]; paymentId: string }) =>
+    `New order ${o.id} — TheKissa.co\n\n${(o.lines.length ? o.lines : ['(See the order in Admin)']).join('\n')}\n\nName: ${name}\nMobile: ${phone}\nDelivery address: ${address.trim() || 'Not provided'}\n\nOrder total: ${formatINR(o.total)}\nPayment submitted: ${formatINR(o.token)} via UPI QR (UTR ${o.paymentId}) — verify before confirming.`;
 
   const goQr = () => {
     const v = validateDetails();
     if (v) { setErr(v); return; }
     setErr('');
-    const amt = effectivePayChoice === 'full' ? total + deposit : half;
+    const amt = total;
     if (amt < 1) {
       setErr('Amount is below ₹1 — please contact store on WhatsApp.');
       return;
@@ -789,7 +693,7 @@ export function CartDrawer() {
   };
 
   const upiId = merchantUpi();
-  const upiLink = upiId && isValidVpa(upiId) ? upiUrl(upiId, getSiteContent().store.brand || 'TheKissa.co', payAmount, `Order ${effectivePayChoice === 'full' ? 'full payment' : 'half payment'} ${name.trim()}`) : '';
+  const upiLink = upiId && isValidVpa(upiId) ? upiUrl(upiId, getSiteContent().store.brand || 'TheKissa.co', payAmount, `Order payment ${name.trim()}`) : '';
 
   const copyUpi = async () => {
     try { await navigator.clipboard.writeText(upiId); } catch {
@@ -818,8 +722,8 @@ export function CartDrawer() {
       if (await isUtrUsed(utr.trim())) { setErr('This UTR has already been used for another order. Please check the number in your UPI app.'); return; }
     } catch { /* guard fail ho to order mat roko */ }
     setPaying(true);
-    const amt = effectivePayChoice === 'full' ? total + deposit : half;
-    const mode = effectivePayChoice === 'full' ? 'upi-qr-full' : 'upi-qr-half';
+    const amt = total;
+    const mode = 'upi-qr-full';
     try {
       let orderId = makeOrderId();
       try {
@@ -849,8 +753,8 @@ export function CartDrawer() {
         phone: phone.trim(),
         category: 'cart',
         size: '',
-        event_date: eventDate || null,
-        plan: 'cart',
+        event_date: null,
+        plan: 'buy',
         honeypot: company,
         address: address.trim() || null,
         note: rows.map((r2) => r2.single ? `${r2.p.id} SINGLE:${r2.single.name} x${r2.qty}` : `${r2.p.id} ${r2.size} ${r2.plan} x${r2.qty}${r2.addons?.length ? ` +${r2.addons.join('+')}` : ''}`).join(' | ').slice(0, 500),
@@ -859,20 +763,20 @@ export function CartDrawer() {
         total,
         token_amount: amt,
         deposit,
-        deposit_status: 'pending',
+        deposit_status: 'none',
         payment_mode: mode,
         payment_id: ref,
         payment_status: 'unverified',
         payment_proof: proof,
         promo_code: promo.trim() ? promo.trim().toUpperCase() : null,
       });
-      setOrder({ id: orderId, paymentId: ref, mode, token: amt, total, deposit, lines: orderLines(), items: rows.map((r) => ({ name: r.single ? r.single.name : r.p.name, detail: r.single ? `${r.p.id} look · without dress` : rowLabel(r), qty: r.qty, price: rowPrice(r) * r.qty, img: r.single?.img ?? r.p.img, pid: r.p.id })) });
+      setOrder({ id: orderId, paymentId: ref, mode, token: amt, total, deposit, lines: orderLines(), items: rows.map((r) => ({ name: r.single ? r.single.name : r.p.name, detail: r.single ? `${r.p.id} collection item` : rowLabel(r), qty: r.qty, price: rowPrice(r) * r.qty, img: r.single?.img ?? r.p.img, pid: r.p.id })) });
       setStep('done');
       snapOrder(orderId, amt, mode, proof || undefined);
       clear();
       // QR payment par bhi store ko WhatsApp notice (block ho to done-step buttons se resend)
       try {
-        window.open(waLink(buildStoreMsg({ id: orderId, paymentId: ref, mode, token: amt, total, deposit, lines: orderLines() })), '_blank');
+        window.open(waLink(buildStoreMsg({ id: orderId, paymentId: ref, token: amt, total, lines: orderLines() })), '_blank');
       } catch { /* popup blocked — resend buttons below */ }
     } catch (e: any) {
       setErr(e?.message || 'Could not confirm order');
@@ -890,14 +794,14 @@ export function CartDrawer() {
             className="absolute right-0 top-0 h-full w-full max-w-md bg-[#fffdf9] flex flex-col ring-1 ring-[#c9a44a]/30">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[#c9a44a]/25 bg-gradient-to-b from-[#fbf3df] to-[#fffdf9]">
               <div>
-                <h3 className="font-semibold text-[17px] tracking-tight">Booking {step === 'cart' ? `(${cart.reduce((a, c) => a + c.qty, 0)})` : step === 'details' ? '— Details' : step === 'qr' ? '— QR Payment' : '— Confirmed'}</h3>
-                <p className="text-[11px] text-black/50 mt-0.5">Step {step === 'cart' ? '1/3 List' : step === 'details' ? '2/3 Details' : step === 'qr' ? '3/3 QR Payment' : '3/3 Invoice'} · 100% Secure checkout</p>
+                <h3 className="font-semibold text-[17px] tracking-tight">Shopping cart {step === 'cart' ? `(${cart.reduce((a, c) => a + c.qty, 0)})` : step === 'details' ? '— Details' : step === 'qr' ? '— QR Payment' : '— Order received'}</h3>
+                <p className="text-[11px] text-black/50 mt-0.5">Step {step === 'cart' ? '1/3 Cart' : step === 'details' ? '2/3 Details' : step === 'qr' ? '3/3 QR Payment' : '3/3 Order'} · Secure checkout</p>
               </div>
               <button onClick={resetAndClose} aria-label="Close" className="w-10 h-10 grid place-items-center rounded-full bg-black/5 hover:bg-[#641629] hover:text-white transition"><X size={16} /></button>
             </div>
             {step === 'cart' && (
               <div className="flex gap-1.5 px-4 pt-3">
-                <button onClick={() => setTab('list')} className={`flex-1 rounded-full py-2 text-[12.5px] font-bold transition ${tab === 'list' ? 'bg-gradient-to-b from-[#2b141b] to-[#1c0d12] text-[#f7ead0] ring-1 ring-[#c9a44a]/40' : 'bg-black/5 text-black/60'}`}>Booking list ({cart.reduce((a, c) => a + c.qty, 0)})</button>
+                <button onClick={() => setTab('list')} className={`flex-1 rounded-full py-2 text-[12.5px] font-bold transition ${tab === 'list' ? 'bg-gradient-to-b from-[#2b141b] to-[#1c0d12] text-[#f7ead0] ring-1 ring-[#c9a44a]/40' : 'bg-black/5 text-black/60'}`}>Cart ({cart.reduce((a, c) => a + c.qty, 0)})</button>
                 <button onClick={() => setTab('orders')} className={`flex-1 rounded-full py-2 text-[12.5px] font-bold transition ${tab === 'orders' ? 'bg-gradient-to-b from-[#2b141b] to-[#1c0d12] text-[#f7ead0] ring-1 ring-[#c9a44a]/40' : 'bg-black/5 text-black/60'}`}>My Orders ({orders.length})</button>
               </div>
             )}
@@ -906,7 +810,7 @@ export function CartDrawer() {
               <div className="flex-1 overflow-y-auto p-5">
                 <div className="text-center py-2">
                   <CheckCircle2 size={44} className="mx-auto text-emerald-600" />
-                  <h4 className="font-semibold text-xl mt-3">Payment sent successfully!</h4>
+                  <h4 className="font-semibold text-xl mt-3">Order received</h4>
                   <p className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-3 py-1.5">⏳ Waiting for store confirmation</p>
                   <p className="text-[12.5px] text-black/55 mt-2">The store will check your UTR + screenshot and confirm your order. You will see it in My Orders.</p>
                   <p className="text-sm text-black/55 mt-2">Order ID: <b className="text-black">{order.id}</b></p>
@@ -917,13 +821,10 @@ export function CartDrawer() {
                     <div className="flex justify-between gap-3"><span className="text-black/55 shrink-0">Order ID</span><b className="text-right break-words min-w-0">{order.id}</b></div>
                     <div className="flex justify-between gap-3"><span className="text-black/55 shrink-0">Name</span><b className="text-right break-words min-w-0">{name}</b></div>
                     {address.trim() && <div className="flex justify-between gap-3"><span className="text-black/55 shrink-0">Delivery</span><b className="text-[12.5px] text-right break-words min-w-0">{address.trim()}</b></div>}
-                    <div className="flex justify-between gap-3"><span className="text-black/55 shrink-0">Payment</span><b className="text-right break-words min-w-0">{order.mode === 'upi-qr-full' ? `Full claimed via QR ${formatINR(order.token)}${order.deposit > 0 ? ` (rent + ${pct}% extra)` : ''} · verification pending` : order.mode === 'upi-qr-half' ? `Half claimed via QR ${formatINR(order.token)} · Balance ${formatINR(order.total - order.token)} + ${pct}% extra ${formatINR(order.deposit)} on delivery · verification pending` : order.mode === 'upi-qr' ? `Token claimed via QR ${formatINR(order.token)} · verification pending` : 'Pay on delivery'}</b></div>
+                    <div className="flex justify-between gap-3"><span className="text-black/55 shrink-0">Payment</span><b className="text-right break-words min-w-0">{formatINR(order.token)} submitted via UPI QR · verification pending</b></div>
                     {order.paymentId && <div className="flex justify-between gap-3"><span className="text-black/55 shrink-0">Txn ID</span><b className="text-[12px] text-right break-all">{order.paymentId}</b></div>}
                     <div className="border-t border-black/10 my-2 pt-2 flex justify-between"><span>Total</span><b>{formatINR(order.total)}</b></div>
-                    {order.deposit > 0
-                      ? <><div className="flex justify-between text-[13px] text-emerald-700 font-semibold"><span>Refundable extra {pct}% (you get back on return)</span><b>{formatINR(order.deposit)}</b></div>
-                    <p className="text-[11px] text-black/50 pt-1">You will get {formatINR(order.deposit)} back via UPI/cash within 24h of return.</p></>
-                      : <p className="text-[11px] text-black/50 pt-1">Buy order — no deposit, no return needed.</p>}
+                    <p className="text-[11px] text-black/50 pt-1">The store will confirm the order after reviewing the payment.</p>
                   </div>
                 </div>
                 <p className="text-[12px] font-bold mt-4 text-center">Send this order to the store:</p>
@@ -936,12 +837,11 @@ export function CartDrawer() {
                 {/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
                   ? <a href={`mailto:${email.trim()}?subject=${encodeURIComponent(`Order confirmed ${order.id} — TheKissa.co`)}&body=${encodeURIComponent(buildCustomerMsg(order))}`} className="mt-2 w-full bg-black text-white font-semibold rounded-full py-3 text-sm flex items-center justify-center gap-1.5"><Mail size={15} /> Send me confirmation</a>
                   : <span className="mt-2 w-full bg-black/[.06] text-black/40 font-semibold rounded-full py-3 text-sm flex items-center justify-center gap-1.5"><Mail size={15} /> Enter email above</span>}
-                <p className="text-[12px] font-bold mt-4 text-center">Designer bill for your records:</p>
+                <p className="text-[12px] font-bold mt-4 text-center">Invoice for your records:</p>
                 <button onClick={downloadDoneInvoice} className="btn-gold w-full mt-2 !py-3 !text-sm"><Download size={15} /> Download Invoice (PDF)</button>
                 <button onClick={resetAndClose} className="w-full mt-3 bg-[#641629] text-white font-semibold rounded-full py-3 text-sm">Continue shopping</button>
                 <button onClick={() => { setStep('cart'); setTab('orders'); }} className="w-full mt-2 border border-black/15 font-semibold rounded-full py-3 text-sm hover:bg-black hover:text-white transition">View in My Orders</button>
-                <a href="/track" className="w-full mt-2 border border-black/15 font-semibold rounded-full py-3 text-sm hover:bg-[#641629] hover:border-[#641629] hover:text-white transition flex items-center justify-center gap-2">📍 Track delivery boy</a>
-                <p className="text-[11px] text-black/45 text-center mt-2">You will get the tracking link on SMS/WhatsApp after dispatch</p>
+                <a href="/track" className="w-full mt-2 border border-black/15 font-semibold rounded-full py-3 text-sm hover:bg-[#641629] hover:border-[#641629] hover:text-white transition flex items-center justify-center gap-2">Track an order</a>
               </div>
             ) : step === 'details' ? (
               <div className="flex-1 overflow-y-auto p-5 space-y-3">
@@ -951,38 +851,27 @@ export function CartDrawer() {
                   <label className="text-xs font-bold">MOBILE *<input value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10-digit mobile" inputMode="numeric" className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black" /></label>
                   <label className="text-xs font-bold">EMAIL (for order confirmation)<input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" inputMode="email" className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black" /></label>
                   <label aria-hidden className="hp-trap">COMPANY<input value={company} onChange={(e) => setCompany(e.target.value)} tabIndex={-1} autoComplete="off" className="mt-1.5 w-full border rounded-xl px-3.5 py-2.5 text-sm" /></label>
-                  <label className="text-xs font-bold">EVENT DATE *<input type="date" value={eventDate} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setEventDate(e.target.value)} className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal" /></label>
-                  <label className="text-xs font-bold">DELIVERY ADDRESS (for doorstep delivery)<textarea value={address} onChange={(e) => setAddress(e.target.value)} placeholder="House no, street, area, city" rows={2} className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black resize-none" /></label>
+                  <label className="text-xs font-bold">DELIVERY ADDRESS<textarea value={address} onChange={(e) => setAddress(e.target.value)} placeholder="House no, street, area, city" rows={2} className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black resize-none" /></label>
                 </div>
                 <div className="bg-[#fafafa] border border-black/10 rounded-2xl p-4 text-sm space-y-1">
                   <div className="flex justify-between"><span>Subtotal</span><b>{formatINR(subtotal)}</b></div>
                   {disc > 0 && <div className="flex justify-between text-emerald-700 font-semibold"><span>Promo {promo.trim().toUpperCase()}</span><b>−{formatINR(disc)}</b></div>}
                   <div className="flex gap-2 pt-1">
-                    <input value={promo} onChange={(e) => setPromo(e.target.value.toUpperCase())} placeholder="Promo code (e.g. NAVRATRI20)" className="flex-1 min-w-0 border border-black/15 rounded-xl px-3 py-2 text-[13px] font-semibold tracking-wide outline-none focus:border-black uppercase placeholder:normal-case placeholder:font-normal placeholder:tracking-normal" maxLength={20} />
+                    <input value={promo} onChange={(e) => setPromo(e.target.value.toUpperCase())} placeholder="Promo code" className="flex-1 min-w-0 border border-black/15 rounded-xl px-3 py-2 text-[13px] font-semibold tracking-wide outline-none focus:border-black uppercase placeholder:normal-case placeholder:font-normal placeholder:tracking-normal" maxLength={20} />
                   </div>
                   {promo.trim() && disc <= 0 && <p className="text-[11.5px] text-rose-700 font-medium">This code is not valid for this order.</p>}
-                  <div className="flex justify-between text-[15px]"><span>Total{hasBuy && hasRent ? ' (rent + buy)' : hasBuy ? ' (buy)' : ' rent'}</span><b>{formatINR(total)}</b></div>
-                  {deposit > 0
-                    ? <><div className="flex justify-between text-[13px] text-emerald-700 font-semibold"><span>Refundable extra {pct}% (you get back on return)</span><b>{formatINR(deposit)}</b></div>
-                  <p className="text-[11px] text-black/50">You will get {formatINR(deposit)} back via UPI/cash within 24h of return · QR scan & pay via any UPI app</p></>
-                    : <p className="text-[11px] text-black/50">Buy order — no deposit, no return needed · QR scan & pay via any UPI app</p>}
+                  <div className="flex justify-between text-[15px]"><span>Order total</span><b>{formatINR(total)}</b></div>
+                  <p className="text-[11px] text-black/50">Pay the full amount via UPI QR. Orders are confirmed after payment verification.</p>
                 </div>
-                <p className="text-xs font-bold">PAYMENT OPTION *</p>
+                <p className="text-xs font-bold">PAYMENT</p>
                 <div className="grid gap-2">
-                  <button type="button" onClick={() => setPayChoice('full')} className={`text-left border rounded-2xl p-3.5 text-sm transition ${effectivePayChoice === 'full' ? 'border-[#641629] bg-[#faf7ef] ring-2 ring-[#641629]/20' : 'border-black/10 bg-white hover:border-black/30'}`}>
-                    <span className="flex items-center gap-2 font-bold"><span className={`w-4 h-4 rounded-full border-2 grid place-items-center ${effectivePayChoice === 'full' ? 'border-[#641629]' : 'border-black/25'}`}>{effectivePayChoice === 'full' && <span className="w-2 h-2 rounded-full bg-[#641629]" />}</span> Full payment <span className="ml-auto text-[10px] font-bold bg-emerald-600 text-white rounded-full px-2 py-0.5">RECOMMENDED</span></span>
-                    <span className="block text-[12.5px] mt-1">Pay now <b>{formatINR(total + deposit)}</b>{deposit > 0 ? ` (rent + ${pct}% extra)` : ' (full amount)'} · Nothing due on delivery{deposit > 0 ? <> · <b>{formatINR(deposit)}</b> back on return</> : ''}</span>
-                  </button>
-                  {!hasBuy && (
-                  <button type="button" onClick={() => setPayChoice('half')} className={`text-left border rounded-2xl p-3.5 text-sm transition ${payChoice === 'half' ? 'border-[#641629] bg-[#faf7ef] ring-2 ring-[#641629]/20' : 'border-black/10 bg-white hover:border-black/30'}`}>
-                    <span className="flex items-center gap-2 font-bold"><span className={`w-4 h-4 rounded-full border-2 grid place-items-center ${payChoice === 'half' ? 'border-[#641629]' : 'border-black/25'}`}>{payChoice === 'half' && <span className="w-2 h-2 rounded-full bg-[#641629]" />}</span> Half payment <span className="ml-auto text-[10px] font-bold bg-black text-white rounded-full px-2 py-0.5">50% NOW</span></span>
-                    <span className="block text-[12.5px] mt-1">Pay now <b>{formatINR(half)}</b> (50%) · Balance <b>{formatINR(total - half)}</b> + {pct}% extra <b>{formatINR(deposit)}</b> on delivery</span>
-                  </button>
-                  )}
-                  {hasBuy && <p className="text-[11.5px] text-black/55">Buy items me sirf full payment hota hai — half payment sirf rent ke liye hai.</p>}
+                  <div className="border border-[#641629]/25 rounded-2xl p-3.5 text-sm bg-[#faf7ef]">
+                    <span className="font-bold">Full payment via UPI QR</span>
+                    <span className="block text-[12.5px] mt-1">Amount due now: <b>{formatINR(total)}</b></span>
+                  </div>
                 </div>
                 {err && <p className="text-[12.5px] text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2">{err}</p>}
-                <button disabled={paying} onClick={goQr} className="w-full bg-[#221114] text-white font-semibold rounded-full py-3.5 text-sm disabled:opacity-50 flex items-center justify-center gap-2"><CreditCard size={15} /> {paying ? 'Processing…' : `Pay ${formatINR(payAmount)} ${effectivePayChoice === 'full' ? 'Full' : 'Half'} via QR`}</button>
+                <button disabled={paying} onClick={goQr} className="w-full bg-[#221114] text-white font-semibold rounded-full py-3.5 text-sm disabled:opacity-50 flex items-center justify-center gap-2"><CreditCard size={15} /> {paying ? 'Processing…' : `Pay ${formatINR(payAmount)} via QR`}</button>
                 <p className="text-[11px] text-black/45 text-center">GPay · PhonePe · Paytm · BHIM — QR scan & pay</p>
                 <p className="text-[11px] text-black/45 text-center">By confirming you agree to our <a href="/terms" target="_blank" className="underline">Terms</a> &amp; <a href="/refunds" target="_blank" className="underline">Refund Policy</a></p>
                 <p className="text-[11px] text-black/45 text-center flex items-center justify-center gap-1"><ShieldCheck size={12} /> Your details stay private · No spam calls</p>
@@ -998,11 +887,9 @@ export function CartDrawer() {
                 ) : (
                   <>
                     <div className="border border-black/10 rounded-2xl p-4 text-center">
-                      <p className="text-[11px] font-bold tracking-[0.14em]">SCAN & PAY {effectivePayChoice === 'full' ? 'FULL AMOUNT' : 'HALF AMOUNT'}</p>
+                      <p className="text-[11px] font-bold tracking-[0.14em]">SCAN & PAY FULL AMOUNT</p>
                       <b className="font-display text-[32px] text-[#641629] leading-none mt-1 block">{formatINR(payAmount)}</b>
-                      {effectivePayChoice === 'full'
-                        ? <p className="text-[11.5px] text-emerald-700 font-semibold mt-1">{deposit > 0 ? `Full — rent + ${pct}% extra paid, nothing due on delivery` : 'Full payment — nothing due on delivery'}</p>
-                        : <p className="text-[11.5px] text-black/55 mt-1">Half payment (50%) — balance {formatINR(rentBalance)} + {pct}% extra {formatINR(extraDue)} due on delivery</p>}
+                      <p className="text-[11.5px] text-emerald-700 font-semibold mt-1">Full payment for your order.</p>
                       <div className="mx-auto mt-3 w-fit bg-white p-3 rounded-2xl border border-black/10">
                         <QRCodeSVG value={upiLink} size={200} />
                       </div>
@@ -1062,7 +949,7 @@ export function CartDrawer() {
                       {o.status === 'cancelled' && (
                         <div className="rounded-xl bg-rose-700 text-white px-3.5 py-3 mb-2.5 shadow-[0_12px_24px_-14px_rgba(190,18,60,.7)]">
                           <b className="text-[13.5px]">✕ Order cancelled by store</b>
-                          <p className="text-[12px] text-white/85 mt-0.5">{o.note || 'Sorry — this outfit is out of stock / not available for your date.'}</p>
+                          <p className="text-[12px] text-white/85 mt-0.5">{o.note || 'Sorry — this item is currently unavailable. Please contact the store for help.'}</p>
                           {o.payStatus !== 'verified' && o.token > 0 && <p className="text-[12px] font-bold text-white mt-1">Refund of {formatINR(o.token)} will be done on WhatsApp/UPI — contact the store.</p>}
                         </div>
                       )}
@@ -1094,16 +981,16 @@ export function CartDrawer() {
                         })}
                       </div>
                       <div className="border-t border-black/10 mt-2 pt-2 flex justify-between text-[13px]"><span>Total</span><b>{formatINR(o.total)}</b></div>
-                      <p className="text-[11px] text-black/55 mt-0.5">{o.mode === 'upi-qr-full' ? `Full ${formatINR(o.token)}${o.deposit > 0 ? ` (rent + ${pct}% extra)` : ''} claimed via QR${o.payStatus === 'verified' ? ' · payment verified ✓' : o.payStatus === 'rejected' ? ' · payment needs attention — store will contact you' : ' · verification pending'}` : o.mode === 'upi-qr-half' ? `Half ${formatINR(o.token)} claimed via QR · Balance ${formatINR(o.total - o.token)} + ${pct}% extra ${formatINR(o.deposit)} on delivery${o.payStatus === 'verified' ? ' · payment verified ✓' : o.payStatus === 'rejected' ? ' · payment needs attention — store will contact you' : ' · verification pending'}` : o.mode === 'upi-qr' ? `Token ${formatINR(o.token)} claimed via QR${o.payStatus === 'verified' ? ' · payment verified ✓' : o.payStatus === 'rejected' ? ' · payment needs attention — store will contact you' : ' · verification pending'}` : 'Pay on delivery'}{o.deposit > 0 ? ` · Refundable extra ${pct}% ${formatINR(o.deposit)} — you get it back on return` : ' · Buy order — no return needed'}</p>
+                      <p className="text-[11px] text-black/55 mt-0.5">Payment submitted: {formatINR(o.token)} via UPI QR{o.payStatus === 'verified' ? ' · payment verified ✓' : o.payStatus === 'rejected' ? ' · payment needs attention — store will contact you' : ' · verification pending'}</p>
                       <span className={`inline-block mt-1 text-[10.5px] font-bold rounded-full px-2 py-0.5 border ${o.status === 'cancelled' ? 'text-white bg-rose-600 border-rose-600' : o.status === 'delivered' || o.status === 'returned' ? 'text-violet-800 bg-violet-50 border-violet-200' : o.status === 'confirmed' ? 'text-emerald-800 bg-emerald-50 border-emerald-200' : o.status === 'onway' ? 'text-orange-800 bg-orange-50 border-orange-200' : 'text-amber-800 bg-amber-50 border-amber-200'}`}>
-                        {o.status === 'cancelled' ? '✕ Cancelled' : o.status === 'delivered' ? '✓ Delivered' : o.status === 'returned' ? '✓ Returned' : o.status === 'confirmed' ? '✓ Confirmed' : o.status === 'onway' ? '🚚 On the way — arriving soon' : '⏳ Payment sent — awaiting store confirmation'}
+                        {o.status === 'cancelled' ? '✕ Cancelled' : o.status === 'delivered' || o.status === 'returned' ? '✓ Completed' : o.status === 'confirmed' ? '✓ Confirmed' : o.status === 'onway' ? '🚚 On the way — arriving soon' : '⏳ Payment sent — awaiting store confirmation'}
                       </span>
                       {o.readyDate && o.status !== 'cancelled' && <span className="inline-block mt-1 ml-1.5 text-[10.5px] font-bold text-[#641629] bg-[#faf3ea] border border-[#c9a44a]/50 rounded-full px-2 py-0.5">📦 Available by {new Date(o.readyDate + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>}
                       {o.note && o.status !== 'cancelled' && <p className="text-[12px] mt-1.5 bg-[#faf7ef] border border-[#c9a44a]/40 rounded-xl px-3 py-2"><b>Store message:</b> {o.note}</p>}
                       {o.status === 'cancelled' ? (
                         <>
-                          <button onClick={() => { resetAndClose(); setTimeout(() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }), 450); }} className="mt-2.5 w-full inline-flex items-center justify-center gap-1.5 bg-[#221114] text-white text-[12.5px] font-bold rounded-full py-2.5">Browse other dresses →</button>
-                          <a href={waLink(`Hi TheKissa.co! My order ${o.id} was cancelled. Please suggest a similar outfit. Name: ${o.name}, Mobile: ${o.phone}`)} target="_blank" className="mt-2 w-full inline-flex items-center justify-center gap-1.5 bg-[#25d366] text-white text-[12.5px] font-bold rounded-full py-2.5"><MessageCircle size={14} /> Ask for alternative on WhatsApp</a>
+                          <button onClick={() => { resetAndClose(); setTimeout(() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }), 450); }} className="mt-2.5 w-full inline-flex items-center justify-center gap-1.5 bg-[#221114] text-white text-[12.5px] font-bold rounded-full py-2.5">Browse the collection →</button>
+                          <a href={waLink(`Hi TheKissa.co! My order ${o.id} was cancelled. Please help me choose another item. Name: ${o.name}, Mobile: ${o.phone}`)} target="_blank" className="mt-2 w-full inline-flex items-center justify-center gap-1.5 bg-[#25d366] text-white text-[12.5px] font-bold rounded-full py-2.5"><MessageCircle size={14} /> Contact us on WhatsApp</a>
                         </>
                       ) : (
                       <a href={waLink(`Hi TheKissa.co! Reorder ${o.id} — same items please. Name: ${o.name}, Mobile: ${o.phone}`)} target="_blank" className="mt-2.5 w-full inline-flex items-center justify-center gap-1.5 bg-[#25d366] text-white text-[12.5px] font-bold rounded-full py-2.5"><MessageCircle size={14} /> Reorder on WhatsApp</a>
@@ -1131,10 +1018,9 @@ export function CartDrawer() {
                       <button onClick={() => setTab('orders')} className="mt-2 w-full bg-[#221114] text-white text-[13px] font-bold rounded-full py-2.5">View my order →</button>
                     </div>
                   )}
-                  {rows.length === 0 && orders.length === 0 && <p className="text-center text-black/50 py-16">Your list is empty.<br />Add a dress from the shop 👆</p>}
+                  {rows.length === 0 && orders.length === 0 && <p className="text-center text-black/50 py-16">Your cart is empty.<br />Add an item from the collection.</p>}
                   {rows.map((r) => (
                     <div key={`${r.id}-${r.size}-${r.plan}-${(r.addons ?? []).join('+')}-${r.single?.name ?? ''}`} className="flex gap-3 bg-white rounded-2xl p-2.5 border border-black/10">
-                                            {/* Booking-list photo bhi tap-to-zoom (My Orders jaisa) */}
                       <button onClick={() => setViewPhoto({ src: r.single?.img ?? r.p.img, name: r.single?.name ?? r.p.name })} title="Tap to view full photo" className="relative shrink-0 group">
                         <img src={r.single?.img ?? r.p.img} className="w-16 h-20 object-contain rounded-xl border border-black/10 group-hover:opacity-90 transition" alt={r.single?.name ?? r.p.name} />
                         <span className="absolute bottom-1 right-1 bg-black/65 text-white text-[9px] font-bold rounded-full px-2 py-0.5">⤢</span>
@@ -1142,21 +1028,19 @@ export function CartDrawer() {
                       <div className="flex-1 text-sm">
                         {r.single ? (
                           <>
-                            <span className="inline-block text-[10px] font-bold tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-2 py-0.5">ACCESSORY ONLY</span>
+                            <span className="inline-block text-[10px] font-bold tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full px-2 py-0.5">ITEM</span>
                             <b className="text-[13px] leading-tight block mt-1">{r.single.name}</b>
-                            <p className="text-[11px] text-black/55">{r.p.id} look · without dress • x{r.qty}</p>
+                            <p className="text-[11px] text-black/55">x{r.qty}</p>
                           </>
                         ) : (
                           <>
-                            <span className={`inline-block text-[10px] font-bold tracking-wide rounded-full px-2 py-0.5 border ${r.plan === 'buy' ? 'bg-[#641629] text-white border-[#641629]' : 'bg-blue-50 text-blue-700 border-blue-200'}`}>{r.plan === 'buy' ? 'BUY' : 'RENT · 1-day'}</span>
+                            <span className="inline-block text-[10px] font-bold tracking-wide rounded-full px-2 py-0.5 border bg-[#641629] text-white border-[#641629]">PURCHASE</span>
                             <b className="text-[13px] leading-tight block mt-1">{r.p.name}</b>
-                            <p className="text-[11px] text-black/55">Size {r.size} • {r.plan === 'buy' ? 'buy — yours forever' : '1-day rent'} • x{r.qty}</p>
+                            <p className="text-[11px] text-black/55">Size {r.size} • x{r.qty}</p>
                           </>
                         )}
                         {!!r.addons?.length && <p className="text-[11px] text-emerald-700 font-medium">+ {r.addons.join(', ')}</p>}
                         <b className="text-[14px]">{formatINR(rowPrice(r) * r.qty)}</b>
-                        {!r.single && r.plan !== 'buy' && <p className="text-[11px] text-emerald-700 font-semibold">+ {formatINR(refundableExtra(rowPrice(r) * r.qty))} refundable extra ({pct}%)</p>}
-                        {!r.single && r.plan === 'buy' && <p className="text-[11px] text-black/50 font-medium">No deposit · no return</p>}
                         <div className="flex items-center gap-2 mt-1.5">
                           <span className="text-[11px] font-bold text-black/55">Qty:</span>
                           <span className="flex items-center gap-1.5 border border-black/10 rounded-full px-1 py-0.5">
@@ -1173,11 +1057,8 @@ export function CartDrawer() {
                 <div className="p-4 border-t border-black/10 bg-white space-y-2.5" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
                   <div className="text-sm space-y-1">
                     <div className="flex justify-between"><span>Subtotal</span><b>{formatINR(subtotal)}</b></div>
-                    <div className="flex justify-between text-[17px]"><span>Total{hasBuy && hasRent ? ' (rent + buy)' : hasBuy ? ' (buy)' : ' rent'}</span><b>{formatINR(total)}</b></div>
-                    {deposit > 0
-                      ? <><div className="flex justify-between text-emerald-700"><span>Refundable extra {pct}% (you get back)</span><b>{formatINR(deposit)}</b></div>
-                    <p className="text-[11px] text-black/50">{effectivePayChoice === 'full' ? `Nothing due on delivery — you will get ${formatINR(deposit)} back via UPI/cash within 24h of return.` : `Balance rent + ${pct}% extra due on delivery. You will get ${formatINR(deposit)} back via UPI/cash within 24h of return.`}</p></>
-                      : <p className="text-[11px] text-black/50">Buy order — full payment now, no deposit, no return needed.</p>}
+                    <div className="flex justify-between text-[17px]"><span>Order total</span><b>{formatINR(total)}</b></div>
+                    <p className="text-[11px] text-black/50">Full payment is collected at checkout.</p>
                   </div>
                   <button disabled={rows.length === 0} onClick={() => setStep('details')} className="w-full bg-[#221114] text-white font-semibold rounded-full py-3.5 text-sm disabled:opacity-40 flex items-center justify-center gap-2"><ShoppingBasket size={15} /> Proceed to Checkout →</button>
                   <button onClick={clear} className="w-full text-xs text-black/50 underline">Clear list</button>

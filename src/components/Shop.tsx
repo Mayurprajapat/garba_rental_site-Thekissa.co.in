@@ -103,14 +103,13 @@ function ProductCard({ p, index, featured = false }: { p: LiveProduct; index: nu
         <div className="flex items-center gap-1 text-xs font-semibold text-[#8a6d00] mt-1.5">
           <Star size={12} className="fill-[#c9960a] text-[#c9960a]" /> {p.rating}
           <span className="text-[#8a7584] font-normal">({p.reviews})</span>
-          <span className="ml-auto text-[9.5px] sm:text-[10px] font-black text-white bg-[#641629] rounded-full px-2 py-0.5">BUY ONLY</span>
         </div>
         <div className="hairline-premium my-1.5 sm:my-2" />
         <div className="rounded-lg sm:rounded-xl border border-[#641629]/25 bg-[#641629]/[.05] px-1 py-1 sm:py-1.5 text-center min-w-0 overflow-hidden mt-auto">
-          <span className="block text-[7.5px] sm:text-[8.5px] font-black tracking-[0.06em] text-[#641629] whitespace-nowrap">BUY · YOURS FOREVER</span>
+          <span className="block text-[7.5px] sm:text-[8.5px] font-black tracking-[0.06em] text-[#641629] whitespace-nowrap">PRICE</span>
           <b className="block font-display text-[13px] sm:text-[16px] text-[#641629] tabular-nums leading-tight truncate">₹{price.toLocaleString('en-IN')}</b>
         </div>
-        <p className="text-[10.5px] sm:text-[11.5px] font-bold text-[#641629] mt-1 sm:mt-1.5 leading-snug">Free delivery · no return needed</p>
+        <p className="text-[10.5px] sm:text-[11.5px] font-bold text-[#641629] mt-1 sm:mt-1.5 leading-snug">One-time purchase</p>
         {freeDandiya && <p className="text-[10.5px] sm:text-[11.5px] font-black text-emerald-700 mt-0.5">✓ FREE Dandiya</p>}
         <div className="grid grid-cols-2 gap-1 sm:gap-1.5 mt-1.5 sm:mt-2">
           <button onClick={(e) => { e.stopPropagation(); if (!soldOut) setQuickView(p.id, 'buy'); }}
@@ -146,19 +145,18 @@ function SingleCard({ item, index = 0 }: { item: SingleItem; index?: number }) {
         <img src={item.img} alt={item.name} loading="lazy" decoding="async" className="w-full h-full object-contain transition duration-700 group-hover:scale-[1.06]" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300" />
         <div aria-hidden className="pointer-events-none absolute inset-2 rounded-xl ring-1 ring-inset ring-[#e8c66a]/60 z-[1]" />
-        <span className="absolute top-3 left-3 z-[2] bg-gradient-to-br from-[#f0d78c] to-[#c9a44a] text-[#1a0f1e] text-[10px] font-black tracking-[0.1em] rounded-full px-2.5 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,.5)]">BUY ONLY</span>
       </div>
       <div className="p-3 sm:p-3.5 flex flex-col flex-1">
         <div className="flex items-center gap-1 text-xs font-semibold text-[#8a6d00]">
           <Gem size={12} className="text-[#c9960a]" />
-          <span className="text-[10px] font-bold text-[#641629] bg-[#641629]/[.06] border border-[#641629]/20 rounded-full px-2 py-0.5">One-size · buy alone</span>
+          <span className="text-[10px] font-bold text-[#641629] bg-[#641629]/[.06] border border-[#641629]/20 rounded-full px-2 py-0.5">One size</span>
         </div>
         <h3 className="font-display font-semibold text-[14.5px] sm:text-[15.5px] leading-snug mt-1.5 line-clamp-2 text-black tracking-tight min-h-[42px]">{item.name}</h3>
-        <p className="text-[12px] text-neutral-500 mt-2 leading-relaxed line-clamp-2">Buy alone — yours forever, no return needed.</p>
+        <p className="text-[12px] text-neutral-500 mt-2 leading-relaxed line-clamp-2">Available for one-time purchase.</p>
         <div className="hairline-premium my-2" />
         <div className="flex items-baseline gap-2 mt-auto">
           <b className="font-display text-[19px] sm:text-[20px] text-[#641629] tabular-nums leading-none">₹{item.price.toLocaleString('en-IN')}</b>
-          <span className="text-[11.5px] font-semibold text-neutral-500">buy</span>
+          <span className="text-[11.5px] font-semibold text-neutral-500">purchase price</span>
         </div>
         <button onClick={() => addToCart(item.productId, 'One-size', 'buy', undefined, { name: item.name, price: item.price, img: item.img })}
           className="mt-3 w-full inline-flex items-center justify-center gap-2 text-white text-[13px] font-bold rounded-full py-2.5 bg-[#221114] shadow-[0_12px_22px_-12px_rgba(34,17,20,.55)] hover:brightness-125 hover:-translate-y-px active:translate-y-0 transition">
@@ -348,13 +346,13 @@ export default function Shop() {
       <div className="container-x pt-4 pb-2">
         <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
           <div>
-            <p className="eyebrow">{isItemMode ? activeCat?.label ?? 'The festive collection' : 'The festive collection'}</p>
+            <p className="eyebrow">{isItemMode ? activeCat?.label ?? 'The collection' : 'The collection'}</p>
             <h2 className="premium-heading font-display font-black text-xl sm:text-2xl mt-1 text-black">
-              {isItemMode ? <>{activeCat?.label} — <span className="font-display-i text-[#641629]">items only</span></> : <>Dress for Every <span className="font-display-i text-[#641629]">Celebration</span></>}
+              {isItemMode ? <>{activeCat?.label} — <span className="font-display-i text-[#641629]">accessories</span></> : <>Discover the <span className="font-display-i text-[#641629]">Collection</span></>}
             </h2>
           </div>
           <p className="text-[12.5px] text-neutral-400 sm:ml-auto">
-            Buy only · Free shipping · {loading ? 'Updating…' : live ? 'Live stock' : 'Ready to dispatch'}
+            {loading ? 'Updating collection…' : live ? 'Live stock' : 'Current collection'}
           </p>
         </div>
       </div>
@@ -390,7 +388,7 @@ export default function Shop() {
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
             <button onClick={() => pickCat(null)}
               className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-bold border transition-all duration-200 ${!activeCat && !search.trim() && !wishOnly ? 'bg-[#641629] text-white border-[#641629] shadow-[0_8px_18px_-8px_rgba(77,15,31,.7)]' : 'bg-white text-[#3d2b36] border-black/10 hover:border-[#641629]/50 hover:text-[#641629]'}`}>
-              All Outfits
+              All Styles
             </button>
             {cats.map((c) => (
               <button key={c.id} onClick={() => pickCat(c)}
@@ -400,7 +398,6 @@ export default function Shop() {
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <div className="chip-gold shrink-0">Buy only</div>
             <div className="flex flex-1 items-center gap-1.5 bg-white border border-black/10 rounded-full pl-3 pr-1 py-1 focus-within:border-[#641629]/60 transition min-w-0">
               <Search size={14} className="text-black/35 shrink-0" />
               <input id="shop-search" value={search} onChange={(e) => setSearch(e.target.value)}
@@ -428,7 +425,7 @@ export default function Shop() {
           {activeCat && (
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 bg-[#641629] text-white text-[12px] font-semibold rounded-full pl-3.5 pr-1.5 py-1">
-                {activeCat.label} · {isItemMode ? 'items only' : 'dresses'}
+                {activeCat.label} · {isItemMode ? 'accessories' : 'styles'}
                 <button onClick={clearCat} aria-label="Clear category" className="w-7 h-7 grid place-items-center rounded-full bg-white/20 hover:bg-white hover:text-black transition"><X size={12} /></button>
               </span>
             </div>

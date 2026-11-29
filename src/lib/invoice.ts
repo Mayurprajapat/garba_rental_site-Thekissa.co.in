@@ -34,7 +34,7 @@ export function downloadInvoicePDF(o: MyOrder, opts?: {
   const brand = opts?.brand || 'TheKissa.co';
   const storePhone = opts?.phone || '';
   const storeEmail = opts?.email || '';
-  const storeAddr = opts?.address || 'Online-only rental studio, Indore, Madhya Pradesh';
+  const storeAddr = opts?.address || 'Online clothing store, Indore, Madhya Pradesh';
 
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const W = doc.internal.pageSize.getWidth();
@@ -55,7 +55,7 @@ export function downloadInvoicePDF(o: MyOrder, opts?: {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
   doc.setTextColor(232, 198, 106);
-  doc.text('G A R B A   &   F E S T I V E   R E N T A L S', M, 70);
+  doc.text('C L O T H I N G   &   S T Y L E', M, 70);
   doc.setFontSize(9);
   doc.setTextColor(255, 255, 255);
   doc.text('TAX INVOICE', M, 92);
@@ -69,7 +69,7 @@ export function downloadInvoicePDF(o: MyOrder, opts?: {
   doc.setTextColor(255, 255, 255);
   const dateStr = (() => { try { return new Date(o.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); } catch { return ''; } })();
   doc.text(`Date: ${dateStr}`, W - M, 70, { align: 'right' });
-  doc.text(`Event: ${o.event || 'TBD'}`, W - M, 86, { align: 'right' });
+  if (o.event && o.event !== 'TBD') doc.text(`Event: ${o.event}`, W - M, 86, { align: 'right' });
 
   y = 152;
 
@@ -150,7 +150,7 @@ export function downloadInvoicePDF(o: MyOrder, opts?: {
   // Full me token me extra bhi hai — rent balance kabhi negative nahi
   const rentBal = o.mode === 'upi-qr-full' ? 0 : Math.max(0, o.total - o.token);
   const extraDue = o.mode === 'upi-qr-full' ? 0 : o.deposit;
-  row('Balance on delivery', inr(rentBal + extraDue));
+  if (rentBal + extraDue > 0) row('Balance on delivery', inr(rentBal + extraDue));
   if (o.deposit > 0) {
     // Order ke time jo rate laga tha wahi bill par — purane bill rate badalne par bhi sahi rahen.
     // deposit = rate% of rent, isliye stored values se wapas nikalo; na mile to current rate.
@@ -167,7 +167,7 @@ export function downloadInvoicePDF(o: MyOrder, opts?: {
     doc.text(`${billPct}% of ${inr(o.total)} — back on return`, labelX, y);
     y += 16;
   }
-  row('Total collection', inr(o.total + o.deposit), true);
+  if (o.deposit > 0) row('Total collection', inr(o.total + o.deposit), true);
   if (opts?.paymentId) {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
@@ -191,11 +191,11 @@ export function downloadInvoicePDF(o: MyOrder, opts?: {
   doc.setTextColor(...MUTED);
   const notes = o.deposit > 0 ? [
     `Refundable extra ${inr(o.deposit)} — you will get it back via UPI/cash within 24 hours of return and quality check.`,
-    'Rentals are 1 day (pickup / event / return). Buy items are yours forever — no return needed.',
+    'This invoice reflects the order details saved when the order was placed.',
     'Thank you for shopping with us! For help, contact us on call or WhatsApp.',
   ] : [
-    'Buy order — yours forever, no return needed.',
-    'Thank you for shopping with us! For help, contact us on call or WhatsApp.',
+    'Thank you for shopping with TheKissa.co.',
+    'For help, contact us by phone or WhatsApp.',
   ];
   notes.forEach((n) => {
     const lines = doc.splitTextToSize(`•  ${n}`, W - M * 2);

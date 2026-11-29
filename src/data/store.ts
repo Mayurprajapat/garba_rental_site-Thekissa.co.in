@@ -34,9 +34,9 @@ function current(): StoreShape {
   const pretty = `+91 ${m.slice(0, 5)} ${m.slice(5)}`;
   const short = `${m.slice(0, 5)} ${m.slice(5)}`;
   return {
-    name: `${s.brand} Garba Rental`,
+    name: s.brand,
     brand: s.brand,
-    tagline: 'GARBA RENTAL',
+    tagline: 'CLOTHING & STYLE',
     phoneDisplay: pretty,
     phoneShort: short,
     phoneHref: `tel:+${wa}`,

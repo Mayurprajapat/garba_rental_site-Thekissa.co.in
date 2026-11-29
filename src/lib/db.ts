@@ -155,7 +155,7 @@ function bookingRowToMyOrder(r: any): MyOrder | null {
       return {
         name: String(it?.name || it?.id || `Item ${i + 1}`),
         detail: [it?.size, it?.plan, Array.isArray(it?.addons) && it.addons.length ? `+ ${it.addons.join(', ')}` : '']
-          .filter(Boolean).join(' · ') || '1-day rental',
+          .filter(Boolean).join(' · ') || 'Purchase',
         qty: Number(it?.qty || 1),
         price: Number(it?.price ?? it?.rent ?? 0) || 0,
         // Photo — img saved at checkout, else the single accessory's img
@@ -165,8 +165,8 @@ function bookingRowToMyOrder(r: any): MyOrder | null {
     });
     // Old rows may have empty items — then build one line from the note so the order never looks empty
     const safeItems = items.length ? items : [{
-      name: 'Festive outfit rental',
-      detail: String(r.note || r.category || '1-day rental').slice(0, 120),
+      name: 'Clothing item',
+      detail: String(r.note || r.category || 'Purchase order').slice(0, 120),
       qty: 1,
       price: Number(r.total || r.subtotal || 0),
     }];

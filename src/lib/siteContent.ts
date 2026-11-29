@@ -121,7 +121,7 @@ export function withSyncedRefundTexts<T extends Pick<SiteContent, 'features' | '
 export const DEFAULT_COMPLETE_LOOK: CompleteLook = {
   title: 'THE MODEL WORE THIS',
   subtitle: 'The complete look is right here — nothing to search for.',
-  hint: 'Tick = joins the dress · Only this = rent the item alone, without the dress.',
+  hint: 'Choose an item to add it to your look, or shop it on its own.',
   defaults: {
     women: [
       { name: 'Bandhani dupatta', tag: 'included' },
@@ -163,37 +163,33 @@ export const DEFAULT_CONTENT: SiteContent = {
     phone: '6268305900',
     email: 'support.thekissa.co.in@gmail.com',
     city: 'Indore',
-    addressShort: 'Online only · Doorstep delivery in Indore',
-    addressLong: 'Online-only rental studio · Indore, Madhya Pradesh, India (no walk-in store — doorstep delivery & pickup)',
-    hours: 'Delivery 9 AM – 10 PM daily (Navratri day 3–6: 4 PM – 10 PM)',
-    hoursShort: '9 AM – 10 PM',
+    addressShort: 'Indore · India',
+    addressLong: 'Online clothing store · Indore, Madhya Pradesh, India',
+    hours: 'Online store · Indore, India',
+    hoursShort: 'Online store',
     upi: 'thekissa.co@ptaxis',
   },
-  announcement: { show: true, badge: 'NAVRATRI SLOTS OPEN', msg: 'Rent from ₹299 · 100% Secure QR Payments · Same-day delivery' },
+  announcement: { show: true, badge: 'THEKISSA EDIT', msg: 'Discover clothing and accessories, thoughtfully chosen.' },
   hero: {
-    titleA: 'Rent designer Garba looks.',
-    titleB: 'Return easily.',
-    subtitle: 'Designer Chaniya Choli, bridal couture and jewellery — on rent from {price}. Sanitised, steam-pressed, same-day delivery.',
+    titleA: 'Style,',
+    titleB: 'thoughtfully chosen.',
+    subtitle: 'Discover a considered edit of clothing and accessories from TheKissa.',
     minPrice: '₹299',
     imgs: ['/images/g-hero.webp', '/images/g-chaniya2.webp', '/images/g-pinkmulti.webp'],
   },
-  features: ['Dry-cleaned & Sanitized', '100% Refundable Extra (30%)', '100% Secure QR Payments', 'Live Availability Tracking'],
-  promos: [
-    { code: 'NAVRATRI20', percent: 20 },
-    { code: 'GROUP25', percent: 25 },
-    { code: 'FIRST10', percent: 10 },
-  ],
+  features: ['A considered clothing edit', 'One-time purchases', 'UPI checkout', 'Order updates'],
+  promos: [],
   process: {
-    title: 'Renting in 2 quick steps',
+    title: 'A considered way to shop',
     steps: [
-      { n: '01', h: 'Pick your look', p: 'Browse the collection or WhatsApp us your size and colour.' },
-      { n: '02', h: 'Confirm & delivery', p: 'Pay half now or the full amount. Same-day delivery or store pickup.' },
+      { n: '01', h: 'Explore the collection', p: 'Browse the current edit and choose a size and quantity.' },
+      { n: '02', h: 'Place your order', p: 'Complete payment through the online checkout. Orders are confirmed after payment verification.' },
     ],
   },
   looks: {
-    title: 'Worn last Navratri',
-    subtitle: 'Customer looks',
-    note: 'Swipe → to see more looks',
+    title: 'The TheKissa edit',
+    subtitle: 'A closer look',
+    note: 'Swipe → to explore more styles',
     imgs: [
       '/images/g-hero.webp', '/images/g-chaniya2.webp',
       '/images/g-girls2.jpg', '/images/g-koti.webp',
@@ -201,26 +197,25 @@ export const DEFAULT_CONTENT: SiteContent = {
     ],
   },
   faqs: [
-    { q: 'How long is the rental period?', a: 'Every rental is 1 day — pickup, event and return. Need it longer? Just re-book for the next day.' },
-    { q: 'What if the size doesn’t fit?', a: 'We keep large sizes in stock — get the fitting done from us, and we also provide pins for minor adjustments. Share your size on email or WhatsApp and we confirm fit before dispatch.' },
-    { q: 'Is the deposit refundable?', a: 'Yes, 100%. Every dress has a 30% refundable extra over the rent — refunded via UPI/cash within 24 hours of return and quality check. Normal wear is never charged.' },
-    { q: 'What about stains or minor damage?', a: 'Light dry-cleanable stains are on us. Major damage is charged at repair cost only — optional ₹199 damage cover removes the worry.' },
-    { q: 'Where do you deliver?', a: '1-2 hours delivery in Indore. Free delivery on bulk orders.' },
+    { q: 'How do I place an order?', a: 'Choose an item, select a size and quantity, then complete checkout.' },
+    { q: 'When is my order confirmed?', a: 'The store reviews the payment details before confirming an order. You can check updates in My Orders.' },
+    { q: 'Need help choosing a size?', a: 'Contact TheKissa by WhatsApp or email before placing your order.' },
+    { q: 'Where can I find delivery and exchange details?', a: 'Contact TheKissa for current delivery, cancellation, refund and exchange terms before ordering.' },
   ],
   booking: {
-    title: 'Reserve your outfit in two minutes',
-    subtitle: 'Fill the form — it opens your email app with everything pre-written. Send it and your outfit enquiry is locked.',
-    points: ['Free size available', 'Same-day slots in Indore', 'Refundable extra 30%, no hidden fees'],
+    title: 'Shop TheKissa',
+    subtitle: 'Choose an item and complete your purchase through the online checkout.',
+    points: ['Explore the current collection', 'Choose size and quantity', 'Payment is reviewed before order confirmation'],
   },
   footer: {
-    about: 'Designer Garba outfits on rent — perfect fitting, doorstep delivery, easy return.',
-    delivery: 'Online only — no walk-in store',
+    about: 'TheKissa is an online clothing and accessories store based in Indore, India.',
+    delivery: 'Indore · Madhya Pradesh · India',
     credit: 'Built by Mayur (TEXOWEB.SOLUTIONS)',
     refundablePct: 30,
   },
-  /** Refundable extra percentage (of rent) — collected on delivery, refunded on return. Default: 30. */
+  /** Legacy field retained for older saved site content. */
   refundablePct: 30,
-  shopNote: '1-day rentals · 100% refundable 30% extra · 100% secure QR payments',
+  shopNote: 'Purchase-only collection · UPI checkout · Order confirmation after payment verification',
   completeLook: DEFAULT_COMPLETE_LOOK,
 };
 
@@ -256,7 +251,8 @@ function normalizeCompleteLook(raw: any): CompleteLook {
       ? arr.map(cleanLookItem).filter((x): x is Accessory => !!x).slice(0, 30)
       : [...d.defaults[cat]];
   });
-  const text = (v: any, fb: string) => (typeof v === 'string' && v.trim() ? v : fb);
+  const text = (v: any, fb: string) =>
+    typeof v === 'string' && v.trim() && !/\b(?:rent\w*|garba|deposit|return)\b/i.test(v) ? v : fb;
   return {
     title: text(saved.title, d.title).slice(0, 60),
     subtitle: text(saved.subtitle, d.subtitle).slice(0, 140),
@@ -274,15 +270,15 @@ function normalize(c: SiteContent): SiteContent {
   const refundablePct = Number.isFinite(rawPct) ? Math.min(90, Math.max(0, Math.round(rawPct))) : 30;
   const savedStore = c.store || {};
   const savedHero = (c as any).hero || {};
+  const savedAnnouncement = (c as any).announcement || {};
+  const savedProcess = (c as any).process || {};
   const savedLooks = c.looks || {};
-  // If the old default hero subtitle (menswear mention) is present, use the new ladies-only subtitle
-  const OLD_SUB = 'Chaniya Choli, Kediyu-Dhoti and bridal couture';
-  const heroSubtitle =
-    typeof savedHero.subtitle === 'string' && savedHero.subtitle.includes(OLD_SUB)
-      ? savedHero.subtitle.replace(OLD_SUB, 'Designer Chaniya Choli, bridal couture and jewellery')
-      : typeof savedHero.subtitle === 'string' && savedHero.subtitle.trim()
-        ? savedHero.subtitle
-        : DEFAULT_CONTENT.hero.subtitle;
+  const legacyCopy = /\b(?:rent\w*|garba|navratri|deposit|refundable|pickup|event|book\w*|outfit|stain|damage cover|dry-clean\w*|sanitis\w*)\b|same[- ]day|doorstep|1\s*[-–]\s*2\s*hours/i;
+  const cleanCopy = (value: unknown, fallback: string): string =>
+    typeof value === 'string' && value.trim() && !legacyCopy.test(value) ? value : fallback;
+  const heroTitleA = cleanCopy(savedHero.titleA, DEFAULT_CONTENT.hero.titleA);
+  const heroTitleB = cleanCopy(savedHero.titleB, DEFAULT_CONTENT.hero.titleB);
+  const heroSubtitle = cleanCopy(savedHero.subtitle, DEFAULT_CONTENT.hero.subtitle);
   // Remove mens/kids/combo images from previously saved photos
   const BANNED_IMG = /combo|kids|boys|kediya|kedia|angarkha|girls1/i;
   const looksImgs = Array.isArray(savedLooks.imgs)
@@ -290,30 +286,47 @@ function normalize(c: SiteContent): SiteContent {
     : [...DEFAULT_CONTENT.looks.imgs];
   // Migrate previously saved content to the new defaults (preserving client-written text)
   // NOTE: hardcoded "(30%)" nahi — current pct se sync, taaki purana save bhi naya rate dikhaye.
-  const savedFeaturesRaw: string[] = Array.isArray((c as any).features)
-    ? (c as any).features.map((t: any) => String(t ?? '').replace(/100% Refundable Security Deposit/gi, `100% Refundable Extra (${refundablePct}%)`))
+  const savedFeatures = Array.isArray((c as any).features)
+    ? (c as any).features.map((t: unknown, i: number) => cleanCopy(t, DEFAULT_CONTENT.features[i % DEFAULT_CONTENT.features.length]))
     : [...DEFAULT_CONTENT.features];
-  const savedFeatures = savedFeaturesRaw.map((t) => applyRefundPctToText(t, refundablePct));
-  if (!savedFeatures.some((t) => /secure/i.test(t))) savedFeatures.push('100% Secure QR Payments');
-  const savedAnn = (c as any).announcement || {};
-  const annMsg = savedAnn.msg === 'Rent from ₹799 · Same-day delivery'
-    ? DEFAULT_CONTENT.announcement.msg
-    : (savedAnn.msg ?? DEFAULT_CONTENT.announcement.msg);
+  const annBadge = cleanCopy(savedAnnouncement.badge, DEFAULT_CONTENT.announcement.badge);
+  const annMsg = cleanCopy(savedAnnouncement.msg, DEFAULT_CONTENT.announcement.msg);
   const savedMinPrice = (c as any).hero?.minPrice;
   const minPrice = savedMinPrice === '₹799' ? DEFAULT_CONTENT.hero.minPrice : (savedMinPrice ?? DEFAULT_CONTENT.hero.minPrice);
   // Hero photos — purane saved content me imgs nahi honge to defaults do. Max 3 rakho.
   const rawHeroImgs = Array.isArray(savedHero.imgs) ? savedHero.imgs : [];
   const cleanHeroImgs = rawHeroImgs.filter((s: any) => typeof s === 'string' && s.trim()).slice(0, 3);
   while (cleanHeroImgs.length < 3) cleanHeroImgs.push(DEFAULT_CONTENT.hero.imgs[cleanHeroImgs.length]);
-  const rawNote = typeof (c as any).shopNote === 'string' && (c as any).shopNote.trim()
-    ? (c as any).shopNote.replace(/\s*[·•|]\s*Codes:.*$/i, '').replace(/1-day, 3-day or 9-day rentals/i, '1-day rentals').replace(/100% refundable deposit/i, `100% refundable ${refundablePct}% extra`).trim()
-    : '';
-  const shopNoteRaw = rawNote || DEFAULT_CONTENT.shopNote;
-  const shopNote = applyRefundPctToText(shopNoteRaw, refundablePct);
+  const shopNote = cleanCopy((c as any).shopNote, DEFAULT_CONTENT.shopNote);
+  const savedProcessSteps = Array.isArray(savedProcess.steps) ? savedProcess.steps : [];
+  const process = {
+    title: cleanCopy(savedProcess.title, DEFAULT_CONTENT.process.title),
+    steps: DEFAULT_CONTENT.process.steps.map((fallback, i) => {
+      const step = savedProcessSteps[i] || {};
+      return {
+        n: cleanCopy(step.n, fallback.n),
+        h: cleanCopy(step.h, fallback.h),
+        p: cleanCopy(step.p, fallback.p),
+      };
+    }),
+  };
+  const savedFaqs = Array.isArray(c.faqs)
+    ? c.faqs.filter((f: any) => !legacyCopy.test(`${f?.q ?? ''} ${f?.a ?? ''}`))
+    : [];
+  const faqs = (savedFaqs.length ? savedFaqs : DEFAULT_CONTENT.faqs)
+    .map((f: any, i: number) => ({
+      q: cleanCopy(f?.q, DEFAULT_CONTENT.faqs[i % DEFAULT_CONTENT.faqs.length].q),
+      a: cleanCopy(f?.a, DEFAULT_CONTENT.faqs[i % DEFAULT_CONTENT.faqs.length].a),
+    }));
+  const savedBooking = (c as any).booking || {};
+  const bookingPoints = Array.isArray(savedBooking.points) ? savedBooking.points : [];
   return {
     ...DEFAULT_CONTENT,
     ...c,
     refundablePct,
+    promos: Array.isArray(c.promos)
+      ? c.promos.filter((promo) => !legacyCopy.test(String(promo?.code ?? '')))
+      : [],
     store: {
       ...DEFAULT_CONTENT.store,
       ...savedStore,
@@ -321,6 +334,10 @@ function normalize(c: SiteContent): SiteContent {
       brand: !savedStore.brand || savedStore.brand === 'TheKissa.co.in'
         ? DEFAULT_CONTENT.store.brand
         : savedStore.brand,
+      addressShort: cleanCopy(savedStore.addressShort, DEFAULT_CONTENT.store.addressShort),
+      addressLong: cleanCopy(savedStore.addressLong, DEFAULT_CONTENT.store.addressLong),
+      hours: cleanCopy(savedStore.hours, DEFAULT_CONTENT.store.hours),
+      hoursShort: cleanCopy(savedStore.hoursShort, DEFAULT_CONTENT.store.hoursShort),
       // Use the default if UPI is empty / old (migrate the previously saved value)
       upi: savedStore.upi?.trim() && savedStore.upi.trim() !== '9425417744@ptaxis' ? savedStore.upi : DEFAULT_CONTENT.store.upi,
       // Replace the old default email with the new admin email
@@ -328,35 +345,32 @@ function normalize(c: SiteContent): SiteContent {
         ? DEFAULT_CONTENT.store.email
         : savedStore.email,
     },
-    announcement: { ...DEFAULT_CONTENT.announcement, ...savedAnn, msg: annMsg },
-    hero: { ...DEFAULT_CONTENT.hero, ...(c.hero || {}), subtitle: heroSubtitle, minPrice, imgs: cleanHeroImgs },
+    announcement: { ...DEFAULT_CONTENT.announcement, ...savedAnnouncement, badge: annBadge, msg: annMsg },
+    hero: { ...DEFAULT_CONTENT.hero, ...(c.hero || {}), titleA: heroTitleA, titleB: heroTitleB, subtitle: heroSubtitle, minPrice, imgs: cleanHeroImgs },
     features: savedFeatures,
-    process: { ...DEFAULT_CONTENT.process, ...(c.process || {}) },
-    looks: { ...DEFAULT_CONTENT.looks, ...(c.looks || {}), imgs: looksImgs },
+    process,
+    looks: {
+      ...DEFAULT_CONTENT.looks,
+      ...(c.looks || {}),
+      title: cleanCopy(savedLooks.title, DEFAULT_CONTENT.looks.title),
+      subtitle: cleanCopy(savedLooks.subtitle, DEFAULT_CONTENT.looks.subtitle),
+      note: cleanCopy(savedLooks.note, DEFAULT_CONTENT.looks.note),
+      imgs: looksImgs,
+    },
     booking: {
       ...DEFAULT_CONTENT.booking,
-      ...(c.booking || {}),
-      // Replace the old "Presize available" point with "Free size available" + refund % sync
-      points: (Array.isArray((c as any).booking?.points)
-        ? (c as any).booking.points.map((t: any) =>
-            String(t ?? '').replace(/presize available/gi, 'Free size available'))
-        : [...DEFAULT_CONTENT.booking.points]
-      ).map((t: string) => applyRefundPctToText(t, refundablePct)),
+      title: cleanCopy(savedBooking.title, DEFAULT_CONTENT.booking.title),
+      subtitle: cleanCopy(savedBooking.subtitle, DEFAULT_CONTENT.booking.subtitle),
+      points: DEFAULT_CONTENT.booking.points.map((fallback, i) => cleanCopy(bookingPoints[i], fallback)),
     },
-    footer: { ...DEFAULT_CONTENT.footer, ...(c.footer || {}), credit: typeof (c as any).footer?.credit === 'string' && (c as any).footer.credit.trim() && (c as any).footer.credit.trim() !== 'Built by Mayur' ? (c as any).footer.credit : DEFAULT_CONTENT.footer.credit },
-    // Remove the old saved FAQ line ("wrong size..." sentence) + migrate the deposit answer + refund % sync
-    faqs: (Array.isArray(c.faqs)
-      ? c.faqs
-        .filter((f: any) => !/buy instead of renting/i.test(String(f?.q ?? '')))
-        .map((f: any) => ({
-          q: String(f?.q ?? ''),
-          a: String(f?.a ?? '')
-            .replace(/ — a wrong size gets exchanged at your doorstep\./g, '')
-            .replace(/^Yes, 100%\. Refunded via UPI\/cash within 24 hours of return and quality check\. Normal wear is never charged\.$/, `Yes, 100%. Every dress has a ${refundablePct}% refundable extra over the rent — refunded via UPI/cash within 24 hours of return and quality check. Normal wear is never charged.`),
-        }))
-      : [...DEFAULT_CONTENT.faqs]
-    ).map((f) => ({ q: applyRefundPctToText(f.q, refundablePct), a: applyRefundPctToText(f.a, refundablePct) })),
-    // Remove "Codes: ..." from the old saved line, convert old plan text to 1-day
+    footer: {
+      ...DEFAULT_CONTENT.footer,
+      ...(c.footer || {}),
+      about: cleanCopy((c as any).footer?.about, DEFAULT_CONTENT.footer.about),
+      delivery: cleanCopy((c as any).footer?.delivery, DEFAULT_CONTENT.footer.delivery),
+      credit: typeof (c as any).footer?.credit === 'string' && (c as any).footer.credit.trim() && (c as any).footer.credit.trim() !== 'Built by Mayur' ? (c as any).footer.credit : DEFAULT_CONTENT.footer.credit,
+    },
+    faqs,
     shopNote,
     completeLook: normalizeCompleteLook((c as any).completeLook),
   };

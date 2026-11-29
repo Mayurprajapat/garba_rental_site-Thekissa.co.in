@@ -124,19 +124,15 @@ export function isOutfit(p: TileProduct): boolean {
 }
 
 /**
- * Buy-only products — Blouse + Jewellery tiles wale items sirf BUY honge, RENT nahi.
- * Rule = isOutfit ka inverse (tags ya naam se blouse/jewellery lage to buy-only).
+ * All products are sold for purchase; retain this helper for existing call sites.
  */
-export function isBuyOnly(p: TileProduct): boolean {
-  return !isOutfit(p);
+export function isBuyOnly(_p: TileProduct): boolean {
+  return true;
 }
 
-/** Single-rent item (Only this) buy-only hoga ya rent — parent buy-only ho ya naam jewellery wala ho to BUY. */
-export function isBuyOnlySingle(itemName: string, parent?: TileProduct): boolean {
-  if (parent && !isOutfit(parent)) return true;
-  const n = (itemName ?? '').toLowerCase();
-  if (!n.trim()) return false;
-  return matchesCategory(n, JEWELLERY_NAME_Q);
+/** Accessories are also sold separately as purchases. */
+export function isBuyOnlySingle(_itemName: string, _parent?: TileProduct): boolean {
+  return true;
 }
 
 const KEY = 'raasleela-admin-categories';

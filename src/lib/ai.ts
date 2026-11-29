@@ -3,7 +3,6 @@
 // Local rules run on PRODUCTS data, so it never quotes wrong rates/sizes.
 
 import { PRODUCTS } from '../data/products';
-import { getRefundablePct } from './order';
 
 const AI_URL = (import.meta.env.VITE_AI_API_URL as string) || '';
 const AI_KEY = (import.meta.env.VITE_AI_API_KEY as string) || '';
@@ -26,16 +25,17 @@ function pickProducts(query: string, limit = 3): ChatProduct[] {
   const q = query.toLowerCase();
   let list = [...PRODUCTS];
 
-  // category detect (ladies-only catalog)
+  // Category detect
   if (/bridal|premium|designer|dulhan|lehenga/.test(q)) list = list.filter((p) => p.category === 'premium');
   else if (/chaniya|choli|blouse|ghaghra|women|ladies|koti|dupatta/.test(q)) list = list.filter((p) => p.category === 'women');
+  else if (/\bmen\b|menswear|gents|shirt|trouser/.test(q)) list = list.filter((p) => p.category === 'men');
 
   // budget detect — "1500", "₹2000", "under 2000"
   const m = q.match(/(\d{3,5})/);
   if (m) {
     const budget = parseInt(m[1], 10);
     if (budget >= 500 && budget <= 15000) {
-      list = list.filter((p) => p.rent1 <= budget).sort((a, b) => b.rating - a.rating);
+      list = list.filter((p) => p.buy <= budget).sort((a, b) => b.rating - a.rating);
     }
   }
 
@@ -50,7 +50,7 @@ function pickProducts(query: string, limit = 3): ChatProduct[] {
   }
 
   if (!list.length) list = [...PRODUCTS].sort((a, b) => b.rating - a.rating);
-  return list.slice(0, limit).map((p) => ({ id: p.id, name: p.name, price: p.rent1, fabric: p.fabric }));
+  return list.slice(0, limit).map((p) => ({ id: p.id, name: p.name, price: p.buy, fabric: p.fabric }));
 }
 
 function localReply(query: string): { text: string; products: ChatProduct[] } {
@@ -58,32 +58,31 @@ function localReply(query: string): { text: string; products: ChatProduct[] } {
 
   if (/namaste|hello|hi\b|hey|sat sri|kem cho/.test(q) && q.length < 20) {
     return {
-      text: 'Hello! I am the TheKissa.co assistant. Tell me your budget, size and occasion — e.g. "women white look under 1500, size M" — and I will share the 3 best options.',
+      text: 'Hello! I am the TheKissa.co assistant. Tell me your budget, size or preferred style and I will share matching items from the current collection.',
       products: pickProducts('', 3),
     };
   }
-  if (/couple|combo|groom|dulha|men|kediyu|dhoti|kid|bacha|bachi|child|children|chhota|nanha/.test(q)) {
-    return { text: 'We are a ladies-only rental studio — no menswear, couple sets or kids range. Here are the best 3 ladies options for you:', products: pickProducts('', 3) };
+  if (/rent|rental/.test(q)) {
+    return { text: 'TheKissa offers its listed products for one-time purchase through the online store.', products: [] };
+  }
+  if (/\bmen\b|menswear|gents|shirt|trouser/.test(q) && !PRODUCTS.some((p) => p.category === 'men')) {
+    return { text: "Men's products are not listed in the current catalog yet. Please check back or contact TheKissa for updates.", products: [] };
   }
   if (/jhumka|jewell|accessor|kamarbandh|mojari|pagdi|dandiya|dupatta|latkan|complete look|poora look|model ne/.test(q)) {
-    return { text: 'Every dress page has a "The model wore this" list. Tick items to add them with the dress — and if you like a single item (e.g. only the jhumkas), press "Only this" to rent it alone without the dress. Which dress are you looking at?', products: pickProducts(query, 3) };
-  }
-  if (/deposit/.test(q)) {
-    const pct = (() => { try { return getRefundablePct(); } catch { return 30; } })();
-    return { text: `The refundable extra (${pct}% of rent) is 100% refundable — returned via UPI/cash within 24 hours of return and quality check. Normal wear is never charged.`, products: [] };
+    return { text: 'Open a product page to review its listed details and available add-ons. You can add products to your cart for purchase.', products: pickProducts(query, 3) };
   }
   if (/deliver|delivery|shipping|kitne din|kab aayega/.test(q)) {
-    return { text: 'We deliver in 1-2 hours in Indore. Delivery is free on bulk orders.', products: [] };
+    return { text: 'Please contact TheKissa to confirm delivery availability and timing for your location.', products: [] };
   }
   if (/size/.test(q)) {
     return { text: 'Sizes S to XXL available — tell me your size and I will suggest the best option.', products: pickProducts(query, 3) };
   }
-  if (/price|rate|rent|cost|charge|paisa/.test(q) && !/\d/.test(q)) {
-    return { text: 'Rent starts at ₹299 — Blouse ₹299+, Chaniya Choli ₹779+, Premium Bridal ₹1499+. What is your budget?', products: pickProducts('', 3) };
+  if (/price|rate|cost|charge|paisa/.test(q) && !/\d/.test(q)) {
+    return { text: 'Product prices are shown on their listings. Share a budget and I can help find items within it.', products: pickProducts('', 3) };
   }
   if (/book|order|reserve|buy|lena hai/.test(q)) {
     const recs = pickProducts(query, 3);
-    return { text: `Great choice! These ${recs.length} options will suit you best. Select one and press Reserve in the Shop — your booking locks with just a 50% half payment (or pay in full).`, products: recs };
+    return { text: `Here are ${recs.length} items from the current collection. Select one, choose your size and quantity, and add it to your cart.`, products: recs };
   }
 
   const recs = pickProducts(query, 3);
@@ -95,6 +94,10 @@ function localReply(query: string): { text: string; products: ChatProduct[] } {
 }
 
 export async function askAssistant(query: string): Promise<{ text: string; products: ChatProduct[]; live: boolean }> {
+  if (/\bmen\b|menswear|gents|shirt|trouser/.test(query) && !PRODUCTS.some((p) => p.category === 'men')) {
+    const r = localReply(query);
+    return { ...r, live: false };
+  }
   // If a live LLM is configured, send it there (with products context)
   if (AI_URL && AI_KEY) {
     try {
@@ -105,7 +108,7 @@ export async function askAssistant(query: string): Promise<{ text: string; produ
           messages: [
             {
               role: 'system',
-              content: `You are TheKissa.co Garba Rental assistant. Reply in English, short. Only suggest from this catalog: ${PRODUCTS.map((p) => `${p.id}:${p.name}:Rs${p.rent1}:${p.category}`).join(', ')}. Never invent price. All rentals are 1-day only.`,
+              content: `You are TheKissa.co's clothing and accessories shopping assistant. Reply in English, briefly. Only suggest from this catalog: ${PRODUCTS.map((p) => `${p.id}:${p.name}:Rs${p.buy}:${p.category}`).join(', ')}. Never invent products or prices. All listed items are for purchase only.`,
             },
             { role: 'user', content: query },
           ],

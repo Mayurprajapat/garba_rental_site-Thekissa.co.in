@@ -41,18 +41,16 @@ export function FeatureBanner() {
   const icons = [Sparkles, ShieldCheck, Navigation];
   const items = getSiteContent().features.map((t, i) => ({ icon: icons[i % icons.length], t }));
   return (
-    <div className="bg-[#faf8f6]">
-      <div className="container-x pt-3">
-        <div className="bg-gradient-to-b from-[#fffdf9] to-[#faf3e3] border border-[#c9a44a]/40 rounded-b-2xl rounded-t-lg shadow-[0_18px_40px_-24px_rgba(60,30,40,.3)]">
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 sm:gap-x-10 px-4 py-2">
-            {items.map((it) => (
-              <span key={it.t} className="flex items-center gap-2 text-[12px] sm:text-[13px] font-bold text-[#3d0a1a]">
-                <it.icon size={15} className="text-[#8a6d1f] shrink-0" />{it.t}
-              </span>
-            ))}
-          </div>
-          <div aria-hidden className="h-px bg-gradient-to-r from-transparent via-[#c9a44a]/50 to-transparent" />
-        </div>
+    <div className="border-b border-[#e9e1d5] bg-[#fbf8f2]">
+      <div className="container-x grid grid-cols-2 divide-x divide-[#e9e1d5] py-4 md:grid-cols-3">
+        {items.map((it) => (
+          <span key={it.t} className="flex items-center justify-center gap-2.5 px-2 py-2 text-[11px] font-semibold leading-snug text-[#4c3940] sm:text-[12px]">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#f0e8d9] text-[#7b5624]">
+              <it.icon size={15} />
+            </span>
+            <span className="max-w-[180px]">{it.t}</span>
+          </span>
+        ))}
       </div>
     </div>
   );
@@ -66,7 +64,7 @@ export function Process() {
       <div className="container-x py-5">
       <div className="flex flex-col sm:flex-row sm:items-end gap-1 sm:gap-4">
         <h2 className="premium-heading font-display font-black text-lg sm:text-xl">{proc.title}</h2>
-        <a href="#shop" className="text-[13px] font-semibold text-[#641629] underline underline-offset-2 decoration-[#c9a44a] sm:ml-auto shrink-0">Book now →</a>
+        <a href="#shop" className="text-[13px] font-semibold text-[#641629] underline underline-offset-2 decoration-[#c9a44a] sm:ml-auto shrink-0">Explore the collection →</a>
       </div>
       <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2.5 mt-3">
         {proc.steps.map((s, i) => (
@@ -111,7 +109,7 @@ export function Looks() {
             initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.5, delay: (i % 3) * 0.08 }}
             className="shrink-0 snap-start rounded-2xl ring-1 ring-[#c9a44a]/30 hover:ring-[#c9a44a]/70 hover:scale-[1.03] transition overflow-hidden card-shadow relative group p-0 bg-transparent">
-            <img src={src} alt={`Customer garba look ${i + 1}`} loading="lazy"
+            <img src={src} alt={`TheKissa clothing look ${i + 1}`} loading="lazy"
               className="h-28 sm:h-36 w-auto object-cover block pointer-events-none" draggable={false} />
             <span className="absolute bottom-1.5 right-1.5 bg-black/60 text-white text-[10px] font-bold rounded-full px-2 py-0.5 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition">⤢ Badi dekho</span>
           </motion.button>
@@ -125,7 +123,7 @@ export function Looks() {
             <div className="absolute inset-0 bg-black/85 backdrop-blur-sm" onClick={() => setZoom(null)} />
             <motion.div initial={{ scale: 0.92, y: 16 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.92, y: 16 }} transition={{ duration: 0.22 }}
               className="relative bg-white rounded-2xl overflow-hidden max-w-md w-full shadow-2xl">
-              <img key={imgs[zoom]} src={imgs[zoom]} alt={`Customer garba look ${zoom + 1} — full view`} className="w-full max-h-[72vh] object-contain bg-black" />
+              <img key={imgs[zoom]} src={imgs[zoom]} alt={`TheKissa clothing look ${zoom + 1} — full view`} className="w-full max-h-[72vh] object-contain bg-black" />
               <div className="flex items-center gap-2 p-3">
                 <button onClick={() => setZoom((zoom - 1 + imgs.length) % imgs.length)} aria-label="Previous photo" className="w-9 h-9 grid place-items-center rounded-full bg-black/5 hover:bg-[#641629] hover:text-white transition shrink-0"><ChevronLeft size={16} /></button>
                 <b className="text-[13px] flex-1 text-center tabular-nums">{zoom + 1} / {imgs.length}</b>
@@ -171,8 +169,8 @@ export function MobileBar() {
   return (
     <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-black/10 px-4 pt-2.5" style={{ paddingBottom: 'calc(0.65rem + env(safe-area-inset-bottom))' }}>
       <div className="grid grid-cols-2 gap-2.5">
-        <a href="#shop" className="bg-[#221114] text-white text-center font-semibold text-[13.5px] rounded-full py-3">View dresses</a>
-        <a href={waLink('Hi! I want to rent a Garba dress')} target="_blank" className="bg-[#25d366] text-white text-center font-semibold text-[13.5px] rounded-full py-3">WhatsApp us</a>
+        <a href="#shop" className="bg-[#221114] text-white text-center font-semibold text-[13.5px] rounded-full py-3">Shop collection</a>
+        <a href={waLink('Hi TheKissa.co! I need help choosing a product.')} target="_blank" className="bg-[#25d366] text-white text-center font-semibold text-[13.5px] rounded-full py-3">WhatsApp us</a>
       </div>
     </div>
   );
@@ -189,27 +187,27 @@ export function Footer() {
         <div>
           <div className="flex items-center gap-2.5">
             <Logo className="w-10 h-10" />
-            <span><b className="font-display text-xl text-white block">TheKissa.co</b><small className="text-[10px] tracking-[0.22em] text-white/40">GARBA RENTAL</small></span>
+            <span><b className="font-display text-xl text-white block">TheKissa.co</b><small className="text-[10px] tracking-[0.22em] text-white/40">CLOTHING & STYLE</small></span>
           </div>
           <p className="mt-4 text-[13px] leading-relaxed text-white/55">{foot.about}</p>
           <p className="mt-4 text-[13px]">📞 <a href={STORE.phoneHref} className="text-white font-semibold">{STORE.phoneDisplay}</a><br />
             💬 <a href={waLink('Hi TheKissa.co!')} target="_blank" className="text-white font-semibold">WhatsApp us</a><br />✉️ <span className="break-all">{STORE.email}</span></p>
         </div>
-        <div><h4 className="text-[#e8c66a] font-semibold mb-4 text-[13px] tracking-[0.14em]">SHOP</h4><div className="space-y-2.5 flex flex-col text-[13.5px]">{[['Women Chaniya Choli', '#shop'], ['Ghaghra & Lehenga', '#shop'], ['Premium Bridal', '#shop'], ['Jewellery', '#shop']].map(([l, h]) => <a key={l as string} href={h as string} className="hover:text-white w-fit">{l as string}</a>)}</div></div>
-        <div><h4 className="text-[#e8c66a] font-semibold mb-4 text-[13px] tracking-[0.14em]">SUPPORT</h4><div className="space-y-2.5 flex flex-col text-[13.5px]">{[['How it works', '#process'], ['FAQs', '#faq'], ['Track delivery', '/track'], ['Book now', '#shop'], ['About us', '/about'], ['Contact us', '/contact']].map(([l, h]) => <a key={l as string} href={h as string} className="hover:text-white w-fit">{l as string}</a>)}</div></div>
-        <div><h4 className="text-[#e8c66a] font-semibold mb-4 text-[13px] tracking-[0.14em] flex items-center gap-1.5"><MapPin size={14} /> DELIVERY</h4><p className="text-[13px] leading-relaxed">{foot.delivery}<br />Doorstep delivery & pickup<br /><br />{STORE.hours}</p>
+        <div><h4 className="text-[#e8c66a] font-semibold mb-4 text-[13px] tracking-[0.14em]">SHOP</h4><div className="space-y-2.5 flex flex-col text-[13.5px]">{[['Women’s collection', '#shop'], ['Men’s collection', '#shop'], ['Accessories', '#shop']].map(([l, h]) => <a key={l as string} href={h as string} className="hover:text-white w-fit">{l as string}</a>)}</div></div>
+        <div><h4 className="text-[#e8c66a] font-semibold mb-4 text-[13px] tracking-[0.14em]">SUPPORT</h4><div className="space-y-2.5 flex flex-col text-[13.5px]">{[['Our approach', '#process'], ['FAQs', '#faq'], ['Track an order', '/track'], ['About us', '/about'], ['Contact us', '/contact']].map(([l, h]) => <a key={l as string} href={h as string} className="hover:text-white w-fit">{l as string}</a>)}</div></div>
+        <div><h4 className="text-[#e8c66a] font-semibold mb-4 text-[13px] tracking-[0.14em] flex items-center gap-1.5"><MapPin size={14} /> THEKISSA</h4><p className="text-[13px] leading-relaxed">{foot.delivery}<br /><br />{STORE.hours}</p>
           <a href="/track" className="inline-flex items-center gap-1.5 mt-4 bg-white text-[#641629] font-semibold rounded-full px-4 py-2.5 text-xs hover:bg-[#e8c66a] hover:text-[#3d0a1a] transition">Track your delivery →</a>
         </div>
       </div>
       <div className="border-t border-white/10">
         <div className="container-x pt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[12px] font-semibold text-white/80">
-          <span className="flex items-center gap-1.5">✓ Dry-cleaned & sanitised</span>
-          <span className="flex items-center gap-1.5">✓ 100% refundable extra</span>
-          <span className="flex items-center gap-1.5">✓ Secure UPI payments</span>
-          <span className="flex items-center gap-1.5">✓ Same-day delivery</span>
+          <span className="flex items-center gap-1.5">✓ Clothing & accessories</span>
+          <span className="flex items-center gap-1.5">✓ One-time purchases</span>
+          <span className="flex items-center gap-1.5">✓ UPI checkout</span>
+          <span className="flex items-center gap-1.5">✓ Order updates</span>
         </div>
         <div className="container-x py-4 flex flex-col sm:flex-row items-center gap-2 text-[11.5px] text-white/60">
-          <p>© 2026 TheKissa.co Garba Rental. All rights reserved.</p>
+          <p>© 2026 TheKissa.co. All rights reserved.</p>
           <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 sm:ml-auto">
             <a href="/terms" className="hover:text-white underline underline-offset-2">Terms &amp; Conditions</a>
             <a href="/privacy" className="hover:text-white underline underline-offset-2">Privacy Policy</a>

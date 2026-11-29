@@ -5,12 +5,10 @@ import Logo from '../components/Logo';
 import { Footer } from '../components/Sections';
 import { STORE } from '../data/store';
 import { getDelivery, listDeliveries, type Delivery } from '../lib/delivery';
-import { getRefundablePct } from '../lib/order';
-import { useSiteVersion } from '../lib/siteContent';
 
 export const BUSINESS = {
   name: STORE.name,
-  brand: `${STORE.brand} Atelier`,
+  brand: STORE.brand,
   address: STORE.addressLong,
   phone: STORE.phoneDisplay,
   phoneHref: STORE.phoneHref,
@@ -62,19 +60,12 @@ export function AboutPage() {
   return (
     <Shell title="About Us" updated="October 2026">
       <P>
-        <b>{BUSINESS.name}</b> is an online-only Garba outfit rental brand from Indore, serving
-        customers across the city since 2026. We rent designer Chaniya Choli, blouse and jewellery — with steam-pressed
-        finishing and
-        doorstep delivery &amp; return.
+        <b>{BUSINESS.name}</b> is an online clothing and accessories store based in Indore, India.
+        TheKissa is moving to a purchase-only collection. Product listings and prices shown on the
+        website reflect the current catalog; please contact us if you need more information before ordering.
       </P>
-      <H>What we offer</H>
-      <Ul
-        items={[
-          'Simple 1-day rental plan for every outfit.',
-          'Delivery in Indore in 1–2 hours.',
-          'Every outfit is dry-cleaned, sanitised and quality-checked before dispatch.',
-        ]}
-      />
+      <H>Our collection</H>
+      <P>We are building a purchase-only collection of clothing and accessories for women and men, with new styles added over time.</P>
       <H>Contact us</H>
       <P>
         {BUSINESS.address}
@@ -92,9 +83,9 @@ export function AboutPage() {
 export function ContactPage() {
   return (
     <Shell title="Contact Us" updated="October 2026">
-      <P>For bookings, delivery queries or support, reach us on any of these channels — we reply within 30 minutes between 9 AM and 10 PM.</P>
-      <H>Service area</H>
-      <P>Online only — doorstep delivery &amp; pickup across Indore. No walk-in store.</P>
+      <P>For product, payment, delivery or order questions, contact TheKissa through these channels.</P>
+      <H>Store information</H>
+      <P>{BUSINESS.address}</P>
       <H>Phone &amp; WhatsApp</H>
       <P>
         <a className="underline font-semibold" href={BUSINESS.phoneHref}>{BUSINESS.phone}</a> — call or WhatsApp “Hi TheKissa.co!”.
@@ -110,45 +101,27 @@ export function ContactPage() {
 }
 
 export function TermsPage() {
-  useSiteVersion();
-  const pct = getRefundablePct();
   return (
     <Shell title="Terms & Conditions" updated="October 2026">
       <P>
-        By booking or renting from {BUSINESS.name} (“TheKissa.co”, “we”), you agree to these terms. If you do not agree,
-        please do not place a booking.
+        These terms apply to purchases from {BUSINESS.name} (“TheKissa.co”, “we”). Please review the product details
+        and contact us with questions before placing an order.
       </P>
-      <H>1. Rental period</H>
-      <P>
-        Every rental is 1 day (pickup/event/return). Late returns are
-        charged at 25% of the 1-day rent per extra day unless an extension is confirmed with us in advance.
-      </P>
-      <H>2. Booking &amp; payment</H>
+      <H>1. Product information</H>
+      <P>Product descriptions, sizes, images and prices are provided with each listing. Contact us to confirm any detail you need before purchase.</P>
+      <H>2. Orders &amp; payment</H>
       <Ul
         items={[
-          'A booking is confirmed after half payment (50% of total rent) or full payment via UPI QR at the time of order.',
-          'Online payment is via UPI QR scan (GPay, PhonePe, Paytm, BHIM). Your UPI credentials go directly to your bank app — we never see or store them.',
-          'With half payment, the remaining 50% balance plus a refundable security deposit is collected on delivery/pickup.',
+          'The online checkout currently accepts full payment through UPI QR.',
+          'After payment, submit the transaction reference and payment screenshot so the store can review the payment.',
+          'An order is confirmed after the store verifies the payment and availability.',
         ]}
       />
-      <H>3. Refundable extra ({pct}%)</H>
-      <P>
-        A refundable extra of {pct}% of the rent (shown per product) is collected on delivery. It is refunded via
-        UPI/cash within 24 hours of return and quality check.
-      </P>
-      <H>4. Damage &amp; loss</H>
-      <P>
-        Major damage (tears, burns, permanent stains) is charged at actual repair cost only; loss of an outfit is charged
-        at the listed buy price minus rent already paid. An optional ₹199 damage cover waives minor-damage charges.
-      </P>
-      <H>5. Conduct &amp; misuse</H>
-      <P>
-        Outfits are for personal wear only and may not be sub-rented, copied for commercial production, or used in a
-        way that damages them beyond normal festive wear.
-      </P>
-      <H>6. Governing law</H>
+      <H>3. Delivery, cancellations &amp; exchanges</H>
+      <P>Delivery, cancellation, refund and exchange terms may depend on the item and order. Contact us to confirm the applicable terms before paying.</P>
+      <H>4. Governing law</H>
       <P>These terms are governed by the laws of India. Disputes fall under the jurisdiction of courts in Indore, Madhya Pradesh.</P>
-      <H>7. Contact</H>
+      <H>5. Contact</H>
       <P>
         Questions about these terms: <a className="underline font-semibold" href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a> /{' '}
         <a className="underline font-semibold" href={BUSINESS.phoneHref}>{BUSINESS.phone}</a>.
@@ -167,35 +140,34 @@ export function PrivacyPage() {
       <H>1. Data we collect</H>
       <Ul
         items={[
-          'Contact details you share while booking: name, mobile number, event date, size and address.',
-          'Order details: items rented, amounts, payment mode and transaction reference.',
-          'Basic technical data: device/browser type for improving the website. We do not use advertising trackers.',
+          'Contact details you share when placing an order: name, mobile number, email and delivery address.',
+          'Order details: items, sizes, quantities, amounts, payment mode, transaction reference and payment proof.',
+          'Information you send when contacting us about a product or order.',
         ]}
       />
       <H>2. How we use it</H>
       <Ul
         items={[
-          'To confirm bookings, schedule deliveries, deliver outfits and process refunds.',
+          'To review payment details, confirm purchases and arrange order-related support.',
           'To contact you about your order on call, SMS or WhatsApp.',
-          'To improve our collection and service. We never sell your data.',
+          'To maintain order records and improve the store. We do not sell your personal data.',
         ]}
       />
       <H>3. Payments</H>
       <P>
-        Online token payments are made by scanning our UPI QR code with your own UPI app.
-        Your credentials stay inside your bank/UPI app; we only receive the payment amount
-        and the UTR reference you share.
+        UPI payments are completed in your own UPI app. TheKissa does not ask for your UPI PIN;
+        we receive the payment reference and proof you submit for order verification.
       </P>
       <H>4. Data sharing</H>
       <P>
-        We share data only with service providers essential to fulfil your order (delivery partners)
-        and with authorities when legally required. No selling, no marketing resale.
+        We share relevant order details with service providers where needed to handle your order,
+        and with authorities when legally required.
       </P>
       <H>5. Retention &amp; deletion</H>
       <P>
-        Order records are kept as required for accounts and tax compliance. You can ask us anytime to correct or
-        delete your personal data (except records we must legally retain) by emailing{' '}
-        <a className="underline font-semibold" href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a> — we act within 7 working days.
+        Order records may be retained for business and legal requirements. You can contact us to request correction or
+        deletion of personal data, subject to records we are required to keep, by emailing{' '}
+        <a className="underline font-semibold" href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>.
       </P>
       <H>6. Grievance contact</H>
       <P>
@@ -208,46 +180,18 @@ export function PrivacyPage() {
 }
 
 export function RefundsPage() {
-  useSiteVersion();
-  const pct = getRefundablePct();
   return (
     <Shell title="Refund & Cancellation Policy" updated="October 2026">
       <P>
-        Clear and simple: what happens to your money if plans change. For any refund query, contact us at{' '}
+        TheKissa sells products for purchase. Please contact us to confirm the cancellation, refund and exchange terms
+        that apply to an item before paying. For a payment or order query, contact us at{' '}
         <a className="underline font-semibold" href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a> or{' '}
         <a className="underline font-semibold" href={BUSINESS.phoneHref}>{BUSINESS.phone}</a> with your Order ID.
       </P>
-      <H>1. Refundable extra ({pct}%) — 100% refundable</H>
-      <P>
-        The refundable extra ({pct}% of the rent) collected on delivery is returned via UPI/cash within 24 hours of outfit return and quality
-        check.
-      </P>
-      <H>2. Cancellation by you</H>
-      <Ul
-        items={[
-          '48+ hours before event/pickup: full refund of the advance paid, or free rescheduling to another date.',
-          '24–48 hours before: 50% of the advance paid refunded; balance adjusted if you reschedule.',
-          'Under 24 hours / no-show: the advance paid is non-refundable (the outfit was blocked for you).',
-        ]}
-      />
-      <H>3. Cancellation or failure by us</H>
-      <P>
-        If we cannot deliver the confirmed outfit (or an equivalent you accept), 100% of all amounts paid are refunded
-        within 48 hours, plus priority rebooking at no extra cost.
-      </P>
-      <H>4. How refunds are paid</H>
-      <Ul
-        items={[
-          'QR/UPI advance payments: refunded via UPI within 1 to 2 working days.',
-          'Pay-on-delivery bookings: refunded via UPI within 48 hours of approval.',
-          'Deposit refunds: via UPI/cash within 24 hours of return and quality check.',
-        ]}
-      />
-      <H>5. Non-refundable items</H>
-      <P>
-        Only two things are non-refundable: (a) the advance paid on under-24-hour cancellations, and (b) the optional
-        ₹199 damage-cover fee once the outfit is dispatched. Everything else follows the slabs above.
-      </P>
+      <H>Payment review</H>
+      <P>Orders are confirmed after the store reviews the submitted UPI payment reference and screenshot. If a payment is duplicated or an order needs attention, contact us with the Order ID and transaction reference.</P>
+      <H>Returns and exchanges</H>
+      <P>Return and exchange terms are not yet listed for the refreshed clothing catalog. Please ask the store to confirm the terms for your item before completing payment.</P>
     </Shell>
   );
 }

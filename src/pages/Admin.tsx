@@ -603,7 +603,7 @@ export default function Admin() {
         const { accessories: _a, images: _i, rent1: _r, tags: _t, ...legacy } = toSave as any;
         const { error: err2 } = await supabase.from('products').upsert({ ...legacy, badge: toSave.badge || null }, { onConflict: 'id' });
         if (!err2 && (cleanLook.length || (toSave.images ?? []).length || (editing as any).rent1 != null || cleanTags.length)) {
-          setMsg('Product saved, but Complete look / photos / 1-day rent / tiles did not save — run supabase/SETUP_ONCE.sql in Supabase (one-time), then save again.');
+          setMsg('Product saved, but product pricing / photos / tiles did not save — run supabase/SETUP_ONCE.sql in Supabase (one-time), then save again.');
         } else {
           setMsg(err2 ? 'Error: ' + err2.message : 'Product saved — live on website (sizes: ' + cleanSizes.join(', ') + ').');
         }
@@ -671,15 +671,15 @@ export default function Admin() {
           </Link>
           <div>
             <p className="text-[11px] tracking-[0.24em] text-[#e8c66a] font-bold">STORE MANAGER</p>
-            <h1 className="font-display font-black text-5xl leading-[1.02] mt-3">Run your rental<br />business calmly.</h1>
-            <p className="text-white/60 text-sm mt-4 max-w-sm leading-relaxed">Products, pricing, stock and bookings — everything in one clean dashboard. Changes go live on the website instantly.</p>
+            <h1 className="font-display font-black text-5xl leading-[1.02] mt-3">Manage your clothing<br />store with confidence.</h1>
+            <p className="text-white/60 text-sm mt-4 max-w-sm leading-relaxed">Products, pricing, stock and orders — everything in one clean dashboard. Changes go live on the website instantly.</p>
             <div className="grid grid-cols-3 gap-3 mt-8 max-w-sm">
-              {[['Live sync', 'Website updates'], ['Bookings', 'Status tracking'], ['Stock', 'Low-stock alerts']].map(([a, b]) => (
+              {[['Live sync', 'Website updates'], ['Orders', 'Status tracking'], ['Stock', 'Low-stock alerts']].map(([a, b]) => (
                 <div key={a} className="bg-white/[.07] border border-white/10 rounded-2xl p-3.5"><b className="text-sm block">{a}</b><span className="text-[11px] text-white/55">{b}</span></div>
               ))}
             </div>
           </div>
-          <p className="text-[11px] text-white/40">© 2026 TheKissa.co Garba Rental · Indore</p>
+          <p className="text-[11px] text-white/40">© 2026 TheKissa.co · Indore</p>
         </div>
         <div className="grid place-items-center p-6 bg-[#f7f3ea]">
           <form onSubmit={login} className="w-full max-w-sm admin-card p-8">
@@ -869,7 +869,7 @@ export default function Admin() {
 
                 <div className="admin-card mt-4 overflow-x-auto">
                   <table className="w-full min-w-[820px]">
-                    <thead><tr className="border-b border-[#1a0f1e]/8"><th className="admin-th">Product</th><th className="admin-th">Category</th><th className="admin-th">Rent / Buy</th><th className="admin-th">Stock</th><th className="admin-th">Status</th><th className="admin-th text-right">Actions</th></tr></thead>
+                    <thead><tr className="border-b border-[#1a0f1e]/8"><th className="admin-th">Product</th><th className="admin-th">Category</th><th className="admin-th">Purchase price</th><th className="admin-th">Stock</th><th className="admin-th">Status</th><th className="admin-th text-right">Actions</th></tr></thead>
                     <tbody>
                       {filteredProducts.map((p) => (
                         <tr key={p.id} className="hover:bg-[#faf7ef]">
@@ -880,7 +880,7 @@ export default function Admin() {
                             </div>
                           </td>
                           <td className="admin-td capitalize text-[#3d2b36]">{p.category}</td>
-                          <td className="admin-td font-semibold">₹{((p as any).rent1 ?? p.rent3).toLocaleString('en-IN')} <span className="font-normal text-[#8a7584]">rent</span><span className="block text-[12px] text-[#641629]">₹{(p.buy ?? 0).toLocaleString('en-IN')} <span className="font-normal text-[#8a7584]">buy</span></span></td>
+                          <td className="admin-td font-semibold text-[#641629]">₹{(p.buy ?? 0).toLocaleString('en-IN')}</td>
                           <td className="admin-td"><span className={`font-bold ${p.stock <= 2 ? 'text-rose-700' : ''}`}>{p.stock}</span>
                             <span className="block w-20 h-1.5 bg-black/10 rounded-full mt-1.5 overflow-hidden"><span className={`block h-full rounded-full ${p.stock <= 2 ? 'bg-rose-500' : 'bg-emerald-500'}`} style={{ width: `${Math.min(100, (p.stock / 10) * 100)}%` }} /></span>
                           </td>
@@ -923,7 +923,7 @@ export default function Admin() {
                 <div className="admin-card p-4 text-[13px] text-[#3d2b36] leading-relaxed">
                   <b>Shop by category</b> — the website shows photo tiles (one per dress / item). Tap = collection filter.
                   Default tiles match <b>sirf naam se</b> (description wale shabd leak nahi karte — mixing zero).
-                  <b>Dress</b> = dresses · <b>Item</b> = single-rent items only (jhumka, kamarbandh — without a dress).
+                  <b>Dress</b> = main clothing products · <b>Item</b> = individual accessories (jhumka, kamarbandh).
                   Keyword comma (,) means <b>OR</b> (e.g. <code>dupatta, bandhani</code>); words inside one comma part must all match (e.g. <code>oxidised jhumka</code>).
                   Empty keyword = all products in that group.
                   <b>Strict</b> ON = tile me <b>sirf tick kiye products</b> — keyword matching band, mixing zero (Blouse/Jewellery ke liye best).
@@ -1298,15 +1298,15 @@ export default function Admin() {
                     })}
                   </div>
                 )}
-                <p className="text-[11.5px] text-[#8a7584] mt-1.5">Kuch tick nahi = naam/description se auto (jaise abhi) · Tick kiya = SIRF wahi tiles me dikhega, keyword ignore. Single-rent items (jewellery wagera) bhi parent dress ke tick se us tile me aayenge.</p>
+                <p className="text-[11.5px] text-[#8a7584] mt-1.5">Kuch tick nahi = naam/description se auto (jaise abhi) · Tick kiya = SIRF wahi tiles me dikhega, keyword ignore. Accessories bhi parent product ke tick se us tile me aayenge.</p>
               </div>
               <label className="label-pro block">Tagline<input value={editing.hindi} onChange={(e) => setEditing({ ...editing, hindi: e.target.value })} className="admin-input mt-1.5" /></label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {([['rent1', 'Rent ₹ — website Rent button'], ['buy', 'Buy ₹ — website Buy button'], ['deposit', 'Deposit']] as const).map(([k, l]) => (
+                {([['buy', 'Retail price ₹ — website purchase button']] as const).map(([k, l]) => (
                   <label key={k} className="label-pro">{l}<input type="number" min={0} value={(editing as any)[k]} onChange={(e) => setEditing({ ...editing, [k]: Number(e.target.value) } as any)} className="admin-input mt-1.5" /></label>
                 ))}
               </div>
-              <p className="text-[11.5px] text-[#8a7584]">Rent aur Buy dono website par live hain — customer dress page par Rent / Buy choose karta hai. Price badlo → Save → turant live.</p>
+              <p className="text-[11.5px] text-[#8a7584]">Update the retail price, then save to publish it on the website.</p>
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
                   <p className="label-pro">Sizes — customers will see these on the website ({normalizeSizes(editing.sizes).length} selected)</p>
@@ -1448,7 +1448,7 @@ export default function Admin() {
                           value={a.price ?? 0}
                           onChange={(e) => setEditing({ ...editing, accessories: (editing.accessories ?? []).map((x, j) => (j === i ? { ...x, price: Math.max(0, Number(e.target.value) || 0) } : x)) })}
                           className="admin-input !w-24 shrink-0"
-                          title="Rent price (₹)"
+                          title="Accessory price (₹)"
                         />
                       )}
                       <button
