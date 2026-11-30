@@ -49,7 +49,7 @@ export default function Hero() {
 
   return (
     <>
-      <section id="top" className="relative isolate overflow-hidden bg-[#11100e] text-[#f4efe4] scroll-mt-28">
+      <section id="top" className="editorial-hero relative isolate overflow-hidden scroll-mt-28">
         <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full border border-[#c9a44a]/[.12]" />
         <div aria-hidden className="pointer-events-none absolute -left-20 -top-20 h-[24rem] w-[24rem] rounded-full border border-[#c9a44a]/[.12]" />
         <div aria-hidden className="pointer-events-none absolute -right-36 -bottom-56 h-[36rem] w-[36rem] rounded-full bg-[#c9a44a]/[.07] blur-3xl" />

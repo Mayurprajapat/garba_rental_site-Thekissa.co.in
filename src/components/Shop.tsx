@@ -58,7 +58,7 @@ function ProductCard({ p, index, featured = false }: { p: LiveProduct; index: nu
 
   return (
     <div
-      className={`card card-hover group cursor-pointer h-full overflow-hidden flex flex-col !rounded-[18px] border-[#c9a44a]/25 bg-[#191815] shadow-[0_8px_24px_-20px_rgba(0,0,0,.8)] ${featured ? 'lg:col-span-2' : ''}`}
+      className={`retail-product card card-hover group cursor-pointer h-full overflow-hidden flex flex-col ${featured ? 'lg:col-span-2' : ''}`}
       onClick={() => setQuickView(p.id, 'buy')}
     >
       <div className={`relative overflow-hidden bg-[#f3eee6] img-sheen ${featured ? 'aspect-[3/4] sm:aspect-[4/5]' : 'aspect-[3/4]'}`}>
@@ -83,8 +83,8 @@ function ProductCard({ p, index, featured = false }: { p: LiveProduct; index: nu
           <span className="absolute bottom-3 left-3 z-[2] bg-black/65 backdrop-blur text-white text-[10px] font-bold tracking-wide rounded-full px-2.5 py-1">⟳ 360°</span>
         )}
       </div>
-      <div className="p-2.5 sm:p-3.5 flex flex-col flex-1">
-        <h3 className="font-display font-semibold text-[13.5px] sm:text-[15.5px] leading-snug line-clamp-2 text-[#f4efe4] tracking-tight min-h-[38px] sm:min-h-[42px]">{p.name}</h3>
+      <div className="p-3 sm:p-4 flex flex-col flex-1">
+        <h3 className="retail-name font-sans font-semibold text-[13.5px] sm:text-[15.5px] leading-snug line-clamp-2 tracking-tight min-h-[38px] sm:min-h-[42px]">{p.name}</h3>
         <div className="flex flex-wrap gap-1 mt-1.5">
           <span className="text-[10px] sm:text-[10.5px] font-bold text-[#e2cb8d] bg-[#11100e] border border-[#c9a44a]/40 rounded-full px-2 py-0.5 sm:py-1 truncate max-w-full">{p.fabric}</span>
           {p.colors?.[0] && (
@@ -340,13 +340,13 @@ export default function Shop() {
   }, [PRODUCTS, cats, siteV]);
 
   return (
-    <section id="shop" className="bg-[#11100e] border-b border-[#c9a44a]/20 scroll-mt-[112px]">
-      <div className="container-x pt-7 pb-3 sm:pt-10 sm:pb-4">
+    <section id="shop" className="retail-shop scroll-mt-[112px]">
+      <div className="container-x pt-7 pb-4 sm:pt-10 sm:pb-5">
         <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
           <div>
-            <p className="eyebrow">{isItemMode ? activeCat?.label ?? 'The collection' : 'The collection'}</p>
-            <h2 className="premium-heading font-display font-medium text-2xl sm:text-3xl mt-1 text-[#f4efe4] tracking-tight">
-              {isItemMode ? <>{activeCat?.label} — <span className="font-display-i text-[#d8bd77]">accessories</span></> : <>Discover the <span className="font-display-i text-[#d8bd77]">Collection</span></>}
+            <p className="retail-eyebrow">{isItemMode ? activeCat?.label ?? 'The collection' : 'The collection'}</p>
+            <h2 className="retail-heading font-display font-medium text-3xl sm:text-[42px] mt-1 tracking-tight">
+              {isItemMode ? <>{activeCat?.label} <span>Accessories</span></> : <>Shop <span>{gender === 'women' ? "Women's" : "Men's"} Collection</span></>}
             </h2>
           </div>
           <p className="text-[11px] font-medium tracking-wide text-[#b8b0a1] sm:ml-auto">
@@ -364,7 +364,7 @@ export default function Shop() {
               const n = tileCounts.get(c.id) ?? 0;
               return (
                 <button key={c.id} onClick={() => pickCat(on ? null : c)}
-                  className={`relative shrink-0 w-[140px] sm:w-[160px] h-[100px] sm:h-[112px] rounded-[1.1rem] overflow-hidden bg-[#11100e] text-left transition-all duration-200 ${on ? 'ring-2 ring-[#c9a44a] ring-offset-2 ring-offset-[#11100e] shadow-[0_14px_28px_-18px_rgba(0,0,0,.8)] -translate-y-0.5' : 'ring-1 ring-[#c9a44a]/35 hover:ring-[#c9a44a]/80 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-18px_rgba(0,0,0,.7)]'}`}>
+                  className={`retail-category relative shrink-0 w-[126px] sm:w-[148px] h-[112px] sm:h-[126px] overflow-hidden text-left transition-all duration-200 ${on ? 'is-active' : ''}`}>
                   <TileImg src={c.img} alt={c.label} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
                   <span className="absolute top-2 right-2 text-[8.5px] font-bold tracking-wider uppercase bg-[#11100e]/95 text-[#e2cb8d] ring-1 ring-[#c9a44a]/45 rounded-full px-2 py-1">{n} {c.kind === 'item' ? (n === 1 ? 'Item' : 'Items') : (n === 1 ? 'Design' : 'Designs')}</span>
@@ -380,7 +380,7 @@ export default function Shop() {
       )}
 
       {/* Sticky filter bar — filters stay in reach while the collection scrolls */}
-      <div className="sticky top-[116px] sm:top-[100px] z-30 glass border-y border-[#e7ded2] shadow-[0_10px_24px_-22px_rgba(48,34,27,.35)]">
+      <div className="retail-toolbar sticky top-[116px] sm:top-[100px] z-30">
         <div className="container-x py-2 flex flex-col gap-2">
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
             <button onClick={() => pickCat(null)}

@@ -67,14 +67,17 @@ export default function Navbar() {
   };
 
   const links: [string, string][] = [
-    ['Shop', '#shop'],
-    ['Our approach', '#process'],
-    ['Contact', '#contact'],
+    ['New In', '#shop'],
+    ['Lehenga', '#shop'],
+    ['Blouse', '#shop'],
+    ['Jewellery', '#shop'],
+    ['Women', '#shop'],
+    ['Men', '#shop'],
   ];
 
   return (
     <>
-    <header className={`sticky top-0 z-40 transition-all duration-300 ${scrolled ? 'shadow-[0_14px_36px_-24px_rgba(0,0,0,.8)]' : ''}`}>
+    <header className={`editorial-nav sticky top-0 z-40 transition-all duration-300 ${scrolled ? 'shadow-[0_14px_36px_-24px_rgba(74,38,27,.22)]' : ''}`}>
       {site.announcement.show && (
         <div className="bg-[#1b1915] text-[#f4efe4] border-b border-[#c9a44a]/20">
             <div className="container-x flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2 px-3 text-center">
@@ -86,7 +89,7 @@ export default function Navbar() {
         </div>
       )}
 
-        <div className="border-b border-[#c9a44a]/25 bg-[#11100e]/95 backdrop-blur-xl">
+        <div className="retail-navbar border-b border-black/10 bg-white">
           <div className="container-x grid h-[62px] grid-cols-[1fr_auto] items-center gap-2 sm:h-[72px] sm:gap-4 lg:grid-cols-[1fr_auto_1fr]">
           <a href="#top" className="flex items-center gap-1.5 sm:gap-2 group min-w-0">
               <span className="transition group-hover:scale-[1.03] shrink-0"><Logo className="w-8 h-8 min-[400px]:w-9 min-[400px]:h-9 sm:w-10 sm:h-10" /></span>
@@ -95,12 +98,6 @@ export default function Navbar() {
                 <small className="hidden text-[8px] font-semibold tracking-[0.18em] text-[#d8bd77] min-[400px]:block sm:text-[8.5px]">CLOTHING & STYLE</small>
             </span>
           </a>
-
-            <nav className="hidden items-center gap-7 text-[12px] font-semibold text-[#d0c8b9] lg:flex">
-            {links.map(([l, h]) => (
-                <a key={l} href={h} className="relative transition-colors after:absolute after:left-0 after:-bottom-1 after:h-px after:w-0 after:bg-[#c9a44a] after:transition-all hover:text-[#d8bd77] hover:after:w-full">{l}</a>
-            ))}
-          </nav>
 
             <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2 lg:justify-self-end">
               <a href={STORE.phoneHref} className="hidden items-center gap-1.5 rounded-full border border-[#c9a44a]/30 px-3 py-2 text-[12px] font-semibold text-[#e2cb8d] transition hover:border-[#c9a44a]/70 xl:flex">
@@ -143,6 +140,15 @@ export default function Navbar() {
           </div>
         </div>
       </div>
+      <nav className="retail-category-nav hidden border-b border-black/10 bg-white lg:block">
+        <div className="container-x flex h-[38px] items-center justify-center gap-8 overflow-hidden">
+          {links.map(([label, href]) => (
+            <a key={label} href={href} className="whitespace-nowrap text-[13px] font-medium text-[#3b3834] transition hover:text-black">
+              {label}
+            </a>
+          ))}
+        </div>
+      </nav>
     </header>
     <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </>

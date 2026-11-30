@@ -41,7 +41,7 @@ export function FeatureBanner() {
   const icons = [Sparkles, ShieldCheck, Navigation];
   const items = getSiteContent().features.map((t, i) => ({ icon: icons[i % icons.length], t }));
   return (
-    <div className="border-b border-[#c9a44a]/25 bg-[#171613]">
+    <div className="retail-feature-banner border-b border-[#c9a44a]/25 bg-[#171613]">
       <div className="container-x grid grid-cols-2 divide-x divide-[#c9a44a]/20 py-4 lg:grid-cols-4">
         {items.map((it) => (
           <span key={it.t} className="flex items-center justify-center gap-2.5 px-2 py-2 text-[11px] font-semibold leading-snug text-[#e2d5b6] sm:text-[12px]">
