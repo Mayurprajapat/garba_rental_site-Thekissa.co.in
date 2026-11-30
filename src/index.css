@@ -517,6 +517,15 @@ body {
   border-top: 1px solid #e7e4de;
 }
 .storefront #contact * { color: inherit; }
+.storefront #contact > [aria-hidden] {
+  color: rgba(44,41,37,.035) !important;
+  z-index: 0;
+}
+.storefront #contact > .container-x,
+.storefront #contact > .border-t {
+  position: relative;
+  z-index: 1;
+}
 .storefront #contact [class*="text-[#e8c66a]"] { color: #2c2925 !important; }
 .storefront #contact [class*="border-white"] { border-color: #ddd9d1 !important; }
 .storefront #contact [class*="text-white"] { color: #2c2925 !important; }
