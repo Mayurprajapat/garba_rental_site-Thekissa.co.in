@@ -17,7 +17,7 @@ export default function LiveTicker() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 mt-3">
-      <div className="mandala-bg bg-gradient-to-r from-[#1c0d12] via-[#2b141b] to-[#1c0d12] border border-[#c9a44a]/40 rounded-full shadow-[0_12px_28px_-18px_rgba(34,17,20,.7)] px-4 py-1.5 flex items-center gap-2.5 overflow-hidden">
+      <div className="mandala-bg bg-gradient-to-r from-[#FAFAF9] via-[#E8E8E7] to-[#FAFAF9] border border-[#E8E8E7]/40 rounded-full shadow-[0_12px_28px_-18px_rgba(0,0,0,.08)] px-4 py-1.5 flex items-center gap-2.5 overflow-hidden">
         <span className="relative flex h-2.5 w-2.5 shrink-0">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
           <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />

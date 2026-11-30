@@ -49,11 +49,11 @@ export default function AiAssistant() {
         aria-label="AI assistant"
         aria-expanded={open}
         title={open ? 'Close assistant' : 'Ask AI for outfit help'}
-        className="fixed bottom-[9.5rem] sm:bottom-24 right-4 sm:right-5 z-40 flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#c9a44a] to-[#e0c779] text-[#11100e] shadow-[0_16px_36px_-12px_rgba(0,0,0,.7)] ring-1 ring-[#c9a44a]/55 hover:scale-[1.04] active:scale-95 transition h-13 w-13 sm:h-auto sm:w-auto sm:px-4 sm:py-2.5"
+        className="fixed bottom-[9.5rem] sm:bottom-24 right-4 sm:right-5 z-40 flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1E1C1A] to-[#C6512C] text-[#FAFAF9] shadow-[0_16px_36px_-12px_rgba(0,0,0,.7)] ring-1 ring-[#1E1C1A]/55 hover:scale-[1.04] active:scale-95 transition h-13 w-13 sm:h-auto sm:w-auto sm:px-4 sm:py-2.5"
       >
         <span className="relative grid place-items-center shrink-0">
           {open ? <X size={20} /> : <Bot size={20} />}
-          {!open && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full ring-2 ring-[#c9a44a] pulse-dot" />}
+          {!open && <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 rounded-full ring-2 ring-[#1E1C1A] pulse-dot" />}
         </span>
         {!open && (
           <span className="hidden sm:flex flex-col items-start leading-tight text-left pr-0.5">
@@ -72,7 +72,7 @@ export default function AiAssistant() {
             className="fixed bottom-[13.5rem] sm:bottom-40 right-4 sm:right-5 z-50 w-[92vw] max-w-sm bg-white rounded-3xl border border-black/10 shadow-2xl overflow-hidden flex flex-col"
             style={{ height: 'min(480px, calc(100dvh - 16rem))' }}
           >
-            <div className="bg-gradient-to-r from-[#1a1814] to-[#11100e] text-[#f4efe4] px-5 py-4 flex items-center gap-3 border-b border-[#c9a44a]/35">
+            <div className="bg-gradient-to-r from-[#FAFAF9] to-[#E8E8E7] text-[#1E1C1A] px-5 py-4 flex items-center gap-3 border-b border-[#E8E8E7]/35">
               <span className="w-9 h-9 rounded-full bg-white text-black grid place-items-center"><Sparkles size={16} /></span>
               <div className="flex-1">
                 <b className="text-sm block">TheKissa.co Assistant</b>
@@ -84,7 +84,7 @@ export default function AiAssistant() {
             <div ref={boxRef} className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#fafafa]">
               {msgs.map((m, i) => (
                 <div key={i} className={`flex ${m.from === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-line ${m.from === 'user' ? 'bg-[#c9a44a] text-[#11100e] rounded-br-md' : 'bg-white border border-black/10 rounded-bl-md'}`}>
+                  <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-line ${m.from === 'user' ? 'bg-[#1E1C1A] text-[#FFFFFF] rounded-br-md' : 'bg-[#FAFAF9] border border-[#E8E8E7]/10 rounded-bl-md'}`}>
                     {m.text}
                     {!!m.products?.length && (
                       <div className="mt-2 space-y-1.5">
@@ -94,7 +94,7 @@ export default function AiAssistant() {
                             <button
                               key={p.id}
                               onClick={() => { setQuickView(p.id); setOpen(false); navigate('/#shop'); document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}
-                              className="w-full text-left bg-[#f4f4f5] hover:bg-[#c9a44a] hover:text-[#11100e] transition rounded-xl px-3 py-2"
+                              className="w-full text-left bg-[#FAFAF9] hover:bg-[#1E1C1A] hover:text-[#FFFFFF] transition rounded-xl px-3 py-2"
                             >
                               <b className="block text-[12.5px]">{p.name}</b>
                               <span className="text-[11.5px] opacity-70">{p.id} · ₹{p.price.toLocaleString('en-IN')} · {full?.sizes?.slice(0, 4).join(', ')}</span>

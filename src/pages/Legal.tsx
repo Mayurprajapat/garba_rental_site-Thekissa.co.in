@@ -18,8 +18,8 @@ export const BUSINESS = {
 
 function Shell({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#11100e] text-[#f4efe4]">
-      <header className="bg-gradient-to-r from-[#1a1814] via-[#11100e] to-[#1a1814] text-white border-b border-[#c9a44a]/30">
+    <div className="min-h-screen bg-[#FAFAF9] text-[#1E1C1A]">
+      <header className="bg-gradient-to-r from-[#FAFAF9] to-[#E8E8E7] text-[#1E1C1A] border-b border-[#E8E8E7]/30">
         <div className="container-x py-4 flex items-center gap-2.5">
           <Link to="/" className="flex items-center gap-2.5">
             <Logo className="w-9 h-9" />

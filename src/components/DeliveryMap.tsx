@@ -15,7 +15,7 @@ function dot(color: string, pulse = false, cls = '') {
   });
 }
 
-export const ICON_STORE = dot('#c9a44a');
+export const ICON_STORE = dot('#1E1C1A');
 export const ICON_AGENT = dot('#e8590c', true, 'agent-glide');
 export const ICON_HOME = dot('#0f9d58');
 

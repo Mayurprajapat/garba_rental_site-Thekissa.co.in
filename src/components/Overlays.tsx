@@ -80,7 +80,7 @@ export function QuickView() {
                 <>
                 <img key={photos[photoIdx] ?? p.img} src={photos[photoIdx] ?? p.img} alt={p.name} decoding="async" className="w-full h-full object-contain" />
                 {soldOut && <span className="absolute inset-0 grid place-items-center bg-black/45 z-[2]"><span className="bg-white text-black text-[12px] font-black tracking-[0.14em] rounded-full px-4 py-2">OUT OF STOCK</span></span>}
-                {p.badge && !soldOut && <span className="absolute top-4 left-4 bg-[#c9a44a] text-[#11100e] text-[10px] font-bold tracking-[0.12em] rounded-full px-3 py-1.5 border border-white/70 z-[2]">{p.badge}</span>}
+                {p.badge && !soldOut && <span className="absolute top-4 left-4 bg-[#1E1C1A] text-[#FFFFFF] text-[10px] font-bold tracking-[0.12em] rounded-full px-3 py-1.5 border border-[#FAFAF9]/70 z-[2]">{p.badge}</span>}
                 {photoIdx > 0 && (
                   <span className="absolute top-4 right-4 bg-black/60 backdrop-blur text-white text-[10.5px] font-semibold rounded-full px-3 py-1.5">Same dress • another angle</span>
                 )}
@@ -88,7 +88,7 @@ export function QuickView() {
                 )}
                 {canSpin && (
                   <button onClick={() => { setSpin((v) => !v); }}
-                    className="absolute bottom-3 right-3 z-[2] bg-black/65 backdrop-blur text-white text-[11px] font-bold rounded-full px-3.5 py-2 hover:bg-[#c9a44a] hover:text-black transition">
+                    className="absolute bottom-3 right-3 z-[2] bg-[#FAFAF9]/65 backdrop-blur text-[#1E1C1A] text-[11px] font-bold rounded-full px-3.5 py-2 hover:bg-[#1E1C1A] hover:text-[#FFFFFF] transition">
                     {spin ? '✕ Photos' : '⟳ 360°'}
                   </button>
                 )}
@@ -131,7 +131,7 @@ export function QuickView() {
                       return (
                         <div key={a.name} className="flex gap-1.5">
                           <button onClick={() => togglePick(a.name)} title="Add with the dress"
-                            className={`flex-1 flex items-center gap-2 text-[12.5px] border rounded-xl px-3 py-2 transition text-left ${on ? 'border-[#c9a44a] bg-[#c9a44a] text-[#11100e]' : 'bg-white border-[#c9a44a]/35 hover:border-[#c9a44a]/70'}`}>
+                            className={`flex-1 flex items-center gap-2 text-[12.5px] border rounded-xl px-3 py-2 transition text-left ${on ? 'border-[#1E1C1A] bg-[#1E1C1A] text-[#FFFFFF]' : 'bg-[#FAFAF9] border-[#E8E8E7]/35 hover:border-[#1E1C1A]/70'}`}>
                             <span className={`w-4 h-4 rounded-md border grid place-items-center shrink-0 ${on ? 'bg-white text-black border-white' : 'border-black/25'}`}>
                               {on && <Check size={12} />}
                             </span>
@@ -157,7 +157,7 @@ export function QuickView() {
                 <p className="label-pro">Purchase price</p>
                 <div className="flex items-baseline gap-2 mt-1">
                   <b className="text-[18px]">₹{p.buy.toLocaleString('en-IN')}</b>
-                  <span className="text-[11px] font-black text-[#11100e] bg-[#c9a44a] rounded-full px-2 py-0.5">ONE-TIME PURCHASE</span>
+                  <span className="text-[11px] font-black text-[#1E1C1A] bg-[#FAFAF9] rounded-full px-2 py-0.5">ONE-TIME PURCHASE</span>
                 </div>
               </div>
               <div className="mt-3">
@@ -172,7 +172,7 @@ export function QuickView() {
                   ))}
                 </div>
               </div>
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mt-3"><b className="font-display text-[22px]">₹{(lineTotal * qty).toLocaleString('en-IN')}</b><span className="text-[11px] font-black text-[#11100e] bg-[#c9a44a] rounded-full px-2 py-0.5">PURCHASE</span></div>
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mt-3"><b className="font-display text-[22px]">₹{(lineTotal * qty).toLocaleString('en-IN')}</b><span className="text-[11px] font-black text-[#1E1C1A] rounded-full bg-[#FAFAF9] px-2 py-0.5">PURCHASE</span></div>
               <p className="text-[11.5px] text-black/55 font-medium mt-0.5">One-time purchase price.</p>
               <div className="flex items-center justify-between mt-4 border border-black/10 rounded-2xl px-3.5 py-2.5">
                 <span className="text-[12.5px] font-bold">Quantity <span className="block text-[11px] font-normal text-black/50">How many would you like?</span></span>

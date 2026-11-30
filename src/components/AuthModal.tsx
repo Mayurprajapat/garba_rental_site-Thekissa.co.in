@@ -115,7 +115,7 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
             role="dialog" aria-modal="true" aria-label="Customer account"
             className="relative w-full max-w-[400px] bg-white rounded-[1.5rem] ring-1 ring-black/10 shadow-[0_50px_100px_-40px_rgba(0,0,0,.6)] overflow-hidden"
           >
-            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#c9a44a] to-transparent" />
+            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#E8E8E7] to-transparent" />
             <button onClick={onClose} aria-label="Close" className="absolute top-3.5 right-3.5 w-9 h-9 grid place-items-center rounded-full bg-black/5 hover:bg-black hover:text-white transition z-10"><X size={15} /></button>
 
             {signedInSuccess ? (
@@ -126,7 +126,7 @@ export default function AuthModal({ open, onClose }: { open: boolean; onClose: (
               </div>
             ) : recoveryView ? (
               <form onSubmit={submit} className="p-6">
-                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-black tracking-[0.14em] uppercase text-[#765b20] bg-[#c9a44a]/[.12] border border-[#c9a44a]/35 rounded-full px-3 py-1"><KeyRound size={11} /> Password recovery</span>
+                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-black tracking-[0.14em] uppercase text-[#88847F] bg-[#FAFAF9]/[.12] border border-[#E8E8E7]/35 rounded-full px-3 py-1"><KeyRound size={11} /> Password recovery</span>
                 <h3 className="font-display font-black text-[22px] leading-tight mt-3">Choose a new password</h3>
                 <p className="text-[13px] text-black/55 mt-1">Set a password with at least 8 characters.</p>
                 <label className="block text-[11px] font-bold tracking-wide mt-4">

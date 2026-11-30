@@ -26,7 +26,7 @@ export function ToranDivider() {
           const b = TORAN_BLOOMS[i % TORAN_BLOOMS.length];
           return (
             <span key={i} className="flex flex-col items-center shrink-0">
-              <span className="w-px bg-[#c9a44a]/70" style={{ height: TORAN_DROPS[i % TORAN_DROPS.length] }} />
+              <span className="w-px bg-[#1E1C1A]/70" style={{ height: TORAN_DROPS[i % TORAN_DROPS.length] }} />
               <span className="toran-bloom" style={{ background: b.bg, width: b.w, height: b.h }} />
             </span>
           );
@@ -41,11 +41,11 @@ export function FeatureBanner() {
   const icons = [Sparkles, ShieldCheck, Navigation];
   const items = getSiteContent().features.map((t, i) => ({ icon: icons[i % icons.length], t }));
   return (
-    <div className="retail-feature-banner border-b border-[#c9a44a]/25 bg-[#171613]">
-      <div className="container-x grid grid-cols-2 divide-x divide-[#c9a44a]/20 py-4 lg:grid-cols-4">
+    <div className="retail-feature-banner border-b border-[#E8E8E7]/25 bg-[#FAFAF9]">
+      <div className="container-x grid grid-cols-2 divide-x divide-[#E8E8E7]/20 py-4 lg:grid-cols-4">
         {items.map((it) => (
           <span key={it.t} className="flex items-center justify-center gap-2.5 px-2 py-2 text-[11px] font-semibold leading-snug text-[#e2d5b6] sm:text-[12px]">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#11100e] text-[#d8bd77] ring-1 ring-[#c9a44a]/35">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#FAFAF9] text-[#88847F] ring-1 ring-[#E8E8E7]/35">
               <it.icon size={15} />
             </span>
             <span className="max-w-[180px]">{it.t}</span>
@@ -60,11 +60,11 @@ export function Process() {
   useSiteVersion();
   const proc = getSiteContent().process;
   return (
-    <section id="process" className="bg-[#11100e] border-y border-[#c9a44a]/20">
+    <section id="process" className="bg-[#FAFAF9] border-y border-[#E8E8E7]/20">
       <div className="container-x py-5">
       <div className="flex flex-col sm:flex-row sm:items-end gap-1 sm:gap-4">
         <h2 className="premium-heading font-display font-black text-lg sm:text-xl">{proc.title}</h2>
-        <a href="#shop" className="text-[13px] font-semibold text-[#d8bd77] underline underline-offset-2 decoration-[#c9a44a] sm:ml-auto shrink-0">Explore the collection →</a>
+        <a href="#shop" className="text-[13px] font-semibold text-[#88847F] underline underline-offset-2 decoration-[#1E1C1A] sm:ml-auto shrink-0">Explore the collection →</a>
       </div>
       <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2.5 mt-3">
         {proc.steps.map((s, i) => (
@@ -143,12 +143,12 @@ export function Faq() {
   useSiteVersion();
   const faqs = getSiteContent().faqs;
   return (
-    <section id="faq" className="cv-auto bg-[#171613] border-y border-[#c9a44a]/20">
+    <section id="faq" className="cv-auto bg-[#FAFAF9] border-y border-[#E8E8E7]/20">
       <div className="max-w-3xl mx-auto px-4 py-5">
       <h2 className="premium-heading font-display font-black text-lg sm:text-xl text-center">Frequently asked questions</h2>
       <div className="mt-3 space-y-2">
         {faqs.map((f, i) => (
-          <div key={`${i}-${f.q}`} className={`card overflow-hidden transition ${open === i ? 'card-shadow border-[#c9a44a]/60 ring-1 ring-[#c9a44a]/30' : ''}`}>
+          <div key={`${i}-${f.q}`} className={`card overflow-hidden transition ${open === i ? 'card-shadow border-[#E8E8E7]/60 ring-1 ring-[#E8E8E7]/30' : ''}`}>
             <button onClick={() => setOpen(open === i ? -1 : i)} className="w-full flex items-center justify-between gap-3 px-4 py-3 font-semibold text-left text-[14px]">
               {f.q}<ChevronDown size={17} className={`shrink-0 text-[#8a7584] transition ${open === i ? 'rotate-180' : ''}`} />
             </button>
@@ -167,7 +167,7 @@ export function Faq() {
 
 export function MobileBar() {
   return (
-    <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#11100e]/95 backdrop-blur border-t border-[#c9a44a]/35 px-4 pt-2.5" style={{ paddingBottom: 'calc(0.65rem + env(safe-area-inset-bottom))' }}>
+    <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FAFAF9]/95 backdrop-blur border-t border-[#E8E8E7]/35 px-4 pt-2.5" style={{ paddingBottom: 'calc(0.65rem + env(safe-area-inset-bottom))' }}>
       <div className="grid grid-cols-2 gap-2.5">
         <a href="#shop" className="bg-[#c9a44a] text-[#11100e] text-center font-semibold text-[13.5px] rounded-full py-3">Shop collection</a>
         <a href={waLink('Hi TheKissa.co! I need help choosing a product.')} target="_blank" className="bg-[#25d366] text-white text-center font-semibold text-[13.5px] rounded-full py-3">WhatsApp us</a>
@@ -180,8 +180,8 @@ export function Footer() {
   useSiteVersion();
   const foot = getSiteContent().footer;
   return (
-    <footer id="contact" className="cv-auto bg-gradient-to-b from-[#1a1814] via-[#11100e] to-[#090908] text-white/70 relative overflow-hidden">
-      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#c9a44a]/70 to-transparent" />
+    <footer id="contact" className="cv-auto bg-gradient-to-b from-[#FAFAF9] via-[#E8E8E7] to-[#FAFAF9] text-[#1E1C1A]/70 relative overflow-hidden">
+      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#E8E8E7]/70 to-transparent" />
       <div aria-hidden className="pointer-events-none select-none absolute -bottom-6 left-1/2 -translate-x-1/2 font-display font-black whitespace-nowrap leading-none text-[20vw] sm:text-[10rem] text-white/[.035]">TheKissa.co</div>
       <div className="container-x py-5 grid grid-cols-2 lg:grid-cols-4 gap-6 text-sm">
         <div>
@@ -196,7 +196,7 @@ export function Footer() {
         <div><h4 className="text-[#e8c66a] font-semibold mb-4 text-[13px] tracking-[0.14em]">SHOP</h4><div className="space-y-2.5 flex flex-col text-[13.5px]">{[['Women’s collection', '#shop'], ['Men’s collection', '#shop'], ['Accessories', '#shop']].map(([l, h]) => <a key={l as string} href={h as string} className="hover:text-white w-fit">{l as string}</a>)}</div></div>
         <div><h4 className="text-[#e8c66a] font-semibold mb-4 text-[13px] tracking-[0.14em]">SUPPORT</h4><div className="space-y-2.5 flex flex-col text-[13.5px]">{[['Our approach', '#process'], ['FAQs', '#faq'], ['Track an order', '/track'], ['About us', '/about'], ['Contact us', '/contact']].map(([l, h]) => <a key={l as string} href={h as string} className="hover:text-white w-fit">{l as string}</a>)}</div></div>
         <div><h4 className="text-[#e8c66a] font-semibold mb-4 text-[13px] tracking-[0.14em] flex items-center gap-1.5"><MapPin size={14} /> THEKISSA</h4><p className="text-[13px] leading-relaxed">{foot.delivery}<br /><br />{STORE.hours}</p>
-          <a href="/track" className="inline-flex items-center gap-1.5 mt-4 bg-[#c9a44a] text-[#11100e] font-semibold rounded-full px-4 py-2.5 text-xs hover:bg-[#dfc477] transition">Track your delivery →</a>
+          <a href="/track" className="inline-flex items-center gap-1.5 mt-4 bg-[#1E1C1A] text-[#FFFFFF] font-semibold rounded-full px-4 py-2.5 text-xs hover:bg-[#C6512C] transition">Track your delivery →</a>
         </div>
       </div>
       <div className="border-t border-white/10">
