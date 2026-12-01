@@ -1136,7 +1136,7 @@ body .storefront { background: var(--v2-bg) !important; }
 }
 
 /* Light surfaces → warm ivory */
-.storefront [class*="bg-white"],
+.storefront [class~="bg-white"],
 .storefront [class*="bg-[#FAFAF9]"],
 .storefront [class*="bg-[#FAFAF4]"],
 .storefront [class*="bg-[#F5F5F4]"],
@@ -1152,7 +1152,7 @@ body .storefront { background: var(--v2-bg) !important; }
 }
 
 /* Dark text → deep forest ink */
-.storefront [class*="text-[#1E1C1A]"],
+.storefront [class~="text-[#1E1C1A]"],
 .storefront [class*="text-[#11100e]"],
 .storefront [class*="text-[#1a0f1e]"],
 .storefront [class*="text-[#24201c]"],
@@ -1161,7 +1161,7 @@ body .storefront { background: var(--v2-bg) !important; }
 .storefront [class*="text-[#35241f]"],
 .storefront [class*="text-[#3b3834]"],
 .storefront [class*="text-[#4a423b]"],
-.storefront [class*="text-black"] {
+.storefront [class~="text-black"] {
   color: var(--v2-ink) !important;
 }
 
@@ -1180,16 +1180,28 @@ body .storefront { background: var(--v2-bg) !important; }
   color: var(--v2-muted) !important;
 }
 
-/* Primary dark buttons/chips → forest green */
-.storefront [class*="bg-[#1E1C1A]"],
-.storefront [class*="bg-[#11100e]"],
-.storefront [class*="bg-[#26231f]"],
-.storefront [class*="bg-[#302a25]"],
-.storefront [class*="bg-[#35241f]"],
-.storefront [class*="bg-[#191815]"],
-.storefront [class*="bg-[#1a1915]"] {
+/* Primary dark buttons/chips → forest green.
+   NOTE: match whole utility tokens only ([class~=]) so translucent variants such as
+   bg-[#1E1C1A]/[.07] (hero glow) or bg-white/90 keep their opacity instead of
+   being forced to a solid colour (that painted a giant green blob over the hero). */
+.storefront [class~="bg-[#1E1C1A]"],
+.storefront [class~="bg-[#11100e]"],
+.storefront [class~="bg-[#26231f]"],
+.storefront [class~="bg-[#302a25]"],
+.storefront [class~="bg-[#35241f]"],
+.storefront [class~="bg-[#191815]"],
+.storefront [class~="bg-[#1a1915]"] {
   background-color: var(--v2-forest) !important;
   border-color: var(--v2-forest) !important;
+}
+/* Near-opaque dark badges keep their translucency but adopt the forest hue */
+.storefront [class~="bg-[#1E1C1A]/95"] {
+  background-color: rgba(30, 58, 46, .95) !important;
+  border-color: rgba(30, 58, 46, .95) !important;
+}
+.storefront [class~="bg-[#1E1C1A]/90"] {
+  background-color: rgba(30, 58, 46, .90) !important;
+  border-color: rgba(30, 58, 46, .90) !important;
 }
 
 /* Terracotta accent → sienna */

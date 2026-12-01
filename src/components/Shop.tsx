@@ -211,7 +211,7 @@ export default function Shop() {
                 const on = activeCat?.id === c.id;
                 const n = tileCounts.get(c.id) ?? 0;
                 return (
-                  <button key={c.id} onClick={() => pickCat(on ? null : c)} className={`product-card ${on ? 'is-active' : ''}`}>
+                  <button key={c.id} onClick={() => pickCat(on ? null : c)} className={`product-card relative shrink-0 w-[140px] sm:w-[160px] h-[100px] sm:h-[112px] rounded-2xl overflow-hidden text-left transition-all duration-200 ${on ? 'is-active' : ''}`}>
                     <TileImg src={c.img} alt={c.label} />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
                     <span className="absolute top-2 right-2 text-[8.5px] font-bold tracking-wider uppercase bg-[#1E1C1A]/95 text-[#C5A652] ring-1 ring-[#1E1C1A]/45 rounded-full px-2 py-1">{n} {c.kind === 'item' ? (n === 1 ? 'Item' : 'Items') : (n === 1 ? 'Design' : 'Designs')}</span>
