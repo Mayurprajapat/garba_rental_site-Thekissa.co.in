@@ -78,8 +78,8 @@ export default function Navbar() {
     <header className="header sticky top-0 z-40 transition-all duration-300 bg-white px-4 sm:px-20 pt-2 sm:pt-0 pb-2 md:pb-0 border-b border-[#e8e8e7]">
       <div className="flex justify-between items-center w-full min-h-[40px]">
         <div className="relative flex items-center">
-          <a href="/" data-discover="true" className="flex w-auto md:w-auto md:justify-start mx-auto justify-center">
-            <div id="header-logo-wrapper" className="transition-opacity duration-300" style="opacity:1;visibility:visible">
+          <div data-discover="true" className="flex w-auto md:w-auto md:justify-start mx-auto justify-center">
+            <div id="header-logo-wrapper" className="transition-opacity duration-300" style={{ opacity: 1, visibility: 'visible' }}>
               <div id="actual-header-logo">
                 <a href="/" className="z-30 flex h-full w-full items-center justify-center lg:h-fit lg:w-fit">
                   <div className="relative h-full">
@@ -93,14 +93,14 @@ export default function Navbar() {
                 </a>
               </div>
             </div>
-          </a>
+          </div>
 
           {/* Mobile menu button */}
           <button type="button" aria-label="Menu" className="lg:hidden flex h-8 w-8 items-center justify-center mr-4">
-            <svg width="24" height="24" viewBox="0 0 25 24" fill="none" stroke="#1E1C12" stroke-width="1.2" class="icon icon-hamburger">
-              <path d="M0 5H24.0555" stroke="#1E1C12" stroke-width="1.2"></path>
-              <path d="M0 12.0156H24.0555" stroke="#1E1C12" stroke-width="1.2"></path>
-              <path d="M0 19.0312H24.0555" stroke="#1E1C12" stroke-width="1.2"></path>
+            <svg width="24" height="24" viewBox="0 0 25 24" fill="none" stroke="#1E1C12" strokeWidth="1.2" className="icon icon-hamburger">
+              <path d="M0 5H24.0555" stroke="#1E1C12" strokeWidth="1.2"></path>
+              <path d="M0 12.0156H24.0555" stroke="#1E1C12" strokeWidth="1.2"></path>
+              <path d="M0 19.0312H24.0555" stroke="#1E1C12" strokeWidth="1.2"></path>
             </svg>
           </button>
         </div>
