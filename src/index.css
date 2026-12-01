@@ -1092,3 +1092,246 @@ body {
 .admin-th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #8a7584; font-weight: 700; text-align: left; padding: 0.7rem 0.9rem; }
 .admin-td { padding: 0.75rem 0.9rem; font-size: 0.85rem; border-top: 1px solid rgba(26,15,30,.07); vertical-align: middle; }
 .status-pill { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 0.25rem 0.65rem; text-transform: capitalize; }
+
+/* ============================================================
+   NEW DESIGN  ·  "Sage & Forest"  (v2 storefront theme)
+   Scoped to .storefront so admin/other routes stay untouched.
+   Changes only colours/surfaces/spacing — no logic, no markup.
+   ============================================================ */
+:root {
+  --v2-bg:        #ecebe4;   /* page backdrop  – soft sage ivory */
+  --v2-surface:   #f7f6ef;   /* cards / panels – warm ivory     */
+  --v2-surface-2: #efeee6;   /* secondary panels                */
+  --v2-ink:       #22302a;   /* primary text  – deep forest     */
+  --v2-muted:     #6d7368;   /* secondary text – moss grey      */
+  --v2-line:      #d9d5c7;   /* hairline borders                */
+  --v2-forest:    #1e3a2e;   /* primary action / brand          */
+  --v2-forest-2:  #2c5340;   /* primary hover                   */
+  --v2-sienna:    #a45c3c;   /* accent (was terracotta)         */
+  --v2-brass:     #b58a46;   /* metallic accent (was gold)      */
+}
+
+/* Base canvas */
+.storefront {
+  background: var(--v2-bg) !important;
+  color: var(--v2-ink) !important;
+}
+.storefront body,
+body .storefront { background: var(--v2-bg) !important; }
+
+/* Section / surface blocks */
+.storefront #shop,
+.storefront #process,
+.storefront #looks,
+.storefront #faq,
+.storefront #contact,
+.storefront section,
+.storefront .retail-shop,
+.storefront .retail-toolbar,
+.storefront .retail-navbar,
+.storefront header,
+.storefront .header {
+  background-color: var(--v2-bg) !important;
+  border-color: var(--v2-line) !important;
+}
+
+/* Light surfaces → warm ivory */
+.storefront [class*="bg-white"],
+.storefront [class*="bg-[#FAFAF9]"],
+.storefront [class*="bg-[#FAFAF4]"],
+.storefront [class*="bg-[#F5F5F4]"],
+.storefront [class*="bg-[#fbf8f3]"],
+.storefront [class*="bg-[#eee9df]"],
+.storefront [class*="bg-[#f8f7f4]"],
+.storefront [class*="bg-[#f5f4f1]"],
+.storefront [class*="bg-[#f7f5ef]"],
+.storefront [class*="bg-[#ece3d4]"],
+.storefront [class*="bg-[#E9E1D3]"],
+.storefront [class*="bg-[#f7f3ea]"] {
+  background-color: var(--v2-surface) !important;
+}
+
+/* Dark text → deep forest ink */
+.storefront [class*="text-[#1E1C1A]"],
+.storefront [class*="text-[#11100e]"],
+.storefront [class*="text-[#1a0f1e]"],
+.storefront [class*="text-[#24201c]"],
+.storefront [class*="text-[#2c2925]"],
+.storefront [class*="text-[#302a25]"],
+.storefront [class*="text-[#35241f]"],
+.storefront [class*="text-[#3b3834]"],
+.storefront [class*="text-[#4a423b]"],
+.storefront [class*="text-black"] {
+  color: var(--v2-ink) !important;
+}
+
+/* Muted / grey text → moss grey */
+.storefront [class*="text-[#88847F]"],
+.storefront [class*="text-[#88847f]"],
+.storefront [class*="text-[#888477]"],
+.storefront [class*="text-[#b8b0a1]"],
+.storefront [class*="text-[#a9a08f]"],
+.storefront [class*="text-[#80756d]"],
+.storefront [class*="text-[#766e65]"],
+.storefront [class*="text-[#706a62]"],
+.storefront [class*="text-[#7d746b]"],
+.storefront [class*="text-[#A1A0A0]"],
+.storefront [class*="text-[#918a7c]"] {
+  color: var(--v2-muted) !important;
+}
+
+/* Primary dark buttons/chips → forest green */
+.storefront [class*="bg-[#1E1C1A]"],
+.storefront [class*="bg-[#11100e]"],
+.storefront [class*="bg-[#26231f]"],
+.storefront [class*="bg-[#302a25]"],
+.storefront [class*="bg-[#35241f]"],
+.storefront [class*="bg-[#191815]"],
+.storefront [class*="bg-[#1a1915]"] {
+  background-color: var(--v2-forest) !important;
+  border-color: var(--v2-forest) !important;
+}
+
+/* Terracotta accent → sienna */
+.storefront [class*="text-[#C6512C]"],
+.storefront [class*="text-[#c6512c]"],
+.storefront [class*="text-[#8f4d3f]"],
+.storefront [class*="text-[#a85a68]"],
+.storefront [class*="text-[#9a5a49]"],
+.storefront [class*="text-[#C5A652]"] {
+  color: var(--v2-sienna) !important;
+}
+.storefront [class*="bg-[#C6512C]"] {
+  background-color: var(--v2-sienna) !important;
+}
+
+/* Gold / brass accents */
+.storefront [class*="text-[#c9a44a]"],
+.storefront [class*="text-[#C9A44A]"],
+.storefront [class*="text-[#d8bd77]"],
+.storefront [class*="text-[#e2cb8d]"],
+.storefront [class*="text-[#8a6d00]"] {
+  color: var(--v2-brass) !important;
+}
+.storefront [class*="bg-[#c9a44a]"] {
+  background-color: var(--v2-brass) !important;
+  color: #1b1b12 !important;
+}
+
+/* Borders → soft sage line */
+.storefront [class*="border-[#E8E8E7]"],
+.storefront [class*="border-[#e8e8e7]"],
+.storefront [class*="border-[#E8E8E7]/25"],
+.storefront [class*="border-[#1E1C1A]/40"],
+.storefront [class*="border-[#1E1C1A]/35"],
+.storefront [class*="border-[#1E1C1A]/45"],
+.storefront [class*="border-[#1E1C1A]/25"],
+.storefront [class*="border-[#e8e4dc]"],
+.storefront [class*="border-[#e2ddd3]"],
+.storefront [class*="border-[#E8E8E7]/20"],
+.storefront [class*="border-[#E8E8E7]/35"],
+.storefront [class*="border-[#c9a44a]"] {
+  border-color: var(--v2-line) !important;
+}
+
+/* Primary buttons defined as custom classes */
+.storefront .btn-primary {
+  background: var(--v2-forest) !important;
+  color: #f7f6ef !important;
+  border-color: var(--v2-forest) !important;
+  box-shadow: 0 10px 26px -16px rgba(30, 58, 46, .6);
+}
+.storefront .btn-primary:hover { background: var(--v2-forest-2) !important; }
+.storefront .btn-gold {
+  background: var(--v2-brass) !important;
+  color: #1b1b12 !important;
+  border-color: var(--v2-brass) !important;
+}
+
+/* Product cards – rounder, ivory, gentle lift */
+.storefront .product-card {
+  background: var(--v2-surface) !important;
+  border: 1px solid var(--v2-line) !important;
+  border-radius: 18px !important;
+  overflow: hidden;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.storefront .product-card:hover {
+  border-color: var(--v2-brass) !important;
+  transform: translateY(-4px);
+  box-shadow: 0 26px 50px -34px rgba(34, 48, 42, .55);
+}
+
+/* Section headings get serif weight of the new theme */
+.storefront h1, .storefront h2, .storefront h3 {
+  color: var(--v2-ink);
+}
+
+/* Hero decorative rings recolor */
+.storefront [class*="border-[#1E1C1A]/[.12]"],
+.storefront [class*="border-[#1E1C1A]/[.07]"] {
+  border-color: rgba(30, 58, 46, .14) !important;
+}
+
+/* Navbar links keep readable */
+.storefront .nav-link,
+.storefront .navbar-nav a { color: var(--v2-ink) !important; }
+.storefront .navbar-nav a:hover { color: var(--v2-sienna) !important; }
+
+/* ---------- Layout polish for the new look ---------- */
+/* Hero: warm sage radial wash + subtle grid */
+.storefront #top {
+  background:
+    radial-gradient(60% 55% at 78% 12%, rgba(181,138,70,.10), transparent 60%),
+    radial-gradient(50% 50% at 8% 92%, rgba(30,58,46,.07), transparent 62%),
+    var(--v2-bg) !important;
+}
+.storefront #top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .35;
+  background-image:
+    linear-gradient(rgba(30,58,46,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30,58,46,.05) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(120% 90% at 70% 0%, #000 20%, transparent 80%);
+}
+
+/* Hero headline accent line + weight */
+.storefront #top h1 { color: var(--v2-ink) !important; }
+.storefront #top h1 span { color: var(--v2-sienna) !important; }
+
+/* Primary CTA – rounded forest pill with lift */
+.storefront #top button[class*="bg-[#1E1C1A]"],
+.storefront #top a[class*="bg-[#1E1C1A]"] {
+  border-radius: 999px !important;
+  background: var(--v2-forest) !important;
+  box-shadow: 0 14px 30px -18px rgba(30,58,46,.7);
+}
+.storefront #top button[class*="bg-[#1E1C1A]"]:hover {
+  background: var(--v2-forest-2) !important;
+}
+
+/* Search bar – ivory with sage border */
+.storefront #top form {
+  background: var(--v2-surface) !important;
+  border-color: var(--v2-line) !important;
+}
+
+/* Sticky header frosted sage */
+.storefront header.header {
+  background: rgba(247,246,239,.92) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--v2-line) !important;
+}
+
+/* Nav category strip */
+.storefront .retail-category-nav,
+.storefront .retail-category-nav a { background-color: var(--v2-surface) !important; color: var(--v2-ink) !important; }
+
+/* Rounded category pills */
+.storefront .category-btn,
+.storefront [role="tab"] { border-radius: 999px !important; }
