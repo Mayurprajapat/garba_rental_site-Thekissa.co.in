@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Navigation, Search } from 'lucide-react';
+import { ArrowLeft, MapPin, Navigation, Search } from 'lucide-react';
 import Logo from '../components/Logo';
 import { Footer } from '../components/Sections';
 import { STORE } from '../data/store';
@@ -18,20 +18,25 @@ export const BUSINESS = {
 
 function Shell({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#FAFAF9] text-[#1E1C1A]">
-      <header className="bg-gradient-to-r from-[#FAFAF9] to-[#E8E8E7] text-[#1E1C1A] border-b border-[#E8E8E7]/30">
-        <div className="container-x py-4 flex items-center gap-2.5">
-          <Link to="/" className="flex items-center gap-2.5">
-            <Logo className="w-9 h-9" />
-            <span className="font-display text-lg whitespace-nowrap">{STORE.brand}</span>
+    <div className="min-h-screen bg-[#FAFAF9] text-[#22302a]">
+      <header className="sticky top-0 z-30 border-b border-[#e3e0d6] bg-[#f7f6ef]/95 backdrop-blur">
+        <div className="container-x flex items-center gap-2.5 py-3">
+          <Link to="/" className="flex items-center gap-2.5" aria-label={`${STORE.brand} home`}>
+            <Logo className="h-9 w-9" />
+            <span className="whitespace-nowrap font-display text-lg text-[#22302a]">{STORE.brand}</span>
           </Link>
-          <Link to="/" className="ml-auto text-xs font-semibold text-white/70 hover:text-white">← Back to website</Link>
+          <Link
+            to="/"
+            className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#d9d5c7] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#22302a] transition hover:border-[#22302a] hover:bg-[#f1efe6]"
+          >
+            <ArrowLeft size={14} /> Back to shop
+          </Link>
         </div>
       </header>
-      <main className="container-x py-10 md:py-14 max-w-3xl">
-        <h1 className="font-display font-black text-3xl sm:text-4xl text-[#d8bd77]">{title}</h1>
-        <p className="text-xs text-[#b8b0a1] mt-2">Last updated: {updated}</p>
-        <div className="mt-6 space-y-5 text-[14.5px] leading-relaxed text-[#ded5c4]">{children}</div>
+      <main className="container-x max-w-3xl py-10 md:py-14">
+        <h1 className="font-display font-black text-3xl text-[#22302a] sm:text-4xl">{title}</h1>
+        <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6d7368]">Last updated: {updated}</p>
+        <div className="mt-6 space-y-5 text-[14.5px] leading-relaxed text-[#3f4a42]">{children}</div>
       </main>
       <Footer />
     </div>
@@ -39,7 +44,7 @@ function Shell({ title, updated, children }: { title: string; updated: string; c
 }
 
 function H({ children }: { children: React.ReactNode }) {
-  return <h2 className="font-bold text-[17px] text-[#d8bd77] pt-2">{children}</h2>;
+  return <h2 className="pt-2 text-[17px] font-bold text-[#a45c3c]">{children}</h2>;
 }
 
 function P({ children }: { children: React.ReactNode }) {
@@ -250,7 +255,7 @@ export function TrackPage() {
           <span className="w-10 h-10 rounded-xl grid place-items-center bg-[#641629] text-[#e8c66a] shrink-0"><MapPin size={17} /></span>
           <span className="min-w-0">
             <b className="block text-[14px]">Live delivery · {result.code}</b>
-            <span className="text-[12.5px] text-[#6f5b6a] capitalize">{result.status} · {result.agent} · tap to see the map →</span>
+            <span className="text-[12.5px] text-[#6d7368] capitalize">{result.status} · {result.agent} · tap to see the map →</span>
           </span>
         </Link>
       )}
@@ -261,13 +266,13 @@ export function TrackPage() {
               <span className="w-10 h-10 rounded-xl grid place-items-center bg-[#641629] text-[#e8c66a] shrink-0"><MapPin size={17} /></span>
               <span className="min-w-0">
                 <b className="block text-[14px]">Live delivery · {d.code}</b>
-                <span className="text-[12.5px] text-[#6f5b6a] capitalize">{d.status} · {d.customer} · {d.agent}{d.createdAt ? ` · ${new Date(d.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''} · tap to see the map →</span>
+                <span className="text-[12.5px] text-[#6d7368] capitalize">{d.status} · {d.customer} · {d.agent}{d.createdAt ? ` · ${new Date(d.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''} · tap to see the map →</span>
               </span>
             </Link>
           ))}
         </div>
       )}
-      <P><span className="text-[13px] text-[#8a7584]">Note: live location appears only when the delivery partner has sharing ON on their phone. For help, write to <a className="underline font-semibold" href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>.</span></P>
+      <P><span className="text-[13px] text-[#6d7368]">Note: live location appears only when the delivery partner has sharing ON on their phone. For help, write to <a className="underline font-semibold" href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>.</span></P>
     </Shell>
   );
 }

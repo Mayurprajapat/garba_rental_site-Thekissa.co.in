@@ -1107,6 +1107,6 @@ export function Toasts() {
 export function TrackFloat() {
   return (
     <a href="/track"
-      className="fixed bottom-24 right-4 sm:bottom-5 sm:right-5 z-40 w-14 h-14 grid place-items-center rounded-full bg-[#c9a44a] text-[#11100e] shadow-2xl hover:scale-110 transition ring-1 ring-white/20" aria-label="Track your delivery"><MapPin size={24} /></a>
+      className="fixed bottom-5 right-5 z-40 hidden h-14 w-14 place-items-center rounded-full bg-[#c9a44a] text-[#11100e] shadow-2xl ring-1 ring-white/20 transition hover:scale-110 sm:grid" aria-label="Track your delivery"><MapPin size={24} /></a>
   );
 }

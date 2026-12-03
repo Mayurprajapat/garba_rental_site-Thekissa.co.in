@@ -184,6 +184,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     steps: [
       { n: '01', h: 'Explore the collection', p: 'Browse the current edit and choose a size and quantity.' },
       { n: '02', h: 'Place your order', p: 'Complete payment through the online checkout. Orders are confirmed after payment verification.' },
+      { n: '03', h: 'Pack & deliver', p: 'We pack your picks with care and share tracking updates until they reach you.' },
     ],
   },
   looks: {
@@ -200,7 +201,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     { q: 'How do I place an order?', a: 'Choose an item, select a size and quantity, then complete checkout.' },
     { q: 'When is my order confirmed?', a: 'The store reviews the payment details before confirming an order. You can check updates in My Orders.' },
     { q: 'Need help choosing a size?', a: 'Contact TheKissa by WhatsApp or email before placing your order.' },
-    { q: 'Where can I find delivery and exchange details?', a: 'Contact TheKissa for current delivery, cancellation, refund and exchange terms before ordering.' },
+    { q: 'Where can I find delivery and payment details?', a: 'Contact TheKissa for current delivery, cancellation and refund terms before ordering.' },
   ],
   booking: {
     title: 'Shop TheKissa',

@@ -1,11 +1,11 @@
-import { Heart, MessageCircle, PackageSearch, Phone, Search, ShoppingBasket, UserRound, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Heart, MessageCircle, PackageSearch, Search, ShoppingBasket, UserRound, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { waLink } from '../data/products';
-import { STORE } from '../data/store';
 import AuthModal from './AuthModal';
 import { useAuth } from '../lib/auth';
 import { getMyOrders, OPEN_ORDERS_EVENT, subscribeMyOrders } from '../lib/myOrders';
-import { getSiteContent, useSiteVersion } from '../lib/siteContent';
+import { useSiteVersion } from '../lib/siteContent';
 import { useStore } from '../store/useStore';
 import Logo from './Logo';
 
@@ -17,15 +17,18 @@ export default function Navbar() {
   const setWishOnly = useStore((s) => s.setWishOnly);
   const setSearch = useStore((s) => s.setSearch);
   const setActiveCat = useStore((s) => s.setActiveCat);
+  const setGender = useStore((s) => s.setGender);
   const pushToast = useStore((s) => s.pushToast);
   const user = useAuth((s) => s.user);
   const passwordRecovery = useAuth((s) => s.passwordRecovery);
   const [scrolled, setScrolled] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
   const count = cart.reduce((a, c) => a + c.qty, 0);
   useSiteVersion();
-  const site = getSiteContent();
   const [orderCount, setOrderCount] = useState(() => {
     try { return getMyOrders().length; } catch { return 0; }
   });
@@ -45,6 +48,74 @@ export default function Navbar() {
   }, [passwordRecovery]);
 
   const openOrders = () => window.dispatchEvent(new Event(OPEN_ORDERS_EVENT));
+
+  const goToSection = (id: string) => {
+    setMenuOpen(false);
+    if (location.pathname !== '/') {
+      navigate('/');
+      window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+    } else {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const pickCollection = (g: 'women' | 'men' | 'all') => {
+    setGender(g === 'all' ? 'women' : g);
+    setActiveCat(null);
+    setSearch('');
+    setWishOnly(false);
+    goToSection('shop');
+  };
+
+  const goToPage = (path: string) => {
+    setMenuOpen(false);
+    navigate(path);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openMyOrders = () => {
+    setMenuOpen(false);
+    if (location.pathname !== '/') {
+      navigate('/');
+      window.setTimeout(() => window.dispatchEvent(new Event(OPEN_ORDERS_EVENT)), 400);
+    } else {
+      openOrders();
+    }
+  };
+
+  const openSearch = () => {
+    goToSection('shop');
+    window.setTimeout(() => {
+      const input = document.getElementById('shop-search');
+      if (input) { input.focus({ preventScroll: true }); return; }
+      // Men's tab can be a "coming soon" state with no toolbar — search the women's edit instead.
+      setGender('women');
+      window.setTimeout(() => document.getElementById('shop-search')?.focus({ preventScroll: true }), 300);
+    }, 450);
+  };
+
+  // Mobile menu: outside click, Escape, scroll-lock and desktop-resize close.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    const onResize = () => { if (window.innerWidth >= 768) setMenuOpen(false); };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => { setMenuOpen(false); }, [location.pathname]);
 
   useEffect(() => {
     const f = () => setScrolled(window.scrollY > 16);
@@ -67,27 +138,27 @@ export default function Navbar() {
     document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Westside-style navbar links
-  const links: [string, string][] = [
-    ['New In', '#shop'],
-    ['Woman', '#shop'],
-    ['Man', '#shop'],
+  // Storefront navigation — collection links switch the shop tab before scrolling.
+  const links: { label: string; gender: 'women' | 'men' | 'all' }[] = [
+    { label: 'New In', gender: 'all' },
+    { label: 'Woman', gender: 'women' },
+    { label: 'Man', gender: 'men' },
   ];
 
   return (
     <>
-    <header className="header sticky top-0 z-40 transition-all duration-300 bg-white px-4 sm:px-20 pt-2 sm:pt-0 pb-2 md:pb-0 border-b border-[#e8e8e7]">
+    <header ref={headerRef} className="header sticky top-0 z-40 transition-all duration-300 bg-white px-4 sm:px-8 lg:px-20 pt-2 sm:pt-0 pb-2 md:pb-0 border-b border-[#e8e8e7]">
       <div className="flex justify-between items-center w-full min-h-[40px]">
         <div className="relative flex items-center">
           <div data-discover="true" className="flex w-auto md:w-auto md:justify-start mx-auto justify-center">
             <div id="header-logo-wrapper" className="transition-opacity duration-300" style={{ opacity: 1, visibility: 'visible' }}>
               <div id="actual-header-logo">
-                <a href="/" className="z-30 flex h-full w-full items-center justify-center lg:h-fit lg:w-fit">
+                <Link to="/" className="z-30 flex h-full w-full items-center justify-center lg:h-fit lg:w-fit">
                   <div className="relative flex h-full items-center gap-2">
                     <Logo className="h-8 w-8 md:h-9 md:w-9" />
                     <span className="hidden font-display text-xl leading-none tracking-tight text-[#22302a] lg:inline">TheKissa<span className="text-[#a45c3c]">.co</span></span>
                   </div>
-                </a>
+                </Link>
               </div>
             </div>
           </div>
@@ -107,12 +178,15 @@ export default function Navbar() {
         </div>
 
         {/* Desktop navigation */}
-        <nav className="navbar-nav hidden md:flex items-center gap-8">
-          {links.map(([label, href]) => (
-            <a key={label} href={href} className="text-[12px] font-medium text-[#1E1C1A] transition hover:text-[#C6512C]" data-discover="true">
-              {label}
-            </a>
+        <nav className="navbar-nav hidden md:flex items-center gap-7 lg:gap-8">
+          {links.map((l) => (
+            <button key={l.label} type="button" onClick={() => pickCollection(l.gender)} className="text-[12px] font-medium text-[#1E1C1A] transition hover:text-[#C6512C]" data-discover="true">
+              {l.label}
+            </button>
           ))}
+          <button type="button" onClick={() => goToPage('/wardrobe')} className="text-[12px] font-medium text-[#1E1C1A] transition hover:text-[#C6512C]">
+            Wardrobe
+          </button>
         </nav>
 
         {/* CTA Right side */}
@@ -124,7 +198,7 @@ export default function Navbar() {
             aria-label="Wishlist"
             className={`relative grid h-8 w-8 place-items-center rounded-full border transition ${wishOnly ? 'border-[#1E1C1A] bg-[#1E1C1A] text-[#FFFFFF]' : 'border-[#E8E8E7] bg-[#FAFAF9] text-[#88847F] hover:border-[#1E1C1A]'}`}
           >
-            <Heart size={16} className={wishOnly ? 'fill-[#FFFFFF] text-[#FFFFFF]' : wishlist.length ? 'fill-[#88847F] text-[#88847F]' : 'text-[#E2E0DE]'}/>
+            <Heart size={16} className={wishOnly ? 'fill-[#FFFFFF] text-[#FFFFFF]' : wishlist.length ? 'fill-[#88847F] text-[#88847F]' : 'text-[#6f7a6e]'}/>
             {wishlist.length > 0 && <span className={`absolute -top-1 -right-1 text-[8px] font-bold min-w-5 h-5 px-1 grid place-items-center rounded-full ${wishOnly ? 'bg-[#FFFFFF] text-[#88847F]' : 'bg-[#1E1C1A] text-[#FFFFFF]'}`}>{wishlist.length}</span>}
           </button>
 
@@ -146,13 +220,10 @@ export default function Navbar() {
             WhatsApp
           </a>
 
-          {/* Search mobile button */}
-          <button onClick={() => {
-            document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
-            setTimeout(() => document.getElementById('shop-search')?.focus({ preventScroll: true }), 500);
-          }}
-            className="hidden h-8 w-8 place-items-center rounded-full border border-[#E8E8E7] bg-[#FAFAF9] text-[#88847F] transition hover:border-[#1E1C1A] sm:h-9 sm:w-9 sm:gap-1.5" title="Search collection" aria-label="Search collection">
-            <Search size={16} className="shrink-0"/>
+          {/* Search */}
+          <button onClick={openSearch} type="button"
+            className="grid h-8 w-8 place-items-center rounded-full border border-[#E8E8E7] bg-[#FAFAF9] text-[#88847F] transition hover:border-[#1E1C1A] hover:text-[#1E1C1A]" title="Search collection" aria-label="Search collection">
+            <Search size={15} className="shrink-0"/>
           </button>
         </div>
       </div>
@@ -161,13 +232,20 @@ export default function Navbar() {
       {menuOpen && (
         <div id="mobile-menu" className="absolute inset-x-0 top-full z-50 border-b border-[#E8E8E7] bg-[#F7F6EF] shadow-[0_24px_50px_-30px_rgba(20,39,31,.6)] md:hidden">
           <nav className="container-x flex flex-col gap-1 py-4">
-            {links.map(([label, href]) => (
-              <a key={label} href={href} onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">
-                {label}
-              </a>
+            {links.map((l) => (
+              <button key={l.label} type="button" onClick={() => pickCollection(l.gender)} className="rounded-xl px-3 py-2.5 text-left text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">
+                {l.label}
+              </button>
             ))}
-            <a href="/track" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">Track an order</a>
-            <button onClick={() => { setMenuOpen(false); setAuthOpen(true); }} className="rounded-xl px-3 py-2.5 text-left text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">
+            <button type="button" onClick={() => goToPage('/wardrobe')} className="rounded-xl px-3 py-2.5 text-left text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">
+              My wardrobe
+            </button>
+            <button type="button" onClick={openMyOrders} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">
+              <PackageSearch size={16} className="text-[#a45c3c]" /> My orders
+              {orderCount > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#22302a] px-1.5 text-[10px] font-bold text-white">{orderCount}</span>}
+            </button>
+            <Link to="/track" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">Track a delivery</Link>
+            <button type="button" onClick={() => { setMenuOpen(false); setAuthOpen(true); }} className="rounded-xl px-3 py-2.5 text-left text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">
               {user ? 'My account' : 'Sign in'}
             </button>
             <a href={waLink('Hi TheKissa.co! I need help with a product or order.')} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)} className="mt-1 inline-flex w-fit items-center gap-2 rounded-full bg-[#22613d] px-4 py-2.5 text-[13px] font-bold text-white">

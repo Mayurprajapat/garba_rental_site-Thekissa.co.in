@@ -42,7 +42,7 @@ function ProductCard({ p, index, featured = false }: { p: LiveProduct; index: nu
   const freeDandiya = lookFor(p).some((a) => a.tag === 'free' && /dandiya/i.test(a.name));
   const frames = spinFramesFor(p);
   const soldOut = (p.stock ?? 1) <= 0;
-  const catLabel = { women: 'Women', men: 'Kids', combo: 'Premium' }[p.category] ?? p.category;
+  const catLabel = { women: 'Women', men: 'Men', combo: 'Premium' }[p.category] ?? p.category;
   const colors = (p.colors ?? []).slice(0, 3);
 
   return (
@@ -181,7 +181,13 @@ export default function Shop() {
     return l;
   }, [PRODUCTS, activeCat, search, sort, minPrice, maxPrice, colors, gender, wishOnly, wishlist, siteV]);
 
-  const genderCounts = useMemo(() => ({ women: PRODUCTS.filter((p) => p.category !== 'men').length, men: PRODUCTS.filter((p) => p.category === 'men' || p.category === 'combo').length }), [PRODUCTS, siteV]);
+  // Counts match the products actually shown at rest (outfits only, no single accessories).
+  const genderCounts = useMemo(() => ({
+    women: PRODUCTS.filter((p) => p.category !== 'men' && isOutfit(p)).length,
+    men: PRODUCTS.filter((p) => (p.category === 'men' || p.category === 'combo') && isOutfit(p)).length,
+  }), [PRODUCTS, siteV]);
+  // Men's tab can be an intentional "coming soon" state — hide women-only category art there.
+  const menEmpty = gender === 'men' && genderCounts.men === 0;
 
   const itemList = useMemo(() => {
     if (!isItemMode) return [];
@@ -215,11 +221,11 @@ export default function Shop() {
         <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
           <div>
             <p className="text-[10px] font-medium tracking-wide text-[#88847F] mb-1">{loading ? 'Updating collection&hellip;' : live ? 'In stock · ready to ship' : 'The collection'}</p>
-            <h2 className="font-display font-medium text-3xl sm:text-[42px] mt-1 tracking-tight">Shop <span className="text-[#88847F] sm:ml-auto">Women&apos;s Collection</span></h2>
+            <h2 className="font-display font-medium text-3xl sm:text-[42px] mt-1 tracking-tight">Shop <span className="text-[#88847F] sm:ml-auto">{gender === 'men' ? "Men's" : "Women's"} Collection</span></h2>
           </div>
         </div>
 
-        {cats.length > 0 && (
+        {cats.length > 0 && !menEmpty && (
           <div className="container-x pb-2">
             <div className="flex gap-2.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1">
               {cats.map((c) => {
@@ -238,6 +244,7 @@ export default function Shop() {
           </div>
         )}
 
+        {!menEmpty && (
         <div className="sticky top-[57px] z-30 bg-white border-y border-[#E8E8E7]">
           <div className="container-x py-2 flex flex-col gap-2">
             <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
@@ -245,7 +252,7 @@ export default function Shop() {
               {cats.map((c) => <button key={c.id} onClick={() => pickCat(c)} className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-semibold border transition-all duration-200 ${activeCat?.id === c.id ? 'bg-[#1E1C1A] text-[#FFFFFF] border-[#1E1C1A]' : 'bg-[#FAFAF9] text-[#88847F] border-[#1E1C1A]/30 hover:border-[#1E1C1A]/70 hover:text-[#FAFAFA]'}`}>{c.label}</button>)}
             </div>
             <div className="flex items-center gap-2">
-              <div className="flex flex-1 items-center gap-1.5 bg-[#FAFAF9] border border-[#1E1C1A]/30 rounded-full pl-3 pr-1 py-1 focus-within:border-[#1E1C1A]/70 transition min-w-0"><Search size={14} className="text-[#1E1C1A] shrink-0" /><input id="shop-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search &mdash; mirror, red, blouse&hellip;" className="flex-1 bg-transparent text-[#FAFAF9] outline-none text-[12.5px] min-w-0 placeholder:text-[#88847F]" />{search.trim() && <button onClick={() => setSearch('')} aria-label="Clear search" className="w-7 h-7 grid place-items-center rounded-full bg-black/5 hover:bg-black hover:text-white transition shrink-0"><X size={12} /></button>}</div>
+              <div className="flex flex-1 items-center gap-1.5 bg-[#FAFAF9] border border-[#1E1C1A]/30 rounded-full pl-3 pr-1 py-1 focus-within:border-[#1E1C1A]/70 transition min-w-0"><Search size={14} className="text-[#1E1C1A] shrink-0" /><input id="shop-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search — mirror, red, blouse…" aria-label="Search the collection" className="flex-1 bg-transparent text-[#1E1C1A] outline-none text-[12.5px] min-w-0 placeholder:text-[#8a9184]" />{search.trim() && <button onClick={() => setSearch('')} aria-label="Clear search" className="w-7 h-7 grid place-items-center rounded-full bg-black/5 hover:bg-black hover:text-white transition shrink-0"><X size={12} /></button>}</div>
               <button onClick={() => setShowFilters((v) => !v)} className="shrink-0 relative flex items-center gap-1.5 text-[12.5px] font-semibold text-[#88847F] border border-[#1E1C1A]/30 rounded-full px-3.5 py-1.5 hover:border-[#1E1C1A]/70 bg-[#FAFAF9] transition"><SlidersHorizontal size={14} /><span className="hidden sm:inline">Filters</span>{activeFilters > 0 && <span className="w-4 h-4 rounded-full bg-[#1E1C1A] text-[#FFFFFF] text-[9px] font-bold grid place-items-center">{activeFilters}</span>}</button>
             </div>
 
@@ -264,9 +271,10 @@ export default function Shop() {
             )}
           </div>
         </div>
+        )}
 
         <div className="container-x py-4">
-          <GenderSwipe value={gender} onChange={setGender} womenCount={genderCounts.women} menCount={genderCounts.men}>
+          <GenderSwipe value={gender} onChange={(g) => { setGender(g); setActiveCat(null); setSearch(''); setWishOnly(false); }} womenCount={genderCounts.women} menCount={genderCounts.men}>
             {loading && (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3" aria-hidden>
                 {Array.from({ length: 8 }).map((_, i) => (
@@ -292,14 +300,14 @@ export default function Shop() {
               <>
                 <motion.div layout className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mt-5">
                   <AnimatePresence mode="popLayout">
-                    {list.map((p, i) => <ProductCard key={p.id} p={p} index={i} featured={i % 4 === 0} />)}
+                    {list.map((p, i) => <ProductCard key={p.id} p={p} index={i} featured={i % 5 === 0} />)}
                   </AnimatePresence>
                 </motion.div>
                 {list.length === 0 && !loading && (
                   <div className="text-center py-12">
                     <span className="mx-auto w-14 h-14 rounded-full bg-[#FAFAF9] ring-1 ring-[#1E1C1A]/40 grid place-items-center"><SearchX size={22} className="text-[#1E1C1A]" /></span>
-                    <p className="font-display font-semibold text-lg mt-4">{gender === 'men' ? "Men&apos;s edit is coming soon" : 'Nothing found'}</p>
-                    <p className="text-[#88847F] text-[13px] mt-1">{gender === 'men' ? 'The men&apos;s collection drops shortly &mdash; meanwhile the women&apos;s edit is ready.' : 'Try another search, colour or price band.'}</p>
+                    <p className="font-display font-semibold text-lg mt-4">{gender === 'men' && genderCounts.men === 0 ? "Men's edit is coming soon" : 'Nothing found'}</p>
+                    <p className="text-[#88847F] text-[13px] mt-1">{gender === 'men' && genderCounts.men === 0 ? "The men's collection drops shortly — meanwhile the women's edit is ready." : 'Try another search, colour or price band.'}</p>
                     <div className="flex flex-wrap gap-2 justify-center mt-4"><button onClick={resetFilters} className="btn-primary !py-2.5 !text-[13px]">Reset filters</button>{gender === 'men' && <button onClick={() => setGender('women')} className="btn-outline-dark !py-2.5 !text-[13px]">View Women&apos;s edit</button>}</div>
                   </div>
                 )}

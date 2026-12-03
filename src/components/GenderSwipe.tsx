@@ -53,7 +53,7 @@ export default function GenderSwipe({
                 className={`relative z-10 px-4 sm:px-6 py-2.5 text-[13px] sm:text-[14px] font-black transition-colors duration-300 ${on ? 'text-white' : 'text-black/55 hover:text-black'}`}>
                 {on && (
                   <motion.span layoutId="gender-pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    className="absolute inset-0 rounded-full bg-gradient-to-b from-[#FAFAF9] to-[#E8E8E7] ring-1 ring-[#E8E8E7]/50 shadow-[0_10px_22px_-14px_rgba(0,0,0,.08)]" />
+                    className="absolute inset-0 rounded-full bg-gradient-to-b from-[#2a2f28] to-[#161a15] ring-1 ring-black/20 shadow-[0_10px_22px_-14px_rgba(20,39,31,.55)]" />
                 )}
                 <span className="relative flex items-center gap-1.5">
                   {t.label}

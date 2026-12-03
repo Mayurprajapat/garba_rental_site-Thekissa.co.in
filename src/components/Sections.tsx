@@ -81,7 +81,7 @@ export function Process() {
         <h2 className="premium-heading font-display font-black text-lg sm:text-xl">{proc.title}</h2>
         <a href="#shop" className="text-[13px] font-semibold text-[#88847F] underline underline-offset-2 decoration-[#1E1C1A] sm:ml-auto shrink-0">Explore the collection →</a>
       </div>
-      <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-2.5 mt-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3">
         {proc.steps.map((s, i) => (
           <motion.div key={`${s.n}-${i}`} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.07 }}
             className="card card-hover p-3.5 relative overflow-hidden">
@@ -158,7 +158,7 @@ export function Faq() {
   useSiteVersion();
   const faqs = getSiteContent().faqs;
   return (
-    <section id="faq" className="cv-auto bg-[#FAFAF9] border-y border-[#E8E8E7]/20">
+    <section id="faq" className="bg-[#FAFAF9] border-y border-[#E8E8E7]/20">
       <div className="max-w-3xl mx-auto px-4 py-5">
       <h2 className="premium-heading font-display font-black text-lg sm:text-xl text-center">Frequently asked questions</h2>
       <div className="mt-3 space-y-2">
@@ -195,7 +195,7 @@ export function Footer() {
   useSiteVersion();
   const foot = getSiteContent().footer;
   return (
-    <footer id="contact" className="sf-footer cv-auto relative overflow-hidden">
+    <footer id="contact" className="sf-footer relative overflow-hidden">
       <div className="sf-footer-cta">
         <div className="container-x flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between md:py-12">
           <div className="max-w-xl">

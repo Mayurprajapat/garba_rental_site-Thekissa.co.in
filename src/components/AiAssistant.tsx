@@ -49,7 +49,7 @@ export default function AiAssistant() {
         aria-label="AI assistant"
         aria-expanded={open}
         title={open ? 'Close assistant' : 'Ask AI for outfit help'}
-        className="fixed bottom-[9.5rem] sm:bottom-24 right-4 sm:right-5 z-40 flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1E1C1A] to-[#C6512C] text-[#FAFAF9] shadow-[0_16px_36px_-12px_rgba(0,0,0,.7)] ring-1 ring-[#1E1C1A]/55 hover:scale-[1.04] active:scale-95 transition h-13 w-13 sm:h-auto sm:w-auto sm:px-4 sm:py-2.5"
+        className="fixed bottom-[5.5rem] right-4 sm:bottom-24 sm:right-5 z-40 flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1E1C1A] to-[#C6512C] text-[#FAFAF9] shadow-[0_16px_36px_-12px_rgba(0,0,0,.7)] ring-1 ring-[#1E1C1A]/55 hover:scale-[1.04] active:scale-95 transition h-13 w-13 sm:h-auto sm:w-auto sm:px-4 sm:py-2.5"
       >
         <span className="relative grid place-items-center shrink-0">
           {open ? <X size={20} /> : <Bot size={20} />}
@@ -58,7 +58,7 @@ export default function AiAssistant() {
         {!open && (
           <span className="hidden sm:flex flex-col items-start leading-tight text-left pr-0.5">
             <span className="text-[13px] font-bold leading-none">AI Help</span>
-            <span className="text-[10.5px] text-black/60 font-medium leading-none mt-1">Outfit finder</span>
+            <span className="text-[10.5px] text-white/70 font-medium leading-none mt-1">Outfit finder</span>
           </span>
         )}
       </button>
@@ -76,9 +76,9 @@ export default function AiAssistant() {
               <span className="w-9 h-9 rounded-full bg-white text-black grid place-items-center"><Sparkles size={16} /></span>
               <div className="flex-1">
                 <b className="text-sm block">TheKissa.co Assistant</b>
-                <span className="text-[11px] text-white/60">Demo AI · suggests from our catalog only</span>
+                <span className="text-[11px] text-[#6d7368]">Demo AI · suggests from our catalog only</span>
               </div>
-              <button onClick={() => setOpen(false)} aria-label="Close" className="text-white/60 hover:text-[#d8bd77]"><X size={17} /></button>
+              <button onClick={() => setOpen(false)} aria-label="Close" className="text-[#6d7368] transition hover:text-[#a45c3c]"><X size={17} /></button>
             </div>
 
             <div ref={boxRef} className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#fafafa]">
