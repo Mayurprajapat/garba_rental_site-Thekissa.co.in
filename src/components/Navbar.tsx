@@ -1,4 +1,4 @@
-import { Heart, MessageCircle, PackageSearch, Phone, Search, ShoppingBasket, UserRound } from 'lucide-react';
+import { Heart, MessageCircle, PackageSearch, Phone, Search, ShoppingBasket, UserRound, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { waLink } from '../data/products';
 import { STORE } from '../data/store';
@@ -22,6 +22,7 @@ export default function Navbar() {
   const passwordRecovery = useAuth((s) => s.passwordRecovery);
   const [scrolled, setScrolled] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const count = cart.reduce((a, c) => a + c.qty, 0);
   useSiteVersion();
   const site = getSiteContent();
@@ -82,13 +83,9 @@ export default function Navbar() {
             <div id="header-logo-wrapper" className="transition-opacity duration-300" style={{ opacity: 1, visibility: 'visible' }}>
               <div id="actual-header-logo">
                 <a href="/" className="z-30 flex h-full w-full items-center justify-center lg:h-fit lg:w-fit">
-                  <div className="relative h-full">
-                    <img 
-                      alt="TheKissa.co logo" 
-                      decoding="async" 
-                      src="/favicon.svg" 
-                      className="main-logo h-6 md:h-8 max-w-full object-contain transition-opacity duration-300 ease-in group-hover/header:opacity-100"
-                    />
+                  <div className="relative flex h-full items-center gap-2">
+                    <Logo className="h-8 w-8 md:h-9 md:w-9" />
+                    <span className="hidden font-display text-xl leading-none tracking-tight text-[#22302a] lg:inline">TheKissa<span className="text-[#a45c3c]">.co</span></span>
                   </div>
                 </a>
               </div>
@@ -96,12 +93,16 @@ export default function Navbar() {
           </div>
 
           {/* Mobile menu button */}
-          <button type="button" aria-label="Menu" className="lg:hidden flex h-8 w-8 items-center justify-center mr-4">
-            <svg width="24" height="24" viewBox="0 0 25 24" fill="none" stroke="#1E1C12" strokeWidth="1.2" className="icon icon-hamburger">
-              <path d="M0 5H24.0555" stroke="#1E1C12" strokeWidth="1.2"></path>
-              <path d="M0 12.0156H24.0555" stroke="#1E1C12" strokeWidth="1.2"></path>
-              <path d="M0 19.0312H24.0555" stroke="#1E1C12" strokeWidth="1.2"></path>
-            </svg>
+          <button type="button" aria-label="Menu" aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen((v) => !v)} className="md:hidden flex h-8 w-8 items-center justify-center mr-2 sm:mr-4">
+            {menuOpen ? (
+              <X size={20} className="text-[#1E1C12]" />
+            ) : (
+              <svg width="24" height="24" viewBox="0 0 25 24" fill="none" stroke="#1E1C12" strokeWidth="1.2" className="icon icon-hamburger">
+                <path d="M0 5H24.0555" stroke="#1E1C12" strokeWidth="1.2"></path>
+                <path d="M0 12.0156H24.0555" stroke="#1E1C12" strokeWidth="1.2"></path>
+                <path d="M0 19.0312H24.0555" stroke="#1E1C12" strokeWidth="1.2"></path>
+              </svg>
+            )}
           </button>
         </div>
 
@@ -128,19 +129,19 @@ export default function Navbar() {
           </button>
 
           {/* Cart */}
-          <button onClick={() => setCartOpen(true)} className="relative grid h-8 w-8 place-items-center rounded-full bg-[#FAFAF9] border border-[#E8E8E7] transition hover:border-[#1E1C1A]">
+          <button onClick={() => setCartOpen(true)} aria-label={`Cart (${count})`} className="relative grid h-8 w-8 place-items-center rounded-full bg-[#FAFAF9] border border-[#E8E8E7] text-[#1E1C1A] transition hover:border-[#1E1C1A]">
             <ShoppingBasket size={15} className="shrink-0"/>
-            <span className="grid h-7 min-w-7 place-items-center rounded-full bg-[#1E1C1A] text-[#FFFFFF] text-xs font-bold">{count}</span>
+            <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#1E1C1A] px-1 text-[8px] font-bold leading-none text-[#FFFFFF]">{count}</span>
           </button>
 
           {/* Login/Sign in */}
-          <button onClick={() => setAuthOpen(true)} className="flex h-8 items-center justify-center rounded-full border border-[#E8E8E7] bg-[#FAFAF9] px-3 text-[12px] font-medium text-[#1E1C1A] transition hover:border-[#1E1C1A]">
+          <button onClick={() => setAuthOpen(true)} className="hidden h-8 items-center justify-center gap-1.5 rounded-full border border-[#E8E8E7] bg-[#FAFAF9] px-3 text-[12px] font-medium text-[#1E1C1A] transition hover:border-[#1E1C1A] sm:flex">
+            <UserRound size={14} className="shrink-0"/>
             {user ? 'Account' : 'Sign in'}
-            <UserRound size={14} className="shrink-0 mr-1"/>
           </button>
 
           {/* WhatsApp */}
-          <a href={waLink('Hi TheKissa.co! I need help with a product or order.')} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-full border border-[#E8E8E7] bg-[#FAFAF4] px-3.5 py-2.5 text-[11px] font-bold text-[#22613d] transition hover:bg-[#EAEFEB]">
+          <a href={waLink('Hi TheKissa.co! I need help with a product or order.')} target="_blank" rel="noreferrer" className="hidden h-8 items-center gap-1.5 rounded-full border border-[#E8E8E7] bg-[#FAFAF4] px-3 text-[11px] font-bold text-[#22613d] transition hover:bg-[#EAEFEB] md:flex">
             <MessageCircle size={14} className="shrink-0"/>
             WhatsApp
           </a>
@@ -155,17 +156,27 @@ export default function Navbar() {
           </button>
         </div>
       </div>
-    </header>
 
-    <nav className="retail-category-nav hidden border-b border-[#e8e8e7] bg-white lg:block">
-      <div className="container-x flex h-[38px] items-center justify-center gap-8 overflow-hidden">
-        {links.map(([label, href]) => (
-          <a key={label} href={href} className="whitespace-nowrap text-[13px] font-medium text-[#3b3834] transition hover:text-black">
-            {label}
-          </a>
-        ))}
-      </div>
-    </nav>
+      {/* Mobile dropdown menu */}
+      {menuOpen && (
+        <div id="mobile-menu" className="absolute inset-x-0 top-full z-50 border-b border-[#E8E8E7] bg-[#F7F6EF] shadow-[0_24px_50px_-30px_rgba(20,39,31,.6)] md:hidden">
+          <nav className="container-x flex flex-col gap-1 py-4">
+            {links.map(([label, href]) => (
+              <a key={label} href={href} onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">
+                {label}
+              </a>
+            ))}
+            <a href="/track" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">Track an order</a>
+            <button onClick={() => { setMenuOpen(false); setAuthOpen(true); }} className="rounded-xl px-3 py-2.5 text-left text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">
+              {user ? 'My account' : 'Sign in'}
+            </button>
+            <a href={waLink('Hi TheKissa.co! I need help with a product or order.')} target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)} className="mt-1 inline-flex w-fit items-center gap-2 rounded-full bg-[#22613d] px-4 py-2.5 text-[13px] font-bold text-white">
+              <MessageCircle size={15} /> WhatsApp us
+            </a>
+          </nav>
+        </div>
+      )}
+    </header>
 
     <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </>

@@ -511,28 +511,19 @@ body {
 .storefront #faq [class*="text-[#b8b0a1]"] { color: #777066 !important; }
 .storefront #process [class*="text-[#d8bd77]"] { color: #2c2925 !important; }
 
-.storefront #contact {
-  background: #f5f4f1 !important;
-  color: #2c2925 !important;
-  border-top: 1px solid #e7e4de;
+/* Footer — premium forest panel (applies on every page, not just storefront) */
+.sf-footer {
+  background:
+    radial-gradient(70% 90% at 88% 0%, rgba(181,138,70,.16), transparent 58%),
+    #14271f !important;
+  color: #e9e5d6 !important;
+  border-top: 1px solid rgba(233,229,214,.12);
 }
-.storefront #contact * { color: inherit; }
-.storefront #contact > [aria-hidden] {
-  color: rgba(44,41,37,.035) !important;
-  z-index: 0;
-}
-.storefront #contact > .container-x,
-.storefront #contact > .border-t {
+.sf-footer * { color: inherit; }
+.sf-footer > .container-x,
+.sf-footer > .border-t {
   position: relative;
   z-index: 1;
-}
-.storefront #contact [class*="text-[#e8c66a]"] { color: #2c2925 !important; }
-.storefront #contact [class*="border-white"] { border-color: #ddd9d1 !important; }
-.storefront #contact [class*="text-white"] { color: #2c2925 !important; }
-.storefront #contact [class*="bg-[#c9a44a]"] {
-  background: #2c2925 !important;
-  color: #fff !important;
-  border-radius: 2px;
 }
 
 .storefront .fixed.bottom-0 {
@@ -793,6 +784,9 @@ body {
   display: flex;
   gap: 20px;
   margin-left: 20px;
+}
+@media (max-width: 767px) {
+  .navbar-nav { display: none; }
 }
 
 .navbar-nav a {
@@ -1124,7 +1118,6 @@ body .storefront { background: var(--v2-bg) !important; }
 .storefront #process,
 .storefront #looks,
 .storefront #faq,
-.storefront #contact,
 .storefront section,
 .storefront .retail-shop,
 .storefront .retail-toolbar,
@@ -1347,3 +1340,264 @@ body .storefront { background: var(--v2-bg) !important; }
 /* Rounded category pills */
 .storefront .category-btn,
 .storefront [role="tab"] { border-radius: 999px !important; }
+
+/* ============================================================
+   PREMIUM POLISH · v3 storefront layer
+   Announcement bar, product buy CTA, refined sections, footer.
+   ============================================================ */
+
+/* ---------- Announcement bar ---------- */
+.storefront .sf-announce {
+  background: linear-gradient(90deg, #16302a 0%, #234738 50%, #16302a 100%);
+  color: #efe9d8;
+  border-bottom: 1px solid rgba(0,0,0,.08);
+}
+.storefront .sf-announce-badge {
+  border-radius: 999px;
+  background: var(--v2-brass);
+  color: #1b1b12 !important;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  padding: 4px 10px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.storefront .sf-announce-msg {
+  color: #efe9d8 !important;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: .01em;
+}
+.storefront .sf-announce-link {
+  color: #e6cf9a !important;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.storefront .sf-announce-link:hover { color: #fff !important; }
+@media (max-width: 640px) {
+  .storefront .sf-announce-msg { font-size: 10.5px; }
+  .storefront .sf-announce-link { display: none; }
+}
+
+/* ---------- Feature strip ---------- */
+.storefront .retail-feature-banner {
+  display: block !important;
+  background: var(--v2-surface) !important;
+  border-color: var(--v2-line) !important;
+  border-bottom: 1px solid var(--v2-line) !important;
+}
+.storefront .retail-feature-banner > .container-x > span {
+  color: var(--v2-ink) !important;
+}
+.storefront .retail-feature-banner > .container-x > span > span:first-child {
+  background: #fff !important;
+  color: var(--v2-forest) !important;
+  border: 1px solid var(--v2-line);
+}
+
+/* ---------- Product card CTA + chips ---------- */
+.storefront .product-card-img { height: 100% !important; width: 100%; }
+.storefront .product-card {
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 1px 0 rgba(30,58,46,.04);
+}
+.storefront .product-card:hover {
+  box-shadow: 0 30px 60px -40px rgba(30,58,46,.55) !important;
+}
+.sf-buy-btn {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  border-radius: 999px;
+  background: var(--v2-forest);
+  color: #f7f6ef !important;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  padding: .72rem 1rem;
+  transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+  box-shadow: 0 12px 24px -18px rgba(30,58,46,.7);
+}
+.sf-buy-btn:hover {
+  background: var(--v2-forest-2);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 28px -18px rgba(30,58,46,.75);
+}
+.sf-buy-btn:disabled { opacity: .4; box-shadow: none; cursor: default; }
+.sf-chip-dark {
+  border-radius: 999px;
+  background: var(--v2-forest);
+  color: #f7f6ef !important;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  padding: 6px 10px;
+  text-transform: uppercase;
+  box-shadow: 0 6px 16px -10px rgba(30,58,46,.7);
+}
+.sf-chip-soft {
+  border-radius: 999px;
+  background: rgba(247,246,239,.92);
+  color: var(--v2-forest) !important;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  padding: 5px 9px;
+  backdrop-filter: blur(6px);
+}
+
+/* Anchor offsets so sticky header never hides section titles */
+.storefront section[id] { scroll-margin-top: 72px; }
+
+/* ---------- Section rhythm & headings ---------- */
+.storefront #process h2,
+.storefront #looks h2,
+.storefront #faq h2 {
+  font-size: clamp(1.55rem, 3vw, 2.15rem) !important;
+  letter-spacing: -.025em;
+  color: var(--v2-ink) !important;
+}
+.storefront #process,
+.storefront #looks,
+.storefront #faq {
+  padding-top: clamp(2.25rem, 5vw, 3.75rem) !important;
+  padding-bottom: clamp(2.25rem, 5vw, 3.75rem) !important;
+}
+.storefront .eyebrow {
+  color: var(--v2-sienna) !important;
+  letter-spacing: .22em;
+}
+.storefront #process .card {
+  border-radius: 18px !important;
+  border: 1px solid var(--v2-line) !important;
+  background: var(--v2-surface) !important;
+  box-shadow: 0 18px 40px -34px rgba(30,58,46,.5);
+}
+.storefront #faq .card {
+  border-radius: 16px !important;
+  background: var(--v2-surface) !important;
+  border-color: var(--v2-line) !important;
+}
+
+/* ---------- Premium footer ---------- */
+.sf-footer-cta {
+  background: rgba(255,255,255,.035);
+  border-bottom: 1px solid rgba(233,229,214,.12);
+}
+.sf-footer-eyebrow {
+  color: #c9a66a !important;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+}
+.sf-footer-title {
+  color: #f5f1e4 !important;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.2vw, 2.15rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -.02em;
+  margin-top: .55rem;
+}
+.sf-footer-sub {
+  color: #b9beac !important;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: .6rem;
+  max-width: 34rem;
+}
+.sf-footer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: .8rem 1.25rem;
+  transition: transform .2s ease, background .2s ease, color .2s ease;
+}
+.sf-footer-btn:hover { transform: translateY(-1px); }
+.sf-footer-btn-gold {
+  background: var(--v2-brass) !important;
+  color: #16241b !important;
+  box-shadow: 0 16px 30px -20px rgba(181,138,70,.9);
+}
+.sf-footer-btn-gold:hover { background: #c99a56 !important; }
+.sf-footer-btn-ghost {
+  border: 1px solid rgba(233,229,214,.28);
+  color: #e9e5d6 !important;
+}
+.sf-footer-btn-ghost:hover {
+  background: rgba(255,255,255,.06) !important;
+  border-color: rgba(233,229,214,.5);
+}
+.sf-footer-brand {
+  display: block;
+  color: #f5f1e4 !important;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+.sf-footer-tag {
+  display: block;
+  color: #8e9689 !important;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  margin-top: 1px;
+}
+.sf-footer-about {
+  color: #b9beac !important;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.sf-footer-contact {
+  color: #d9d3c1 !important;
+  font-size: 12.5px;
+  line-height: 1.9;
+}
+.sf-footer-contact a { color: #d8b877 !important; font-weight: 600; }
+.sf-footer-heading {
+  color: #f5f1e4 !important;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.sf-footer-heading-icon { display: flex; align-items: center; gap: .4rem; }
+.sf-footer-links { display: flex; flex-direction: column; gap: .7rem; font-size: 13px; }
+.sf-footer-links a { color: #c5c9bb !important; text-decoration: none; }
+.sf-footer-links a:hover { color: #d8b877 !important; }
+.sf-footer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  border: 1px solid rgba(233,229,214,.2);
+  border-radius: 999px;
+  padding: .32rem .6rem;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #c5c9bb !important;
+}
+.sf-footer-bottom {
+  border-top: 1px solid rgba(233,229,214,.12);
+  color: #9aa192 !important;
+}
+.sf-footer-bottom a { color: #b9beac !important; text-decoration: underline; text-underline-offset: 2px; }
+.sf-footer-bottom a:hover { color: #d8b877 !important; }
+.sf-footer-credit {
+  text-align: center;
+  color: #717a6c !important;
+  font-size: 10px;
+  letter-spacing: .04em;
+  padding-bottom: 3.5rem;
+}

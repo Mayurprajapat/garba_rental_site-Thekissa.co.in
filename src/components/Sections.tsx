@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, ChevronLeft, ChevronRight, MapPin, Navigation, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, MapPin, MessageCircle, Navigation, Phone, ShieldCheck, Sparkles, Truck, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { waLink } from '../data/products';
 import { STORE } from '../data/store';
@@ -51,6 +51,21 @@ export function FeatureBanner() {
             <span className="max-w-[180px]">{it.t}</span>
           </span>
         ))}
+      </div>
+    </div>
+  );
+}
+
+export function AnnouncementBar() {
+  useSiteVersion();
+  const a = getSiteContent().announcement;
+  if (!a?.show) return null;
+  return (
+    <div className="sf-announce">
+      <div className="container-x flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2 text-center">
+        <span className="sf-announce-badge">{a.badge || 'THEKISSA EDIT'}</span>
+        <span className="sf-announce-msg">{a.msg}</span>
+        <a href="#shop" className="sf-announce-link">Shop the edit →</a>
       </div>
     </div>
   );
@@ -180,41 +195,77 @@ export function Footer() {
   useSiteVersion();
   const foot = getSiteContent().footer;
   return (
-    <footer id="contact" className="cv-auto bg-gradient-to-b from-[#FAFAF9] via-[#E8E8E7] to-[#FAFAF9] text-[#1E1C1A]/70 relative overflow-hidden">
-      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#E8E8E7]/70 to-transparent" />
-      <div aria-hidden className="pointer-events-none select-none absolute -bottom-6 left-1/2 -translate-x-1/2 font-display font-black whitespace-nowrap leading-none text-[20vw] sm:text-[10rem] text-white/[.035]">TheKissa.co</div>
-      <div className="container-x py-5 grid grid-cols-2 lg:grid-cols-4 gap-6 text-sm">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <Logo className="w-10 h-10" />
-            <span><b className="font-display text-xl text-white block">TheKissa.co</b><small className="text-[10px] tracking-[0.22em] text-white/40">CLOTHING & STYLE</small></span>
+    <footer id="contact" className="sf-footer cv-auto relative overflow-hidden">
+      <div className="sf-footer-cta">
+        <div className="container-x flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between md:py-12">
+          <div className="max-w-xl">
+            <p className="sf-footer-eyebrow">Personal styling help</p>
+            <h2 className="sf-footer-title">Not sure which outfit is right for you?</h2>
+            <p className="sf-footer-sub">Message our team on WhatsApp for sizing, fabric and delivery guidance — we reply personally.</p>
           </div>
-          <p className="mt-4 text-[13px] leading-relaxed text-white/55">{foot.about}</p>
-          <p className="mt-4 text-[13px]">📞 <a href={STORE.phoneHref} className="text-white font-semibold">{STORE.phoneDisplay}</a><br />
-            💬 <a href={waLink('Hi TheKissa.co!')} target="_blank" className="text-white font-semibold">WhatsApp us</a><br />✉️ <span className="break-all">{STORE.email}</span></p>
-        </div>
-        <div><h4 className="text-[#e8c66a] font-semibold mb-4 text-[13px] tracking-[0.14em]">SHOP</h4><div className="space-y-2.5 flex flex-col text-[13.5px]">{[['Women’s collection', '#shop'], ['Men’s collection', '#shop'], ['Accessories', '#shop']].map(([l, h]) => <a key={l as string} href={h as string} className="hover:text-white w-fit">{l as string}</a>)}</div></div>
-        <div><h4 className="text-[#e8c66a] font-semibold mb-4 text-[13px] tracking-[0.14em]">SUPPORT</h4><div className="space-y-2.5 flex flex-col text-[13.5px]">{[['Our approach', '#process'], ['FAQs', '#faq'], ['Track an order', '/track'], ['About us', '/about'], ['Contact us', '/contact']].map(([l, h]) => <a key={l as string} href={h as string} className="hover:text-white w-fit">{l as string}</a>)}</div></div>
-        <div><h4 className="text-[#e8c66a] font-semibold mb-4 text-[13px] tracking-[0.14em] flex items-center gap-1.5"><MapPin size={14} /> THEKISSA</h4><p className="text-[13px] leading-relaxed">{foot.delivery}<br /><br />{STORE.hours}</p>
-          <a href="/track" className="inline-flex items-center gap-1.5 mt-4 bg-[#1E1C1A] text-[#FFFFFF] font-semibold rounded-full px-4 py-2.5 text-xs hover:bg-[#C6512C] transition">Track your delivery →</a>
+          <div className="flex flex-wrap gap-3">
+            <a href={waLink('Hi TheKissa.co! I need help choosing an outfit.')} target="_blank" rel="noreferrer" className="sf-footer-btn sf-footer-btn-gold"><MessageCircle size={16} /> Chat on WhatsApp</a>
+            <a href={STORE.phoneHref} className="sf-footer-btn sf-footer-btn-ghost"><Phone size={15} /> {STORE.phoneDisplay}</a>
+          </div>
         </div>
       </div>
-      <div className="border-t border-white/10">
-        <div className="container-x pt-4 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[12px] font-semibold text-white/80">
-          <span className="flex items-center gap-1.5">✓ Clothing & accessories</span>
-          <span className="flex items-center gap-1.5">✓ One-time purchases</span>
-          <span className="flex items-center gap-1.5">✓ UPI checkout</span>
-          <span className="flex items-center gap-1.5">✓ Order updates</span>
-        </div>
-        <div className="container-x py-4 flex flex-col sm:flex-row items-center gap-2 text-[11.5px] text-white/60">
-          <p>© 2026 TheKissa.co. All rights reserved.</p>
-          <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 sm:ml-auto">
-            <a href="/terms" className="hover:text-white underline underline-offset-2">Terms &amp; Conditions</a>
-            <a href="/privacy" className="hover:text-white underline underline-offset-2">Privacy Policy</a>
-            <a href="/refunds" className="hover:text-white underline underline-offset-2">Refunds &amp; Cancellation</a>
+
+      <div className="container-x grid grid-cols-2 gap-x-6 gap-y-9 py-12 text-sm lg:grid-cols-4">
+        <div className="col-span-2 lg:col-span-1">
+          <div className="flex items-center gap-2.5">
+            <Logo className="w-11 h-11" />
+            <span>
+              <b className="sf-footer-brand">TheKissa.co</b>
+              <small className="sf-footer-tag">CLOTHING &amp; STYLE</small>
+            </span>
+          </div>
+          <p className="sf-footer-about mt-4">{foot.about}</p>
+          <p className="sf-footer-contact mt-4">
+            <a href={STORE.phoneHref}>{STORE.phoneDisplay}</a>
+            <span className="block break-all">{STORE.email}</span>
           </p>
         </div>
-        <p className="text-center text-[10px] tracking-wide text-white/70 pb-4 -mt-1">{foot.credit || 'Built by Mayur (TEXOWEB.SOLUTIONS)'}</p>
+
+        <div>
+          <h4 className="sf-footer-heading">Shop</h4>
+          <div className="sf-footer-links">
+            <a href="#shop">Women’s collection</a>
+            <a href="#shop">Men’s collection</a>
+            <a href="#shop">Accessories</a>
+            <a href="#looks">TheKissa edit</a>
+          </div>
+        </div>
+
+        <div>
+          <h4 className="sf-footer-heading">Support</h4>
+          <div className="sf-footer-links">
+            <a href="#process">Our approach</a>
+            <a href="#faq">FAQs</a>
+            <a href="/track">Track an order</a>
+            <a href="/contact">Contact us</a>
+          </div>
+        </div>
+
+        <div>
+          <h4 className="sf-footer-heading sf-footer-heading-icon"><MapPin size={14} /> Visit us</h4>
+          <p className="sf-footer-about">{foot.delivery}<br />{STORE.hours}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <span className="sf-footer-pill"><ShieldCheck size={13} /> Secure checkout</span>
+            <span className="sf-footer-pill"><Truck size={13} /> Order updates</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="sf-footer-bottom">
+        <div className="container-x flex flex-col gap-3 py-5 text-[11.5px] sm:flex-row sm:items-center">
+          <p>© 2026 TheKissa.co. All rights reserved.</p>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 sm:ml-auto sm:pr-32 lg:pr-36">
+            <a href="/terms">Terms &amp; Conditions</a>
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/refunds">Refunds &amp; Cancellation</a>
+          </div>
+        </div>
+        <p className="sf-footer-credit">{foot.credit || 'Built by Mayur (TEXOWEB.SOLUTIONS)'}</p>
       </div>
     </footer>
   );

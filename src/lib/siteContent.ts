@@ -187,7 +187,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     ],
   },
   looks: {
-    title: 'The TheKissa edit',
+    title: 'TheKissa Edit',
     subtitle: 'A closer look',
     note: 'Swipe → to explore more styles',
     imgs: [
