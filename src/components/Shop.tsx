@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Gem, Heart, Search, SearchX, ShoppingBag, SlidersHorizontal, Star, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { lookFor, spinFramesFor, type Product } from '../data/products';
+import { ALL_SIZES, lookFor, spinFramesFor, type Product } from '../data/products';
 import type { LiveProduct } from '../lib/ProductsContext';
 import { categoriesEvent, dressInTile, getCategories, isOutfit, itemInTile, type ShopCategory } from '../lib/categories';
 import { colorHex, swatchesFor } from '../lib/colors';
@@ -11,8 +11,17 @@ import { getSiteContent, useSiteVersion } from '../lib/siteContent';
 import { useStore } from '../store/useStore';
 import FilterBar, { type PriceRange } from './FilterBar';
 import GenderSwipe from './GenderSwipe';
+import ManagedImage from './ManagedImage';
 
 export interface SingleItem { name: string; price: number; img: string; productId: string; }
+
+const CATEGORY_LABELS: Record<Product['category'], string> = {
+  women: 'Women',
+  men: 'Men',
+  kids: 'Kids',
+  combo: 'Premium',
+  premium: 'Premium',
+};
 
 export function singlesFor(products: Product[]): SingleItem[] {
   const map = new Map<string, SingleItem>();
@@ -26,9 +35,7 @@ export function singlesFor(products: Product[]): SingleItem[] {
 }
 
 function TileImg({ src, alt }: { src: string; alt: string }) {
-  const [err, setErr] = useState(false);
-  if (!src || err) return <div className="absolute inset-0 grid place-items-center text-[10px] text-neutral-400 bg-[#FAFAF9]">No photo</div>;
-  return <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setErr(true)} className="absolute inset-0 w-full h-full object-cover" />;
+  return <ManagedImage src={src} alt={alt} fit="cover" fallbackClassName="absolute inset-0 grid place-items-center text-[10px] text-neutral-400 bg-[#FAFAF9]" className="absolute inset-0 w-full h-full" />;
 }
 
 function ProductCard({ p, index, featured = false }: { p: LiveProduct; index: number; featured?: boolean }) {
@@ -42,13 +49,13 @@ function ProductCard({ p, index, featured = false }: { p: LiveProduct; index: nu
   const freeDandiya = lookFor(p).some((a) => a.tag === 'free' && /dandiya/i.test(a.name));
   const frames = spinFramesFor(p);
   const soldOut = (p.stock ?? 1) <= 0;
-  const catLabel = { women: 'Women', men: 'Men', combo: 'Premium' }[p.category] ?? p.category;
+  const catLabel = CATEGORY_LABELS[p.category];
   const colors = (p.colors ?? []).slice(0, 3);
 
   return (
-    <div className={`product-card group relative ${featured ? 'lg:col-span-2' : ''}`} onClick={() => setQuickView(p.id, 'buy')}>
+    <div className={`product-card luxury-product editorial-story-card group relative ${featured ? 'lg:col-span-2' : ''}`} style={{ animationDelay: `${Math.min(index, 7) * 55}ms` }} onClick={() => setQuickView(p.id, 'buy')}>
       <div className={`relative overflow-hidden bg-[#f3f1e7] ${featured ? 'aspect-[4/3] sm:aspect-[16/10]' : 'aspect-[4/5]'}`}>
-        <img src={p.img} alt={p.name} loading="lazy" decoding="async" className="product-card-img w-full h-full object-contain transition duration-700 group-hover:scale-[1.04]" />
+        <ManagedImage src={p.img} alt={p.name} fit="contain" className="product-card-img w-full h-full transition duration-700 group-hover:scale-[1.04]" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
         {soldOut && <span className="absolute inset-0 z-[1] grid place-items-center bg-black/45"><span className="rounded-full bg-white px-3.5 py-1.5 text-[11px] font-black tracking-[0.14em] text-[#1E1C1A]">OUT OF STOCK</span></span>}
         <div className="absolute left-3 top-3 z-[2] flex flex-col items-start gap-1.5">
@@ -102,9 +109,9 @@ function SingleCard({ item }: { item: SingleItem }) {
   const parent = products.find((x) => x.id === item.productId);
 
   return (
-    <div className="product-card group relative bg-[#f7f6ef]">
+    <div className="product-card luxury-product editorial-story-card group relative bg-[#f7f6ef]">
       <div className="relative aspect-[4/5] overflow-hidden bg-[#f3f1e7]">
-        <img src={item.img} alt={item.name} loading="lazy" decoding="async" className="product-card-img w-full h-full object-contain transition duration-700 group-hover:scale-[1.04]" />
+        <ManagedImage src={item.img} alt={item.name} fit="contain" className="product-card-img w-full h-full transition duration-700 group-hover:scale-[1.04]" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
         <span className="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#22302a] backdrop-blur">Accessory</span>
       </div>
@@ -140,6 +147,10 @@ export default function Shop() {
   const setPriceRange = useStore((s) => s.setPriceRange);
   const colors = useStore((s) => s.colors);
   const setColors = useStore((s) => s.setColors);
+  const sizes = useStore((s) => s.sizes);
+  const setSizes = useStore((s) => s.setSizes);
+  const stockOnly = useStore((s) => s.stockOnly);
+  const setStockOnly = useStore((s) => s.setStockOnly);
   const gender = useStore((s) => s.gender);
   const setGender = useStore((s) => s.setGender);
   const activeCat = useStore((s) => s.activeCat);
@@ -173,13 +184,15 @@ export default function Shop() {
     l = l.filter((p) => (gender === 'women' ? p.category !== 'men' : p.category === 'men' || p.category === 'combo'));
     l = l.filter((p) => p.buy >= minPrice && p.buy <= maxPrice);
     if (colors.length) l = l.filter((p) => (p.colors ?? []).some((c) => colors.includes(c)));
+    if (sizes.length) l = l.filter((p) => (p.sizes ?? []).some((size) => sizes.includes(size)));
+    if (stockOnly) l = l.filter((p) => (p.stock ?? 0) > 0);
     if (search.trim()) { const words = search.toLowerCase().split(/\s+/).filter(Boolean); l = l.filter((p) => { const hay = `${p.name} ${p.hindi} ${p.id} ${p.desc} ${p.category} ${p.fabric} ${p.colors.join(' ')} ${(p.accessories ?? []).map((a) => a.name).join(' ')}`.toLowerCase(); return words.every((w) => hay.includes(w)); }); }
     if (sort === 'low') l = [...l].sort((a, b) => a.buy - b.buy);
     if (sort === 'high') l = [...l].sort((a, b) => b.buy - a.buy);
     if (sort === 'rating') l = [...l].sort((a, b) => b.rating - a.rating);
     if (wishOnly) l = l.filter((p) => wishlist.includes(p.id));
     return l;
-  }, [PRODUCTS, activeCat, search, sort, minPrice, maxPrice, colors, gender, wishOnly, wishlist, siteV]);
+  }, [PRODUCTS, activeCat, search, sort, minPrice, maxPrice, colors, sizes, stockOnly, gender, wishOnly, wishlist, siteV]);
 
   // Counts match the products actually shown at rest (outfits only, no single accessories).
   const genderCounts = useMemo(() => ({
@@ -195,11 +208,13 @@ export default function Shop() {
     let items = singlesFor(PRODUCTS).filter((it) => { const parent = PRODUCTS.find((p) => p.id === it.productId); return itemInTile(it.name, parent ?? {}, tile); });
     items = items.filter((it) => it.price >= minPrice && it.price <= maxPrice);
     if (colors.length) items = items.filter((it) => { const parent = PRODUCTS.find((p) => p.id === it.productId); return (parent?.colors ?? []).some((c) => colors.includes(c)); });
+    if (sizes.length) items = items.filter((it) => { const parent = PRODUCTS.find((p) => p.id === it.productId); return (parent?.sizes ?? []).some((size) => sizes.includes(size)); });
+    if (stockOnly) items = items.filter((it) => { const parent = PRODUCTS.find((p) => p.id === it.productId); return (parent?.stock ?? 0) > 0; });
     if (wishOnly) items = items.filter((it) => wishlist.includes(it.productId));
     if (sort === 'low') items = [...items].sort((a, b) => a.price - b.price);
     if (sort === 'high') items = [...items].sort((a, b) => b.price - a.price);
     return items;
-  }, [PRODUCTS, activeCat, minPrice, maxPrice, colors, sort, isItemMode, wishOnly, wishlist, siteV]);
+  }, [PRODUCTS, activeCat, minPrice, maxPrice, colors, sizes, stockOnly, sort, isItemMode, wishOnly, wishlist, siteV]);
 
   const bounds = useMemo(() => { const buys = PRODUCTS.map((p) => p.buy); const lo = Math.floor(Math.min(...buys, 999) / 100) * 100; const hi = Math.ceil(Math.max(...buys, 4000) / 100) * 100; return { min: lo, max: hi }; }, [PRODUCTS, siteV]);
 
@@ -209,19 +224,19 @@ export default function Shop() {
 
   const swatches = useMemo(() => swatchesFor(PRODUCTS.flatMap((p) => p.colors ?? [])), [PRODUCTS, siteV]);
 
-  const activeFilters = (range.min > bounds.min || range.max < bounds.max ? 1 : 0) + (colors.length ? 1 : 0) + (sort !== 'pop' ? 1 : 0) + (wishOnly ? 1 : 0);
+  const activeFilters = (range.min > bounds.min || range.max < bounds.max ? 1 : 0) + (colors.length ? 1 : 0) + (sizes.length ? 1 : 0) + (stockOnly ? 1 : 0) + (sort !== 'pop' ? 1 : 0) + (wishOnly ? 1 : 0);
 
-  const resetFilters = () => { setPriceRange(bounds.min, bounds.max); setColors([]); setSort('pop'); setSearch(''); clearCat(); setWishOnly(false); };
+  const resetFilters = () => { setPriceRange(bounds.min, bounds.max); setColors([]); setSizes([]); setStockOnly(false); setSort('pop'); setSearch(''); clearCat(); setWishOnly(false); };
 
   const tileCounts = useMemo(() => { const singles = singlesFor(PRODUCTS); const m = new Map<string, number>(); cats.forEach((c) => { m.set(c.id, c.kind === 'item' ? singles.filter((it) => { const parent = PRODUCTS.find((p) => p.id === it.productId); return itemInTile(it.name, parent ?? {}, c); }).length : PRODUCTS.filter((p) => dressInTile(p, c)).length); }); return m; }, [PRODUCTS, cats, siteV]);
 
   return (
-    <section id="shop" className="pt-7 pb-4 sm:pt-10 sm:pb-5">
+    <section id="shop" className="luxury-shop editorial-shop pt-7 pb-4 sm:pt-10 sm:pb-5">
       <div className="container-x">
         <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
           <div>
-            <p className="text-[10px] font-medium tracking-wide text-[#88847F] mb-1">{loading ? 'Updating collection&hellip;' : live ? 'In stock · ready to ship' : 'The collection'}</p>
-            <h2 className="font-display font-medium text-3xl sm:text-[42px] mt-1 tracking-tight">Shop <span className="text-[#88847F] sm:ml-auto">{gender === 'men' ? "Men's" : "Women's"} Collection</span></h2>
+            <p className="editorial-section-kicker text-[10px] font-medium tracking-wide text-[#88847F] mb-1">{loading ? 'Updating collection&hellip;' : live ? 'In stock · ready to ship' : 'The collection'}</p>
+            <h2 className="editorial-section-title font-display font-medium text-3xl sm:text-[42px] mt-1 tracking-tight">Shop <span>{gender === 'men' ? "Men's" : "Women's"} Collection</span></h2>
           </div>
         </div>
 
@@ -232,7 +247,7 @@ export default function Shop() {
                 const on = activeCat?.id === c.id;
                 const n = tileCounts.get(c.id) ?? 0;
                 return (
-                  <button key={c.id} onClick={() => pickCat(on ? null : c)} className={`product-card relative shrink-0 w-[140px] sm:w-[160px] h-[100px] sm:h-[112px] rounded-2xl overflow-hidden text-left transition-all duration-200 ${on ? 'is-active' : ''}`}>
+                  <button key={c.id} onClick={() => pickCat(on ? null : c)} className={`product-card luxury-category editorial-category-card relative shrink-0 w-[140px] sm:w-[160px] h-[100px] sm:h-[112px] rounded-2xl overflow-hidden text-left transition-all duration-200 ${on ? 'is-active' : ''}`}>
                     <TileImg src={c.img} alt={c.label} />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10" />
                     <span className="absolute top-2 right-2 text-[8.5px] font-bold tracking-wider uppercase bg-[#1E1C1A]/95 text-[#C5A652] ring-1 ring-[#1E1C1A]/45 rounded-full px-2 py-1">{n} {c.kind === 'item' ? (n === 1 ? 'Item' : 'Items') : (n === 1 ? 'Design' : 'Designs')}</span>
@@ -253,17 +268,32 @@ export default function Shop() {
             </div>
             <div className="flex items-center gap-2">
               <div className="flex flex-1 items-center gap-1.5 bg-[#FAFAF9] border border-[#1E1C1A]/30 rounded-full pl-3 pr-1 py-1 focus-within:border-[#1E1C1A]/70 transition min-w-0"><Search size={14} className="text-[#1E1C1A] shrink-0" /><input id="shop-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search — mirror, red, blouse…" aria-label="Search the collection" className="flex-1 bg-transparent text-[#1E1C1A] outline-none text-[12.5px] min-w-0 placeholder:text-[#8a9184]" />{search.trim() && <button onClick={() => setSearch('')} aria-label="Clear search" className="w-7 h-7 grid place-items-center rounded-full bg-black/5 hover:bg-black hover:text-white transition shrink-0"><X size={12} /></button>}</div>
+              <select value={sort} onChange={(e) => setSort(e.target.value as never)} aria-label="Sort products" className="shrink-0 rounded-full border border-[#1E1C1A]/30 bg-[#FAFAF9] px-3 py-2 text-[12.5px] font-semibold text-[#1E1C1A] outline-none">
+                <option value="pop">Popular</option>
+                <option value="low">Price: low to high</option>
+                <option value="high">Price: high to low</option>
+                <option value="rating">Top rated</option>
+              </select>
               <button onClick={() => setShowFilters((v) => !v)} className="shrink-0 relative flex items-center gap-1.5 text-[12.5px] font-semibold text-[#88847F] border border-[#1E1C1A]/30 rounded-full px-3.5 py-1.5 hover:border-[#1E1C1A]/70 bg-[#FAFAF9] transition"><SlidersHorizontal size={14} /><span className="hidden sm:inline">Filters</span>{activeFilters > 0 && <span className="w-4 h-4 rounded-full bg-[#1E1C1A] text-[#FFFFFF] text-[9px] font-bold grid place-items-center">{activeFilters}</span>}</button>
             </div>
 
             {search.trim() && <div className="flex items-center gap-2"><span className="inline-flex items-center gap-1.5 bg-black text-white text-[12px] font-semibold rounded-full pl-3.5 pr-1.5 py-1">&ldquo; {search.trim()} &rdquo;<button onClick={() => setSearch('')} aria-label="Clear search" className="w-7 h-7 grid place-items-center rounded-full bg-white/20 hover:bg-white hover:text-black transition"><X size={12} /></button></span></div>}
             {activeCat && <div className="flex items-center gap-2"><span className="inline-flex items-center gap-1.5 bg-[#1E1C1A] text-[#FFFFFF] text-[12px] font-semibold rounded-full pl-3.5 pr-1.5 py-1">{activeCat.label} &middot; {isItemMode ? 'accessories' : 'styles'}<button onClick={clearCat} aria-label="Clear category" className="w-7 h-7 grid place-items-center rounded-full bg-white/20 hover:bg-white hover:text-black transition"><X size={12} /></button></span></div>}
             {wishOnly && <div className="flex items-center gap-2"><span className="inline-flex items-center gap-1.5 bg-black text-white text-[12px] font-semibold rounded-full pl-3.5 pr-1.5 py-1">♥ Wishlist only<button onClick={() => setWishOnly(false)} aria-label="Show all" className="w-7 h-7 grid place-items-center rounded-full bg-white/20 hover:bg-white hover:text-black transition"><X size={12} /></button></span></div>}
+            {sizes.length > 0 && <div className="flex items-center gap-2"><span className="inline-flex items-center gap-1.5 bg-[#1E1C1A] text-[#FFFFFF] text-[12px] font-semibold rounded-full pl-3.5 pr-1.5 py-1">Size: {sizes.join(', ')}<button onClick={() => setSizes([])} aria-label="Clear size" className="w-7 h-7 grid place-items-center rounded-full bg-white/20 hover:bg-white hover:text-black transition"><X size={12} /></button></span></div>}
+            {stockOnly && <div className="flex items-center gap-2"><span className="inline-flex items-center gap-1.5 bg-[#1E1C1A] text-[#FFFFFF] text-[12px] font-semibold rounded-full pl-3.5 pr-1.5 py-1">In stock only<button onClick={() => setStockOnly(false)} aria-label="Show out of stock" className="w-7 h-7 grid place-items-center rounded-full bg-white/20 hover:bg-white hover:text-black transition"><X size={12} /></button></span></div>}
 
             {showFilters && (
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-3 bg-[#FAFAF9] ring-1 ring-[#1E1C1A]/25 rounded-2xl px-4 py-3">
-                  <select value={sort} onChange={(e) => setSort(e.target.value as never)} className="input-pro !w-auto !py-1.5 text-[12.5px]"><option value="pop">Most popular</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="rating">Top rated</option></select>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] font-black uppercase tracking-[0.12em] text-[#88847F]">Size</span>
+                    {ALL_SIZES.map((size) => {
+                      const on = sizes.includes(size);
+                      return <button key={size} onClick={() => setSizes(on ? sizes.filter((v) => v !== size) : [...sizes, size])} aria-pressed={on} className={`h-8 min-w-8 rounded-full border px-2.5 text-[12px] font-bold transition ${on ? 'border-[#1E1C1A] bg-[#1E1C1A] text-white' : 'border-[#1E1C1A]/25 bg-white text-[#1E1C1A] hover:border-[#1E1C1A]/70'}`}>{size}</button>;
+                    })}
+                  </div>
+                  <button onClick={() => setStockOnly(!stockOnly)} aria-pressed={stockOnly} className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] font-bold transition ${stockOnly ? 'border-[#1E1C1A] bg-[#1E1C1A] text-white' : 'border-[#1E1C1A]/25 bg-white text-[#1E1C1A]'}`}><span className={`h-2 w-2 rounded-full ${stockOnly ? 'bg-[#C5A652]' : 'bg-[#b8b8b1]'}`} />In stock only</button>
                   {activeFilters > 0 && <button onClick={resetFilters} className="text-[12px] font-semibold text-black underline underline-offset-2">Clear all</button>}
                 </div>
                 <FilterBar bounds={bounds} range={range} onRange={(r) => setPriceRange(r.min, r.max)} presets={presets} colors={swatches} activeColors={colors} onColors={setColors} onReset={resetFilters} activeCount={activeFilters} />

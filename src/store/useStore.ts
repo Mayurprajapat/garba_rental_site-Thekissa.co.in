@@ -35,6 +35,10 @@ interface Store {
   maxPrice: number;
   /** Active colour filters (swatches) */
   colors: string[];
+  /** Active size filters */
+  sizes: string[];
+  /** Show only products with available stock */
+  stockOnly: boolean;
   /** Men's / Women's collection switch */
   gender: 'women' | 'men';
   quickView: string | null;
@@ -53,6 +57,8 @@ interface Store {
   setMaxPrice: (n: number) => void;
   setPriceRange: (min: number, max: number) => void;
   setColors: (c: string[]) => void;
+  setSizes: (s: string[]) => void;
+  setStockOnly: (b: boolean) => void;
   setGender: (g: 'women' | 'men') => void;
   setQuickView: (id: string | null, mode?: 'rent' | 'buy') => void;
   setCartOpen: (b: boolean) => void;
@@ -81,6 +87,8 @@ export const useStore = create<Store>()(
       minPrice: 0,
       maxPrice: 99999,
       colors: [],
+      sizes: [],
+      stockOnly: false,
       gender: 'women',
       quickView: null,
       quickViewMode: 'buy',
@@ -98,6 +106,8 @@ export const useStore = create<Store>()(
       setMaxPrice: (maxPrice) => set({ maxPrice }),
       setPriceRange: (minPrice, maxPrice) => set({ minPrice, maxPrice }),
       setColors: (colors) => set({ colors }),
+      setSizes: (sizes) => set({ sizes }),
+      setStockOnly: (stockOnly) => set({ stockOnly }),
       setGender: (gender) => set({ gender }),
       setQuickView: (quickView, mode) => set(() => ({ quickView, quickViewMode: mode ?? 'buy' })),
       setCartOpen: (cartOpen) => set({ cartOpen }),
