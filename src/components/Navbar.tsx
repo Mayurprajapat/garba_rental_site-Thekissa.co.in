@@ -21,7 +21,6 @@ export default function Navbar() {
   const pushToast = useStore((s) => s.pushToast);
   const user = useAuth((s) => s.user);
   const passwordRecovery = useAuth((s) => s.passwordRecovery);
-  const [scrolled, setScrolled] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -117,12 +116,6 @@ export default function Navbar() {
 
   useEffect(() => { setMenuOpen(false); }, [location.pathname]);
 
-  useEffect(() => {
-    const f = () => setScrolled(window.scrollY > 16);
-    window.addEventListener('scroll', f, { passive: true });
-    return () => window.removeEventListener('scroll', f);
-  }, []);
-
   const toggleWishlist = () => {
     if (!wishlist.length) {
       pushToast('Wishlist is empty — tap ♥ on an item to save it');
@@ -147,7 +140,7 @@ export default function Navbar() {
 
   return (
     <>
-    <header ref={headerRef} className="header sticky top-0 z-40 transition-all duration-300 bg-white px-4 sm:px-8 lg:px-20 pt-2 sm:pt-0 pb-2 md:pb-0 border-b border-[#e8e8e7]">
+    <header ref={headerRef} className="header luxury-header editorial-header sticky top-0 z-40 transition-all duration-300 bg-white px-4 sm:px-8 lg:px-20 pt-2 sm:pt-0 pb-2 md:pb-0 border-b border-[#e8e8e7]">
       <div className="flex justify-between items-center w-full min-h-[40px]">
         <div className="relative flex items-center">
           <div data-discover="true" className="flex w-auto md:w-auto md:justify-start mx-auto justify-center">
@@ -156,7 +149,7 @@ export default function Navbar() {
                 <Link to="/" className="z-30 flex h-full w-full items-center justify-center lg:h-fit lg:w-fit">
                   <div className="relative flex h-full items-center gap-2">
                     <Logo className="h-8 w-8 md:h-9 md:w-9" />
-                    <span className="hidden font-display text-xl leading-none tracking-tight text-[#22302a] lg:inline">TheKissa<span className="text-[#a45c3c]">.co</span></span>
+                    <span className="editorial-brand hidden font-display text-xl leading-none tracking-tight text-[#22302a] lg:inline">TheKissa<span>.co</span></span>
                   </div>
                 </Link>
               </div>
@@ -203,9 +196,10 @@ export default function Navbar() {
           </button>
 
           {/* Cart */}
-          <button onClick={() => setCartOpen(true)} aria-label={`Cart (${count})`} className="relative grid h-8 w-8 place-items-center rounded-full bg-[#FAFAF9] border border-[#E8E8E7] text-[#1E1C1A] transition hover:border-[#1E1C1A]">
-            <ShoppingBasket size={15} className="shrink-0"/>
-            <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#1E1C1A] px-1 text-[8px] font-bold leading-none text-[#FFFFFF]">{count}</span>
+          <button onClick={() => setCartOpen(true)} aria-label={`Cart (${count})`} className="relative flex h-9 items-center gap-2 rounded-full border border-[#E8E8E7] bg-[#FAFAF9] px-2.5 text-[12px] font-bold text-[#1E1C1A] transition hover:border-[#1E1C1A] sm:px-3">
+            <ShoppingBasket size={16} className="shrink-0"/>
+            <span className="hidden sm:inline">Cart</span>
+            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#1E1C1A] px-1 text-[9px] font-bold leading-none text-[#FFFFFF]">{count}</span>
           </button>
 
           {/* Login/Sign in */}
@@ -230,7 +224,7 @@ export default function Navbar() {
 
       {/* Mobile dropdown menu */}
       {menuOpen && (
-        <div id="mobile-menu" className="absolute inset-x-0 top-full z-50 border-b border-[#E8E8E7] bg-[#F7F6EF] shadow-[0_24px_50px_-30px_rgba(20,39,31,.6)] md:hidden">
+        <div id="mobile-menu" className="editorial-mobile-menu absolute inset-x-0 top-full z-50 border-b border-[#E8E8E7] bg-[#F7F6EF] shadow-[0_24px_50px_-30px_rgba(20,39,31,.6)] md:hidden">
           <nav className="container-x flex flex-col gap-1 py-4">
             {links.map((l) => (
               <button key={l.label} type="button" onClick={() => pickCollection(l.gender)} className="rounded-xl px-3 py-2.5 text-left text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">

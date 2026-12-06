@@ -38,9 +38,10 @@ function TileImg({ src, alt }: { src: string; alt: string }) {
   return <ManagedImage src={src} alt={alt} fit="cover" fallbackClassName="absolute inset-0 grid place-items-center text-[10px] text-neutral-400 bg-[#FAFAF9]" className="absolute inset-0 w-full h-full" />;
 }
 
-function ProductCard({ p, index, featured = false }: { p: LiveProduct; index: number; featured?: boolean }) {
+function ProductCard({ p, index }: { p: LiveProduct; index: number }) {
   useSiteVersion();
   const toggleWish = useStore((s) => s.toggleWish);
+  const addToCart = useStore((s) => s.addToCart);
   const wishlist = useStore((s) => s.wishlist);
   const setQuickView = useStore((s) => s.setQuickView);
   const wished = wishlist.includes(p.id);
@@ -53,8 +54,8 @@ function ProductCard({ p, index, featured = false }: { p: LiveProduct; index: nu
   const colors = (p.colors ?? []).slice(0, 3);
 
   return (
-    <div className={`product-card luxury-product editorial-story-card group relative ${featured ? 'lg:col-span-2' : ''}`} style={{ animationDelay: `${Math.min(index, 7) * 55}ms` }} onClick={() => setQuickView(p.id, 'buy')}>
-      <div className={`relative overflow-hidden bg-[#f3f1e7] ${featured ? 'aspect-[4/3] sm:aspect-[16/10]' : 'aspect-[4/5]'}`}>
+    <div className="product-card luxury-product editorial-story-card group relative" style={{ animationDelay: `${Math.min(index, 7) * 55}ms` }} onClick={() => setQuickView(p.id, 'buy')}>
+      <div className="relative aspect-[4/5] overflow-hidden bg-[#f3f1e7]">
         <ManagedImage src={p.img} alt={p.name} fit="contain" className="product-card-img w-full h-full transition duration-700 group-hover:scale-[1.04]" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
         {soldOut && <span className="absolute inset-0 z-[1] grid place-items-center bg-black/45"><span className="rounded-full bg-white px-3.5 py-1.5 text-[11px] font-black tracking-[0.14em] text-[#1E1C1A]">OUT OF STOCK</span></span>}
@@ -91,11 +92,14 @@ function ProductCard({ p, index, featured = false }: { p: LiveProduct; index: nu
             <span className="text-[10px] text-[#8a9184]">One-time</span>
           </div>
           <button
-            onClick={(e) => { e.stopPropagation(); if (!soldOut) setQuickView(p.id, 'buy'); }}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!soldOut) addToCart(p.id, p.sizes?.[0] || 'M', 'buy');
+            }}
             disabled={soldOut}
             className="sf-buy-btn"
           >
-            {soldOut ? 'Stock out' : <><ShoppingBag size={14} /> Buy now <span className="ml-1 opacity-70">→</span></>}
+            {soldOut ? 'Stock out' : <><ShoppingBag size={14} /> Add to cart <span className="ml-1 opacity-70">→</span></>}
           </button>
         </div>
       </div>
@@ -304,6 +308,39 @@ export default function Shop() {
         )}
 
         <div className="container-x py-4">
+          <div className="commerce-layout grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+            <aside className="commerce-filter-sidebar hidden lg:block">
+              <div className="sticky top-[112px] space-y-3">
+                <div className="rounded-xl border border-[#dedfd9] bg-white p-3.5">
+                  <div className="mb-3 flex items-center justify-between">
+                    <p className="text-[13px] font-black text-[#1E1C1A]">Filters</p>
+                    {activeFilters > 0 && <button onClick={resetFilters} className="text-[11px] font-bold text-[#2874f0] hover:underline">Clear all</button>}
+                  </div>
+                  <label className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#88847F]">Sort by</label>
+                  <select value={sort} onChange={(e) => setSort(e.target.value as never)} aria-label="Sort products" className="mt-1.5 w-full rounded-lg border border-[#dedfd9] bg-white px-3 py-2.5 text-[12px] font-semibold text-[#1E1C1A] outline-none">
+                    <option value="pop">Popularity</option>
+                    <option value="low">Price: low to high</option>
+                    <option value="high">Price: high to low</option>
+                    <option value="rating">Top rated</option>
+                  </select>
+                </div>
+                <div className="rounded-xl border border-[#dedfd9] bg-white p-3.5">
+                  <p className="mb-2 text-[11px] font-black uppercase tracking-[0.08em] text-[#88847F]">Size</p>
+                  <div className="flex flex-wrap gap-2">
+                    {ALL_SIZES.map((size) => {
+                      const on = sizes.includes(size);
+                      return <button key={size} onClick={() => setSizes(on ? sizes.filter((v) => v !== size) : [...sizes, size])} aria-pressed={on} className={`h-9 min-w-9 rounded-lg border px-2.5 text-[12px] font-bold transition ${on ? 'border-[#2874f0] bg-[#2874f0] text-white' : 'border-[#dedfd9] bg-white text-[#1E1C1A] hover:border-[#2874f0]'}`}>{size}</button>;
+                    })}
+                  </div>
+                  <button onClick={() => setStockOnly(!stockOnly)} aria-pressed={stockOnly} className="mt-3 flex w-full items-center justify-between rounded-lg border border-[#dedfd9] px-3 py-2.5 text-[12px] font-bold text-[#1E1C1A]">
+                    In stock only
+                    <span className={`relative h-5 w-9 rounded-full transition ${stockOnly ? 'bg-[#2874f0]' : 'bg-[#d4d7d1]'}`}><span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition ${stockOnly ? 'left-[18px]' : 'left-0.5'}`} /></span>
+                  </button>
+                </div>
+                <FilterBar bounds={bounds} range={range} onRange={(r) => setPriceRange(r.min, r.max)} presets={presets} colors={swatches} activeColors={colors} onColors={setColors} onReset={resetFilters} activeCount={activeFilters} />
+              </div>
+            </aside>
+            <div className="commerce-results min-w-0">
           <GenderSwipe value={gender} onChange={(g) => { setGender(g); setActiveCat(null); setSearch(''); setWishOnly(false); }} womenCount={genderCounts.women} menCount={genderCounts.men}>
             {loading && (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3" aria-hidden>
@@ -330,7 +367,7 @@ export default function Shop() {
               <>
                 <motion.div layout className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mt-5">
                   <AnimatePresence mode="popLayout">
-                    {list.map((p, i) => <ProductCard key={p.id} p={p} index={i} featured={i % 5 === 0} />)}
+                    {list.map((p, i) => <ProductCard key={p.id} p={p} index={i} />)}
                   </AnimatePresence>
                 </motion.div>
                 {list.length === 0 && !loading && (
@@ -344,6 +381,8 @@ export default function Shop() {
               </>
             )}
           </GenderSwipe>
+            </div>
+          </div>
           <p className="text-center text-xs text-[#88847F] mt-4">{getSiteContent().shopNote}</p>
         </div>
       </div>
