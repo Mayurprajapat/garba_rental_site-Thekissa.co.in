@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Category } from '../data/products';
+import type { OutfitCollectionId } from '../lib/categories';
 import { getSiteContent } from '../lib/siteContent';
 
 export type Plan = '1day' | 'buy';
@@ -41,6 +42,7 @@ interface Store {
   stockOnly: boolean;
   /** Men's / Women's collection switch */
   gender: 'women' | 'men';
+  outfitCollection: OutfitCollectionId;
   quickView: string | null;
   quickViewMode: 'rent' | 'buy';
   cartOpen: boolean;
@@ -60,6 +62,7 @@ interface Store {
   setSizes: (s: string[]) => void;
   setStockOnly: (b: boolean) => void;
   setGender: (g: 'women' | 'men') => void;
+  setOutfitCollection: (collection: OutfitCollectionId) => void;
   setQuickView: (id: string | null, mode?: 'rent' | 'buy') => void;
   setCartOpen: (b: boolean) => void;
   setPromo: (p: string) => void;
@@ -90,6 +93,7 @@ export const useStore = create<Store>()(
       sizes: [],
       stockOnly: false,
       gender: 'women',
+      outfitCollection: 'all',
       quickView: null,
       quickViewMode: 'buy',
       cartOpen: false,
@@ -109,6 +113,7 @@ export const useStore = create<Store>()(
       setSizes: (sizes) => set({ sizes }),
       setStockOnly: (stockOnly) => set({ stockOnly }),
       setGender: (gender) => set({ gender }),
+      setOutfitCollection: (outfitCollection) => set({ outfitCollection }),
       setQuickView: (quickView, mode) => set(() => ({ quickView, quickViewMode: mode ?? 'buy' })),
       setCartOpen: (cartOpen) => set({ cartOpen }),
       setPromo: (promo) => set({ promo }),

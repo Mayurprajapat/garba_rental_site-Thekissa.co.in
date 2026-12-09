@@ -25,6 +25,15 @@ export interface ShopCategory {
   nameOnly?: boolean;
 }
 
+export const OUTFIT_COLLECTIONS = [
+  { id: 'all', label: 'New In', query: '' },
+  { id: 'top-wear', label: 'Top Wear', query: 'top wear, crop top, blouse, choli' },
+  { id: 'bottom-wear', label: 'Bottom Wear', query: 'bottom wear, lehenga, ghaghra, chaniya, skirt, palazzo, pants' },
+  { id: 'party-wear-dresses', label: 'Party Wear Dresses', query: 'party wear, party, dress, gown, anarkali, festive' },
+] as const;
+
+export type OutfitCollectionId = (typeof OUTFIT_COLLECTIONS)[number]['id'];
+
 export const DEFAULT_CATEGORIES: ShopCategory[] = [
   { id: 'ghaghra', label: 'Lehenga', query: 'lehenga, ghaghra', img: '/images/g-girls2.jpg', kind: 'dress', nameOnly: true },
   { id: 'blouse', label: 'Blouse', query: 'blouse, crop top', img: '/images/g-whiteblack.webp', kind: 'dress', nameOnly: true },
@@ -38,6 +47,14 @@ export function matchesCategory(hayLower: string, query: string): boolean {
   const parts = query.toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
   if (!parts.length) return true;
   return parts.some((part) => part.split(/\s+/).filter(Boolean).every((w) => hayLower.includes(w)));
+}
+
+export function matchesOutfitCollection(p: TileProduct, collectionId: OutfitCollectionId): boolean {
+  const collection = OUTFIT_COLLECTIONS.find((item) => item.id === collectionId);
+  if (!collection || collection.id === 'all') return true;
+  const name = `${p.name ?? ''} ${p.hindi ?? ''} ${p.id ?? ''}`.toLowerCase();
+  const tags = cleanTags(p).join(' ');
+  return matchesCategory(name, collection.query) || matchesCategory(tags, collection.query);
 }
 
 export interface TileProduct {

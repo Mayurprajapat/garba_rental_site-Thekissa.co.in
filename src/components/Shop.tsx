@@ -3,14 +3,14 @@ import { Gem, Heart, Search, SearchX, ShoppingBag, SlidersHorizontal, Star, X } 
 import { useEffect, useMemo, useState } from 'react';
 import { ALL_SIZES, lookFor, spinFramesFor, type Product } from '../data/products';
 import type { LiveProduct } from '../lib/ProductsContext';
-import { categoriesEvent, dressInTile, getCategories, isOutfit, itemInTile, type ShopCategory } from '../lib/categories';
+import { categoriesEvent, dressInTile, getCategories, isOutfit, itemInTile, matchesOutfitCollection, OUTFIT_COLLECTIONS, type OutfitCollectionId, type ShopCategory } from '../lib/categories';
 import { colorHex, swatchesFor } from '../lib/colors';
 import { itemImgFor } from '../lib/items';
 import { useProducts } from '../lib/ProductsContext';
 import { getSiteContent, useSiteVersion } from '../lib/siteContent';
 import { useStore } from '../store/useStore';
 import FilterBar, { type PriceRange } from './FilterBar';
-import GenderSwipe from './GenderSwipe';
+import CollectionTabs from './CollectionTabs';
 import ManagedImage from './ManagedImage';
 
 export interface SingleItem { name: string; price: number; img: string; productId: string; }
@@ -155,8 +155,8 @@ export default function Shop() {
   const setSizes = useStore((s) => s.setSizes);
   const stockOnly = useStore((s) => s.stockOnly);
   const setStockOnly = useStore((s) => s.setStockOnly);
-  const gender = useStore((s) => s.gender);
-  const setGender = useStore((s) => s.setGender);
+  const outfitCollection = useStore((s) => s.outfitCollection);
+  const setOutfitCollection = useStore((s) => s.setOutfitCollection);
   const activeCat = useStore((s) => s.activeCat);
   const setActiveCat = useStore((s) => s.setActiveCat);
   const wishOnly = useStore((s) => s.wishOnly);
@@ -176,16 +176,23 @@ export default function Shop() {
     return () => { window.removeEventListener(evt, refresh); window.removeEventListener('storage', refresh); window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', onVisible); };
   }, []);
 
-  const pickCat = (c: ShopCategory | null) => { if (!c) { setActiveCat(null); setSearch(''); setWishOnly(false); return; } setActiveCat({ id: c.id, label: c.label, kind: c.kind, query: c.query, cats: c.cats }); setSearch(''); };
+  const pickCat = (c: ShopCategory | null) => { setOutfitCollection('all'); if (!c) { setActiveCat(null); setSearch(''); setWishOnly(false); return; } setActiveCat({ id: c.id, label: c.label, kind: c.kind, query: c.query, cats: c.cats }); setSearch(''); };
 
   const isItemMode = activeCat?.kind === 'item';
-  const clearCat = () => setActiveCat(null);
+  const clearCat = () => { setActiveCat(null); setOutfitCollection('all'); };
+  const pickOutfitCollection = (collection: OutfitCollectionId) => {
+    setOutfitCollection(collection);
+    setActiveCat(null);
+    setSearch('');
+    setWishOnly(false);
+  };
 
   const list = useMemo(() => {
     let l = [...PRODUCTS];
     if (activeCat?.kind === 'dress') l = l.filter((p) => dressInTile(p, activeCat));
     else if (!activeCat) l = l.filter((p) => isOutfit(p));
-    l = l.filter((p) => (gender === 'women' ? p.category !== 'men' : p.category === 'men' || p.category === 'combo'));
+    l = l.filter((p) => p.category !== 'men');
+    if (!activeCat) l = l.filter((p) => matchesOutfitCollection(p, outfitCollection));
     l = l.filter((p) => p.buy >= minPrice && p.buy <= maxPrice);
     if (colors.length) l = l.filter((p) => (p.colors ?? []).some((c) => colors.includes(c)));
     if (sizes.length) l = l.filter((p) => (p.sizes ?? []).some((size) => sizes.includes(size)));
@@ -196,15 +203,19 @@ export default function Shop() {
     if (sort === 'rating') l = [...l].sort((a, b) => b.rating - a.rating);
     if (wishOnly) l = l.filter((p) => wishlist.includes(p.id));
     return l;
-  }, [PRODUCTS, activeCat, search, sort, minPrice, maxPrice, colors, sizes, stockOnly, gender, wishOnly, wishlist, siteV]);
+  }, [PRODUCTS, activeCat, search, sort, minPrice, maxPrice, colors, sizes, stockOnly, outfitCollection, wishOnly, wishlist, siteV]);
 
-  // Counts match the products actually shown at rest (outfits only, no single accessories).
-  const genderCounts = useMemo(() => ({
-    women: PRODUCTS.filter((p) => p.category !== 'men' && isOutfit(p)).length,
-    men: PRODUCTS.filter((p) => (p.category === 'men' || p.category === 'combo') && isOutfit(p)).length,
-  }), [PRODUCTS, siteV]);
-  // Men's tab can be an intentional "coming soon" state — hide women-only category art there.
-  const menEmpty = gender === 'men' && genderCounts.men === 0;
+  const collectionCounts = useMemo(() => {
+    const counts: Partial<Record<OutfitCollectionId, number>> = {};
+    for (const collection of OUTFIT_COLLECTIONS) {
+      if (collection.id !== 'all') {
+        counts[collection.id] = PRODUCTS.filter((p) =>
+          p.category !== 'men' && isOutfit(p) && matchesOutfitCollection(p, collection.id)
+        ).length;
+      }
+    }
+    return counts;
+  }, [PRODUCTS, siteV]);
 
   const itemList = useMemo(() => {
     if (!isItemMode) return [];
@@ -240,11 +251,11 @@ export default function Shop() {
         <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
           <div>
             <p className="editorial-section-kicker text-[10px] font-medium tracking-wide text-[#88847F] mb-1">{loading ? 'Updating collection&hellip;' : live ? 'In stock · ready to ship' : 'The collection'}</p>
-            <h2 className="editorial-section-title font-display font-medium text-3xl sm:text-[42px] mt-1 tracking-tight">Shop <span>{gender === 'men' ? "Men's" : "Women's"} Collection</span></h2>
+            <h2 className="editorial-section-title font-display font-medium text-3xl sm:text-[42px] mt-1 tracking-tight">Shop <span>Collection</span></h2>
           </div>
         </div>
 
-        {cats.length > 0 && !menEmpty && (
+        {cats.length > 0 && (
           <div className="container-x pb-2">
             <div className="flex gap-2.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1">
               {cats.map((c) => {
@@ -263,11 +274,10 @@ export default function Shop() {
           </div>
         )}
 
-        {!menEmpty && (
         <div className="sticky top-[57px] z-30 bg-white border-y border-[#E8E8E7]">
           <div className="container-x py-2 flex flex-col gap-2">
             <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
-              <button onClick={() => pickCat(null)} className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-semibold border transition-all duration-200 ${!activeCat && !search.trim() && !wishOnly ? 'bg-[#1E1C1A] text-[#FFFFFF] border-[#1E1C1A]' : 'bg-[#FAFAF9] text-[#88847F] border-[#1E1C1A]/30 hover:border-[#1E1C1A]/70 hover:text-[#FAFAFA]'}`}>All Styles</button>
+              <button onClick={() => pickCat(null)} className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-semibold border transition-all duration-200 ${!activeCat && outfitCollection === 'all' && !search.trim() && !wishOnly ? 'bg-[#1E1C1A] text-[#FFFFFF] border-[#1E1C1A]' : 'bg-[#FAFAF9] text-[#88847F] border-[#1E1C1A]/30 hover:border-[#1E1C1A]/70 hover:text-[#FAFAFA]'}`}>All Styles</button>
               {cats.map((c) => <button key={c.id} onClick={() => pickCat(c)} className={`shrink-0 rounded-full px-4 py-2 text-[12.5px] font-semibold border transition-all duration-200 ${activeCat?.id === c.id ? 'bg-[#1E1C1A] text-[#FFFFFF] border-[#1E1C1A]' : 'bg-[#FAFAF9] text-[#88847F] border-[#1E1C1A]/30 hover:border-[#1E1C1A]/70 hover:text-[#FAFAFA]'}`}>{c.label}</button>)}
             </div>
             <div className="flex items-center gap-2">
@@ -305,7 +315,6 @@ export default function Shop() {
             )}
           </div>
         </div>
-        )}
 
         <div className="container-x py-4">
           <div className="commerce-layout grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
@@ -341,7 +350,7 @@ export default function Shop() {
               </div>
             </aside>
             <div className="commerce-results min-w-0">
-          <GenderSwipe value={gender} onChange={(g) => { setGender(g); setActiveCat(null); setSearch(''); setWishOnly(false); }} womenCount={genderCounts.women} menCount={genderCounts.men}>
+          <CollectionTabs value={outfitCollection} onChange={pickOutfitCollection} counts={collectionCounts} />
             {loading && (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-3" aria-hidden>
                 {Array.from({ length: 8 }).map((_, i) => (
@@ -373,14 +382,13 @@ export default function Shop() {
                 {list.length === 0 && !loading && (
                   <div className="text-center py-12">
                     <span className="mx-auto w-14 h-14 rounded-full bg-[#FAFAF9] ring-1 ring-[#1E1C1A]/40 grid place-items-center"><SearchX size={22} className="text-[#1E1C1A]" /></span>
-                    <p className="font-display font-semibold text-lg mt-4">{gender === 'men' && genderCounts.men === 0 ? "Men's edit is coming soon" : 'Nothing found'}</p>
-                    <p className="text-[#88847F] text-[13px] mt-1">{gender === 'men' && genderCounts.men === 0 ? "The men's collection drops shortly — meanwhile the women's edit is ready." : 'Try another search, colour or price band.'}</p>
-                    <div className="flex flex-wrap gap-2 justify-center mt-4"><button onClick={resetFilters} className="btn-primary !py-2.5 !text-[13px]">Reset filters</button>{gender === 'men' && <button onClick={() => setGender('women')} className="btn-outline-dark !py-2.5 !text-[13px]">View Women&apos;s edit</button>}</div>
+                    <p className="font-display font-semibold text-lg mt-4">Nothing found</p>
+                    <p className="text-[#88847F] text-[13px] mt-1">Try another search, category, colour or price band.</p>
+                    <div className="flex flex-wrap gap-2 justify-center mt-4"><button onClick={resetFilters} className="btn-primary !py-2.5 !text-[13px]">Reset filters</button></div>
                   </div>
                 )}
               </>
             )}
-          </GenderSwipe>
             </div>
           </div>
           <p className="text-center text-xs text-[#88847F] mt-4">{getSiteContent().shopNote}</p>

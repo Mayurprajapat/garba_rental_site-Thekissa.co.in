@@ -6,6 +6,7 @@ import AuthModal from './AuthModal';
 import { useAuth } from '../lib/auth';
 import { getMyOrders, OPEN_ORDERS_EVENT, subscribeMyOrders } from '../lib/myOrders';
 import { useSiteVersion } from '../lib/siteContent';
+import { OUTFIT_COLLECTIONS, type OutfitCollectionId } from '../lib/categories';
 import { useStore } from '../store/useStore';
 import Logo from './Logo';
 
@@ -17,7 +18,7 @@ export default function Navbar() {
   const setWishOnly = useStore((s) => s.setWishOnly);
   const setSearch = useStore((s) => s.setSearch);
   const setActiveCat = useStore((s) => s.setActiveCat);
-  const setGender = useStore((s) => s.setGender);
+  const setOutfitCollection = useStore((s) => s.setOutfitCollection);
   const pushToast = useStore((s) => s.pushToast);
   const user = useAuth((s) => s.user);
   const passwordRecovery = useAuth((s) => s.passwordRecovery);
@@ -58,8 +59,8 @@ export default function Navbar() {
     }
   };
 
-  const pickCollection = (g: 'women' | 'men' | 'all') => {
-    setGender(g === 'all' ? 'women' : g);
+  const pickCollection = (collection: OutfitCollectionId) => {
+    setOutfitCollection(collection);
     setActiveCat(null);
     setSearch('');
     setWishOnly(false);
@@ -81,8 +82,7 @@ export default function Navbar() {
     window.setTimeout(() => {
       const input = document.getElementById('shop-search');
       if (input) { input.focus({ preventScroll: true }); return; }
-      // Men's tab can be a "coming soon" state with no toolbar — search the women's edit instead.
-      setGender('women');
+      setOutfitCollection('all');
       window.setTimeout(() => document.getElementById('shop-search')?.focus({ preventScroll: true }), 300);
     }, 450);
   };
@@ -125,12 +125,7 @@ export default function Navbar() {
     document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Storefront navigation — collection links switch the shop tab before scrolling.
-  const links: { label: string; gender: 'women' | 'men' | 'all' }[] = [
-    { label: 'New In', gender: 'all' },
-    { label: 'Woman', gender: 'women' },
-    { label: 'Man', gender: 'men' },
-  ];
+  const links = OUTFIT_COLLECTIONS;
 
   return (
     <>
@@ -167,7 +162,7 @@ export default function Navbar() {
         {/* Desktop navigation */}
         <nav className="navbar-nav hidden md:flex items-center gap-7 lg:gap-8">
           {links.map((l) => (
-            <button key={l.label} type="button" onClick={() => pickCollection(l.gender)} className="text-[12px] font-medium text-[#1E1C1A] transition hover:text-[#C6512C]" data-discover="true">
+            <button key={l.id} type="button" onClick={() => pickCollection(l.id)} className="text-[12px] font-medium text-[#1E1C1A] transition hover:text-[#C6512C]" data-discover="true">
               {l.label}
             </button>
           ))}
@@ -218,7 +213,7 @@ export default function Navbar() {
         <div id="mobile-menu" className="editorial-mobile-menu absolute inset-x-0 top-full z-50 border-b border-[#E8E8E7] bg-[#F7F6EF] shadow-[0_24px_50px_-30px_rgba(20,39,31,.6)] md:hidden">
           <nav className="container-x flex flex-col gap-1 py-4">
             {links.map((l) => (
-              <button key={l.label} type="button" onClick={() => pickCollection(l.gender)} className="rounded-xl px-3 py-2.5 text-left text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">
+              <button key={l.id} type="button" onClick={() => pickCollection(l.id)} className="rounded-xl px-3 py-2.5 text-left text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">
                 {l.label}
               </button>
             ))}
