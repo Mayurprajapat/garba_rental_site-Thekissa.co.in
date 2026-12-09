@@ -1,7 +1,6 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import type { MyOrder } from './myOrders';
-import { getRefundablePct } from './order';
 
 const MAROON: [number, number, number] = [77, 15, 31];
 const ESPRESSO: [number, number, number] = [43, 7, 14];
@@ -24,7 +23,7 @@ function paymentLabel(mode: string, token: number, total: number): string {
  * Designer invoice PDF — one tap download.
  * Premium look: maroon band, gold rules, clean item table. English only.
  */
-export function downloadInvoicePDF(o: MyOrder, opts?: {
+export function generateInvoicePDF(o: MyOrder, opts?: {
   brand?: string;
   phone?: string;
   email?: string;
@@ -154,8 +153,7 @@ export function downloadInvoicePDF(o: MyOrder, opts?: {
   if (o.deposit > 0) {
     // Order ke time jo rate laga tha wahi bill par — purane bill rate badalne par bhi sahi rahen.
     // deposit = rate% of rent, isliye stored values se wapas nikalo; na mile to current rate.
-    let billPct = 0;
-    try { billPct = getRefundablePct(); } catch { billPct = 30; }
+    let billPct = 30;
     if (o.total > 0) {
       const derived = Math.round((o.deposit / o.total) * 100);
       if (derived >= 0 && derived <= 90) billPct = derived;
@@ -221,5 +219,21 @@ export function downloadInvoicePDF(o: MyOrder, opts?: {
   doc.setTextColor(232, 198, 106);
   doc.text(contactLines, W / 2, footY + addrLines.length * 12, { align: 'center' });
 
-  doc.save(`TheKissa-Invoice-${o.id}.pdf`);
+  return doc.output('arraybuffer') as ArrayBuffer;
+}
+
+export function downloadInvoicePDF(o: MyOrder, opts?: {
+  brand?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  paymentId?: string;
+}) {
+  const blob = new Blob([generateInvoicePDF(o, opts)], { type: 'application/pdf' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `TheKissa-Invoice-${o.id}.pdf`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

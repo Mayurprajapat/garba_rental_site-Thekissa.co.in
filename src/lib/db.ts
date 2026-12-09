@@ -27,6 +27,7 @@ function noteRpcError(e: any) {
 export async function saveBooking(payload: {
   name: string;
   phone: string;
+  email?: string | null;
   category?: string;
   size?: string;
   event_date?: string | null;
@@ -62,6 +63,7 @@ export async function saveBooking(payload: {
       order_id: payload.order_id,
       name: payload.name,
       phone: payload.phone,
+      email: payload.email ?? null,
       category: payload.category ?? '',
       size: payload.size ?? '',
       event_date: payload.event_date || null,
@@ -90,6 +92,7 @@ export async function saveBooking(payload: {
     order_id: payload.order_id ?? '',
     name: payload.name,
     phone: payload.phone,
+    ...(payload.email?.trim() ? { email: payload.email.trim() } : {}),
     category: payload.category ?? '',
     size: payload.size ?? '',
     event_date: payload.event_date || null,
@@ -111,7 +114,16 @@ export async function saveBooking(payload: {
     payment_proof: payload.payment_proof ?? null,
     status: 'new',
   };
-  const { error } = await supabase.from('bookings').insert(row);
+  let { error } = await supabase.from('bookings').insert(row);
+  if (error && payload.email?.trim() && /email/i.test(error.message) && /column|schema cache|PGRST204|42703/i.test(`${error.message} ${error.code || ''}`)) {
+    const { email: _email, ...legacyRow } = row;
+    const retry = await supabase.from('bookings').insert(legacyRow);
+    if (!retry.error) {
+      console.error('Order saved without customer email; apply supabase/migration_order_notifications.sql to enable email invoices.');
+      return { ok: true as const, mode: 'cloud' as const, warning: 'email-column-missing' as const };
+    }
+    error = retry.error;
+  }
   if (error) {
     console.error('Booking save failed', error);
     return { ok: false as const, mode: 'cloud' as const, error: error.message };
@@ -154,6 +166,7 @@ function bookingRowToMyOrder(r: any): MyOrder | null {
       date: String(r.created_at || new Date().toISOString()),
       name: String(r.name || ''),
       phone: String(r.phone || ''),
+      email: String(r.email || '') || undefined,
       event: String(r.event_date || 'TBD'),
       items: safeItems,
       total: Number(r.total ?? r.subtotal ?? 0),

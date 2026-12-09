@@ -21,6 +21,7 @@ export interface MyOrder {
   date: string;
   name: string;
   phone: string;
+  email?: string;
   event: string;
   items: MyOrderItem[];
   total: number;

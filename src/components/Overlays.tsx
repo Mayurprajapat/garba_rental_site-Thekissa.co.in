@@ -337,6 +337,7 @@ export function CartDrawer() {
   const [company, setCompany] = useState('');
   const [paying, setPaying] = useState(false);
   const [err, setErr] = useState('');
+  const [deliveryNotice, setDeliveryNotice] = useState('');
   const [tab, setTab] = useState<'list' | 'orders'>('list');
   const [orders, setOrders] = useState<MyOrder[]>([]);
   // To restore orders from another phone/browser (mobile number / Order ID)
@@ -367,7 +368,7 @@ export function CartDrawer() {
   const resetAndClose = () => {
     setViewPhoto(null);
     setOpen(false);
-    setTimeout(() => { setStep('cart'); setOrder(null); setErr(''); setUtr(''); setShot(null); setPromo(''); setName(''); setPhone(''); setEmail(''); setAddress(''); setLookupMsg(''); }, 400);
+    setTimeout(() => { setStep('cart'); setOrder(null); setErr(''); setDeliveryNotice(''); setUtr(''); setShot(null); setPromo(''); setName(''); setPhone(''); setEmail(''); setAddress(''); setLookupMsg(''); }, 400);
   };
 
   // Compress screenshot immediately on pick (photos up to 8MB are OK)
@@ -655,6 +656,7 @@ export function CartDrawer() {
     date: new Date().toISOString(),
     name: name.trim(),
     phone: phone.trim(),
+    email: email.trim() || undefined,
     event: '',
     items: rows.map((r) => ({
       name: r.single ? r.single.name : r.p.name,
@@ -751,6 +753,7 @@ export function CartDrawer() {
         order_id: orderId,
         name: name.trim(),
         phone: phone.trim(),
+        email: email.trim() || null,
         category: 'cart',
         size: '',
         event_date: null,
@@ -758,7 +761,7 @@ export function CartDrawer() {
         honeypot: company,
         address: address.trim() || null,
         note: rows.map((r2) => r2.single ? `${r2.p.id} SINGLE:${r2.single.name} x${r2.qty}` : `${r2.p.id} ${r2.size} ${r2.plan} x${r2.qty}${r2.addons?.length ? ` +${r2.addons.join('+')}` : ''}`).join(' | ').slice(0, 500),
-        items: rows.map((r2) => ({ id: r2.p.id, pid: r2.p.id, name: r2.single ? `${r2.single.name} (accessory only)` : r2.p.name, size: r2.size, plan: r2.plan, qty: r2.qty, addons: r2.addons ?? [], single: r2.single ?? null, img: r2.single?.img ?? r2.p.img })),
+        items: rows.map((r2) => ({ id: r2.p.id, pid: r2.p.id, name: r2.single ? `${r2.single.name} (accessory only)` : r2.p.name, size: r2.size, plan: r2.plan, qty: r2.qty, price: rowPrice(r2) * r2.qty, addons: r2.addons ?? [], single: r2.single ?? null, img: r2.single?.img ?? r2.p.img })),
         subtotal,
         total,
         token_amount: amt,
@@ -774,14 +777,17 @@ export function CartDrawer() {
         setErr('Your payment was made, but we could not save the order online. Do not pay again. Please retry, or contact the store with your UTR if this keeps happening.');
         return;
       }
+      if (saved.warning === 'email-column-missing') {
+        setDeliveryNotice('Order saved, but the store database needs its email migration. Your email invoice may not be delivered; download a copy below or contact the store with your order ID.');
+      } else if (saved.mode === 'local') {
+        setDeliveryNotice('Automatic delivery is unavailable in local-only mode. Please send the order using WhatsApp and download your invoice below.');
+      } else {
+        setDeliveryNotice('');
+      }
       setOrder({ id: orderId, paymentId: ref, mode, token: amt, total, deposit, lines: orderLines(), items: rows.map((r) => ({ name: r.single ? r.single.name : r.p.name, detail: r.single ? `${r.p.id} collection item` : rowLabel(r), qty: r.qty, price: rowPrice(r) * r.qty, img: r.single?.img ?? r.p.img, pid: r.p.id })) });
       setStep('done');
       snapOrder(orderId, amt, mode, proof || undefined);
       clear();
-      // QR payment par bhi store ko WhatsApp notice (block ho to done-step buttons se resend)
-      try {
-        window.open(waLink(buildStoreMsg({ id: orderId, paymentId: ref, token: amt, total, lines: orderLines() })), '_blank');
-      } catch { /* popup blocked — resend buttons below */ }
     } catch (e: any) {
       setErr(e?.message || 'Could not confirm order');
     } finally {
@@ -817,6 +823,7 @@ export function CartDrawer() {
                   <h4 className="font-semibold text-xl mt-3">Order received</h4>
                   <p className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-3 py-1.5">⏳ Waiting for store confirmation</p>
                   <p className="text-[12.5px] text-black/55 mt-2">The store will check your UTR + screenshot and confirm your order. You will see it in My Orders.</p>
+                  {deliveryNotice && <p role="status" className="text-[12px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mt-3">{deliveryNotice}</p>}
                   <p className="text-sm text-black/55 mt-2">Order ID: <b className="text-black">{order.id}</b></p>
                 </div>
                 <div className="mt-4 border border-black/10 rounded-2xl overflow-hidden">
@@ -853,7 +860,7 @@ export function CartDrawer() {
                 <div className="grid gap-3">
                   <label className="text-xs font-bold">FULL NAME *<input value={name} onChange={(e) => setName(e.target.value)} placeholder="Priya Sharma" className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black" /></label>
                   <label className="text-xs font-bold">MOBILE *<input value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10-digit mobile" inputMode="numeric" className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black" /></label>
-                  <label className="text-xs font-bold">EMAIL (for order confirmation)<input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" inputMode="email" className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black" /></label>
+                  <label className="text-xs font-bold">EMAIL (optional — invoice by email)<input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" inputMode="email" className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black" /></label>
                   <label aria-hidden className="hp-trap">COMPANY<input value={company} onChange={(e) => setCompany(e.target.value)} tabIndex={-1} autoComplete="off" className="mt-1.5 w-full border rounded-xl px-3.5 py-2.5 text-sm" /></label>
                   <label className="text-xs font-bold">DELIVERY ADDRESS<textarea value={address} onChange={(e) => setAddress(e.target.value)} placeholder="House no, street, area, city" rows={2} className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black resize-none" /></label>
                 </div>

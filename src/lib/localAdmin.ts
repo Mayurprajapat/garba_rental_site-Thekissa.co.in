@@ -165,6 +165,7 @@ export interface LocalBooking {
   order_id?: string;
   name: string;
   phone: string;
+  email?: string | null;
   category: string;
   size: string;
   event_date: string | null;
