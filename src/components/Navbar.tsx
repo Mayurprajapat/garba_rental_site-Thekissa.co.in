@@ -66,12 +66,6 @@ export default function Navbar() {
     goToSection('shop');
   };
 
-  const goToPage = (path: string) => {
-    setMenuOpen(false);
-    navigate(path);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   const openMyOrders = () => {
     setMenuOpen(false);
     if (location.pathname !== '/') {
@@ -177,9 +171,6 @@ export default function Navbar() {
               {l.label}
             </button>
           ))}
-          <button type="button" onClick={() => goToPage('/wardrobe')} className="text-[12px] font-medium text-[#1E1C1A] transition hover:text-[#C6512C]">
-            Wardrobe
-          </button>
         </nav>
 
         {/* CTA Right side */}
@@ -231,9 +222,6 @@ export default function Navbar() {
                 {l.label}
               </button>
             ))}
-            <button type="button" onClick={() => goToPage('/wardrobe')} className="rounded-xl px-3 py-2.5 text-left text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">
-              My wardrobe
-            </button>
             <button type="button" onClick={openMyOrders} className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">
               <PackageSearch size={16} className="text-[#a45c3c]" /> My orders
               {orderCount > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#22302a] px-1.5 text-[10px] font-bold text-white">{orderCount}</span>}
