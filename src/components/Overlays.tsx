@@ -19,6 +19,7 @@ import { promoDiscount } from '../store/useStore';
 import { getLocalBookings } from '../lib/localAdmin';
 import { useStore } from '../store/useStore';
 import SpinViewer from './SpinViewer';
+import ManagedImage from './ManagedImage';
 
 export function QuickView() {
   const { products } = useProducts();
@@ -68,17 +69,17 @@ export function QuickView() {
   return (
     <AnimatePresence>
       {p && (
-        <motion.div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.div className="editorial-quick-view fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <div className="absolute inset-0 bg-black/70 backdrop-blur-md" onClick={() => setQuickView(null)} />
           <motion.div initial={{ y: 60, scale: 0.99 }} animate={{ y: 0, scale: 1 }} exit={{ y: 60, scale: 0.99 }} transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-            className="relative bg-[#fffdfa] rounded-t-[1.5rem] sm:rounded-[1.5rem] max-w-4xl w-full overflow-y-auto md:overflow-hidden overscroll-contain grid md:grid-cols-[0.9fr_1.1fr] max-h-[94dvh] sm:max-h-[92vh] shadow-[0_50px_110px_-42px_rgba(35,25,20,.62)] ring-1 ring-[#e2d9ce]">
+            className="editorial-quick-view-card relative bg-[#fffdfa] rounded-t-[1.5rem] sm:rounded-[1.5rem] max-w-4xl w-full overflow-y-auto md:overflow-hidden overscroll-contain grid md:grid-cols-[0.9fr_1.1fr] max-h-[94dvh] sm:max-h-[92vh] shadow-[0_50px_110px_-42px_rgba(35,25,20,.62)] ring-1 ring-[#e2d9ce]">
             <div className="bg-[#f3eee6] flex flex-col min-h-0 img-sheen">
               <div className="relative aspect-[3/4] max-h-[44dvh] md:aspect-auto md:h-[540px] md:max-h-[80vh] overflow-hidden shrink-0">
                 {spin && canSpin ? (
                   <SpinViewer photos={frames} name={p.name} />
                 ) : (
                 <>
-                <img key={photos[photoIdx] ?? p.img} src={photos[photoIdx] ?? p.img} alt={p.name} decoding="async" className="w-full h-full object-contain" />
+                <ManagedImage key={photos[photoIdx] ?? p.img} src={photos[photoIdx] ?? p.img} alt={p.name} fit="contain" className="w-full h-full" />
                 {soldOut && <span className="absolute inset-0 grid place-items-center bg-black/45 z-[2]"><span className="bg-white text-black text-[12px] font-black tracking-[0.14em] rounded-full px-4 py-2">OUT OF STOCK</span></span>}
                 {p.badge && !soldOut && <span className="absolute top-4 left-4 bg-[#1E1C1A] text-[#FFFFFF] text-[10px] font-bold tracking-[0.12em] rounded-full px-3 py-1.5 border border-[#FAFAF9]/70 z-[2]">{p.badge}</span>}
                 {photoIdx > 0 && (
@@ -98,7 +99,7 @@ export function QuickView() {
                 {photos.map((src, i) => (
                   <button key={`${src}-${i}`} onClick={() => { setPhotoIdx(i); setSpin(false); }} aria-label={`Photo ${i + 1}`}
                     className={`rounded-lg sm:rounded-xl overflow-hidden border-2 transition shrink-0 ${i === photoIdx ? 'border-black' : 'border-transparent opacity-60 hover:opacity-100'}`}>
-                    <img src={src} alt="" className="w-11 h-13 sm:w-14 sm:h-16 object-contain" />
+                    <ManagedImage src={src} alt={`${p.name} photo ${i + 1}`} fit="contain" className="w-11 h-13 sm:w-14 sm:h-16" />
                   </button>
                 ))}
                 <span className="self-center text-[10.5px] sm:text-[11px] text-black/45 font-medium ml-1">Tap to<br />switch angle</span>
@@ -248,8 +249,9 @@ function ProductReviews({ productId, productName }: { productId: string; product
         try {
           const blob = dataUrlToBlob(photo);
           if (blob) {
-            const path = `reviews/${productId}-${Date.now()}.jpg`;
-            const { error } = await supabase.storage.from('review-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+            const extension = blob.type === 'image/webp' ? 'webp' : blob.type === 'image/png' ? 'png' : 'jpg';
+            const path = `reviews/${productId}-${Date.now()}.${extension}`;
+            const { error } = await supabase.storage.from('review-photos').upload(path, blob, { contentType: blob.type, upsert: false });
             if (!error) url = supabase.storage.from('review-photos').getPublicUrl(path).data.publicUrl || undefined;
           }
         } catch { /* local copy fallback below */ }
@@ -281,7 +283,7 @@ function ProductReviews({ productId, productName }: { productId: string; product
                 <b className="text-[12px] ml-1">{r.name}</b>
               </div>
               <p className="text-[12.5px] text-neutral-600 mt-1 leading-relaxed">{r.text}</p>
-              {r.photo && <a href={r.photo} target="_blank"><img src={r.photo} alt={`${r.name}'s Garba look in ${productName}`} loading="lazy" className="mt-1.5 w-20 h-20 object-contain rounded-xl border hover:opacity-90 transition" /></a>}
+              {r.photo && <a href={r.photo} target="_blank"><ManagedImage src={r.photo} alt={`${r.name}'s Garba look in ${productName}`} loading="lazy" fit="contain" className="mt-1.5 w-20 h-20 rounded-xl border hover:opacity-90 transition" /></a>}
             </div>
           ))}
         </div>
@@ -301,7 +303,7 @@ function ProductReviews({ productId, productName }: { productId: string; product
           <label className="block text-[12px] font-bold">Your Garba look photo (optional)
             <input type="file" accept="image/*" onChange={(e) => pickPhoto(e.target.files?.[0])} className="mt-1 w-full text-[13px] file:mr-2 file:rounded-full file:border file:border-black/15 file:bg-black file:text-white file:text-[12px] file:font-bold file:px-3 file:py-1.5" />
           </label>
-          {photo && <img src={photo} alt="Review photo preview" className="w-20 h-20 object-contain rounded-xl border" />}
+          {photo && <ManagedImage src={photo} alt="Review photo preview" fit="contain" className="w-20 h-20 rounded-xl border" />}
           {msg && <p className="text-[12px] bg-[#faf7ef] border border-[#c9a44a]/40 rounded-xl px-3 py-2">{msg}</p>}
           <button onClick={submit} disabled={busy} className="btn-primary w-full !py-2.5 !text-[13px] disabled:opacity-50">{busy ? 'Submitting…' : 'Submit review'}</button>
         </div>
@@ -732,22 +734,20 @@ export function CartDrawer() {
         while (taken.has(orderId) && guard++ < 5) orderId = makeOrderId();
       } catch { /* ignore */ }
       const ref = utr.trim();
-      // Screenshot: cloud ho to storage me upload (public URL), warna compressed copy local
+      // Cloud uploads keep only the private storage path; the compressed copy stays local.
       let proof: string | null = shot;
       try {
         if (isSupabaseConfigured && supabase && shot) {
           const blob = dataUrlToBlob(shot);
           if (blob) {
-            const path = `proofs/${orderId}-${Date.now()}.jpg`;
-            const { error: upErr } = await supabase.storage.from('payment-proofs').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
-            if (!upErr) {
-              const { data } = supabase.storage.from('payment-proofs').getPublicUrl(path);
-              if (data?.publicUrl) proof = data.publicUrl;
-            }
+            const extension = blob.type === 'image/webp' ? 'webp' : blob.type === 'image/png' ? 'png' : 'jpg';
+            const path = `proofs/${orderId}-${Date.now()}.${extension}`;
+            const { error: upErr } = await supabase.storage.from('payment-proofs').upload(path, blob, { contentType: blob.type, upsert: false });
+            if (!upErr) proof = path;
           }
         }
       } catch { /* upload fail ho to compressed copy hi save hogi */ }
-      await saveBooking({
+      const saved = await saveBooking({
         order_id: orderId,
         name: name.trim(),
         phone: phone.trim(),
@@ -770,6 +770,10 @@ export function CartDrawer() {
         payment_proof: proof,
         promo_code: promo.trim() ? promo.trim().toUpperCase() : null,
       });
+      if (!saved.ok) {
+        setErr('Your payment was made, but we could not save the order online. Do not pay again. Please retry, or contact the store with your UTR if this keeps happening.');
+        return;
+      }
       setOrder({ id: orderId, paymentId: ref, mode, token: amt, total, deposit, lines: orderLines(), items: rows.map((r) => ({ name: r.single ? r.single.name : r.p.name, detail: r.single ? `${r.p.id} collection item` : rowLabel(r), qty: r.qty, price: rowPrice(r) * r.qty, img: r.single?.img ?? r.p.img, pid: r.p.id })) });
       setStep('done');
       snapOrder(orderId, amt, mode, proof || undefined);
@@ -788,10 +792,10 @@ export function CartDrawer() {
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50">
+        <div className="editorial-cart-overlay fixed inset-0 z-50">
           <motion.div className="absolute inset-0 bg-black/50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={resetAndClose} />
           <motion.aside initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className="absolute right-0 top-0 h-full w-full max-w-md bg-[#fffdfa] flex flex-col ring-1 ring-[#e2d9ce]">
+            className="editorial-cart-drawer absolute right-0 top-0 h-full w-full max-w-md bg-[#fffdfa] flex flex-col ring-1 ring-[#e2d9ce]">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[#c9a44a]/25 bg-[#11100e] text-[#f4efe4]">
               <div>
                 <h3 className="font-semibold text-[17px] tracking-tight">Shopping cart {step === 'cart' ? `(${cart.reduce((a, c) => a + c.qty, 0)})` : step === 'details' ? '— Details' : step === 'qr' ? '— QR Payment' : '— Order received'}</h3>
@@ -910,7 +914,7 @@ export function CartDrawer() {
                     {shotBusy && <p className="text-[12px] text-black/55">Compressing screenshot…</p>}
                     {shot && (
                       <div className="flex items-center gap-3 border border-emerald-200 bg-emerald-50 rounded-2xl p-2.5">
-                        <img src={shot} alt="Payment screenshot" className="w-14 h-14 object-contain rounded-xl border" />
+                        <ManagedImage src={shot} alt="Payment screenshot" fit="contain" className="w-14 h-14 rounded-xl border" />
                         <p className="text-[12px] font-bold text-emerald-800 flex-1">Screenshot attached ✓</p>
                         <button onClick={() => setShot(null)} className="text-[12px] font-bold text-rose-700 underline shrink-0">Remove</button>
                       </div>
@@ -964,7 +968,7 @@ export function CartDrawer() {
                           <div key={i} className="flex gap-3 text-[12px] bg-white border border-black/10 rounded-2xl p-2 overflow-hidden">
                             {src ? (
                               <button onClick={() => setViewPhoto({ src, name: it.name })} title="Tap to view full photo" className="relative shrink-0 group">
-                                <img src={src} alt={it.name} loading="lazy" className="w-20 h-24 object-contain rounded-xl border border-black/10 group-hover:opacity-90 transition" />
+                                <ManagedImage src={src} alt={it.name} loading="lazy" fit="contain" className="w-20 h-24 rounded-xl border border-black/10 group-hover:opacity-90 transition" />
                                 <span className="absolute bottom-1 right-1 bg-black/65 text-white text-[9px] font-bold rounded-full px-2 py-0.5">View ⤢</span>
                               </button>
                             ) : (
@@ -1022,7 +1026,7 @@ export function CartDrawer() {
                   {rows.map((r) => (
                     <div key={`${r.id}-${r.size}-${r.plan}-${(r.addons ?? []).join('+')}-${r.single?.name ?? ''}`} className="flex gap-3 bg-white rounded-2xl p-2.5 border border-black/10">
                       <button onClick={() => setViewPhoto({ src: r.single?.img ?? r.p.img, name: r.single?.name ?? r.p.name })} title="Tap to view full photo" className="relative shrink-0 group">
-                        <img src={r.single?.img ?? r.p.img} className="w-16 h-20 object-contain rounded-xl border border-black/10 group-hover:opacity-90 transition" alt={r.single?.name ?? r.p.name} />
+                        <ManagedImage src={r.single?.img ?? r.p.img} className="w-16 h-20 rounded-xl border border-black/10 group-hover:opacity-90 transition" alt={r.single?.name ?? r.p.name} fit="contain" />
                         <span className="absolute bottom-1 right-1 bg-black/65 text-white text-[9px] font-bold rounded-full px-2 py-0.5">⤢</span>
                       </button>
                       <div className="flex-1 text-sm">
@@ -1073,7 +1077,7 @@ export function CartDrawer() {
                 <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setViewPhoto(null)} />
                 <motion.div initial={{ scale: 0.92, y: 16 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.92, y: 16 }} transition={{ duration: 0.22 }}
                   className="relative bg-white rounded-2xl overflow-hidden max-w-sm w-full shadow-2xl">
-                  <img src={viewPhoto.src} alt={viewPhoto.name} className="w-full max-h-[70vh] object-contain bg-black" />
+                  <ManagedImage src={viewPhoto.src} alt={viewPhoto.name} fit="contain" className="w-full max-h-[70vh] bg-black" />
                   <div className="flex items-center gap-2 p-3">
                     <b className="text-[13px] flex-1 min-w-0 truncate">{viewPhoto.name}</b>
                     <button onClick={() => setViewPhoto(null)} aria-label="Close photo" className="w-9 h-9 grid place-items-center rounded-full bg-black/5 hover:bg-[#c9a44a] hover:text-black transition shrink-0"><X size={15} /></button>

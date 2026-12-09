@@ -15,10 +15,9 @@
 --   6. purani bookings me order_id khaali ho to auto-backfill
 --   7. Realtime on (products + bookings) — live sync dusre device par bhi
 --
--- Purani migration_*.sql / schema*.sql files ab chhune ki zaroorat NAHI —
--- ye file un sabko cover karti hai. Customer auth/admin access ke liye
--- migration_customer_otp_admin_rls.sql, aur Admin customer list ke liye
--- migration_customer_directory.sql bhi zaroor run karein.
+-- Customer auth/admin access ke liye migration_customer_otp_admin_rls.sql,
+-- Admin customer list ke liye migration_customer_directory.sql, aur private
+-- delivery/payment-proof access ke liye migration_private_tracking_and_proofs.sql run karein.
 -- IMPORTANT: pehle admin account ka trusted app_metadata.role = "admin" set karein;
 -- warna is file ke admin-only policies ke baad Admin panel data access ruk jayega.
 -- Koi booking/product DELETE nahi hota.
@@ -167,18 +166,53 @@ drop policy if exists "admin delete bookings" on public.bookings;
 create policy "admin delete bookings" on public.bookings for delete to authenticated
   using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
--- Deliveries: tracking links bina login ke chalne chahiye (agent/customer ke paas login nahi hota).
--- read+insert+update open, DELETE sirf login admin.
+-- Delivery rows are admin-only. Private link operations use scoped RPCs.
 drop policy if exists "public delivery upsert" on public.deliveries;
 drop policy if exists "link read deliveries" on public.deliveries;
-create policy "link read deliveries" on public.deliveries for select to anon, authenticated using (true);
 drop policy if exists "link create deliveries" on public.deliveries;
-create policy "link create deliveries" on public.deliveries for insert to anon, authenticated with check (true);
 drop policy if exists "link update deliveries" on public.deliveries;
-create policy "link update deliveries" on public.deliveries for update to anon, authenticated using (true) with check (true);
 drop policy if exists "admin delete deliveries" on public.deliveries;
-create policy "admin delete deliveries" on public.deliveries for delete to authenticated
-  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+drop policy if exists "admin manage deliveries" on public.deliveries;
+revoke all on table public.deliveries from anon;
+grant select, insert, update, delete on table public.deliveries to authenticated;
+create policy "admin manage deliveries" on public.deliveries for all to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+update public.deliveries
+set code = upper(replace(gen_random_uuid()::text, '-', ''))
+where code !~ '^[A-Fa-f0-9]{32}$';
+
+create or replace function public.get_delivery_by_code(p_code text)
+returns jsonb language sql security definer set search_path = public, pg_temp
+as $$
+  select to_jsonb(d) from public.deliveries d
+  where length(coalesce(p_code, '')) = 32 and d.code = upper(p_code);
+$$;
+
+create or replace function public.update_delivery_position(
+  p_code text, p_agent_lat double precision, p_agent_lng double precision, p_status text
+)
+returns boolean language plpgsql security definer set search_path = public, pg_temp
+as $$
+begin
+  if length(coalesce(p_code, '')) <> 32 or p_status is null
+     or p_agent_lat is null or p_agent_lat < -90 or p_agent_lat > 90
+     or p_agent_lng is null or p_agent_lng < -180 or p_agent_lng > 180
+     or p_status not in ('assigned', 'picked', 'onway', 'delivered') then
+    return false;
+  end if;
+  update public.deliveries
+  set agent_lat = p_agent_lat, agent_lng = p_agent_lng, status = p_status, updated_at = now()
+  where code = upper(p_code);
+  return found;
+end;
+$$;
+
+revoke all on function public.get_delivery_by_code(text) from public;
+revoke all on function public.update_delivery_position(text, double precision, double precision, text) from public;
+grant execute on function public.get_delivery_by_code(text) to anon, authenticated;
+grant execute on function public.update_delivery_position(text, double precision, double precision, text) to anon, authenticated;
 
 -- ============ 5. Customer self-lookup (My Orders: dusre phone se bhi) ============
 -- 2 SECURITY DEFINER functions — sirf matching phone / order_id wali rows dete hain,
@@ -329,20 +363,24 @@ create policy "anon upload review photos"
   with check (bucket_id = 'review-photos');
 
 -- ============ 6b. Payment screenshots bucket (compulsory UTR proof) ============
--- Customer bina login ke upload karega, admin + customer dekh sakenge.
+-- Customer upload kar sakta hai; read access sirf trusted admin ko hai.
 insert into storage.buckets (id, name, public)
-values ('payment-proofs','payment-proofs', true)
-on conflict (id) do nothing;
+values ('payment-proofs','payment-proofs', false)
+on conflict (id) do update set
+  public = false,
+  file_size_limit = 5242880,
+  allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
 
 drop policy if exists "public read proofs" on storage.objects;
-create policy "public read proofs"
-  on storage.objects for select
-  using (bucket_id = 'payment-proofs');
+drop policy if exists "admin read proofs" on storage.objects;
+create policy "admin read proofs" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'payment-proofs' and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 drop policy if exists "anon upload proofs" on storage.objects;
 create policy "anon upload proofs"
   on storage.objects for insert to anon, authenticated
-  with check (bucket_id = 'payment-proofs');
+  with check (bucket_id = 'payment-proofs' and name like 'proofs/%');
 
 -- ============ 7. Seed: current 11 ladies products (sirf naye judenge, purane safe) ============
 insert into public.products (id, name, hindi, category, rent1, rent3, rent9, buy, deposit, rating, reviews, sizes, colors, img, badge, "desc", fabric, accessories, stock, active) values

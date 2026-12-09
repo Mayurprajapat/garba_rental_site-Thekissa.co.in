@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, ChevronLeft, ChevronRight, MapPin, MessageCircle, Navigation, Phone, ShieldCheck, Sparkles, Truck, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import ManagedImage from './ManagedImage';
 import { waLink } from '../data/products';
 import { STORE } from '../data/store';
 import { getSiteContent, DEFAULT_CONTENT, useSiteVersion } from '../lib/siteContent';
@@ -41,7 +42,7 @@ export function FeatureBanner() {
   const icons = [Sparkles, ShieldCheck, Navigation];
   const items = getSiteContent().features.map((t, i) => ({ icon: icons[i % icons.length], t }));
   return (
-    <div className="retail-feature-banner border-b border-[#E8E8E7]/25 bg-[#FAFAF9]">
+    <div className="retail-feature-banner editorial-feature-strip border-b border-[#E8E8E7]/25 bg-[#FAFAF9]">
       <div className="container-x grid grid-cols-2 divide-x divide-[#E8E8E7]/20 py-4 lg:grid-cols-4">
         {items.map((it) => (
           <span key={it.t} className="flex items-center justify-center gap-2.5 px-2 py-2 text-[11px] font-semibold leading-snug text-[#e2d5b6] sm:text-[12px]">
@@ -53,6 +54,80 @@ export function FeatureBanner() {
         ))}
       </div>
     </div>
+  );
+}
+
+export function EditorialStory() {
+  useSiteVersion();
+  const looks = getSiteContent().looks;
+  const imgs = looks.imgs.length ? looks.imgs : DEFAULT_CONTENT.looks.imgs;
+
+  return (
+    <section className="editorial-storytelling" aria-label="The collection, considered">
+      <div className="editorial-story-intro container-x">
+        <motion.figure
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.7 }}
+          className="editorial-story-photo editorial-story-photo-tall"
+        >
+          <ManagedImage src={imgs[1] || imgs[0]} alt="A festive look from TheKissa's collection" fit="cover" loading="lazy" />
+          <figcaption>Made for the nights you remember</figcaption>
+        </motion.figure>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.6, delay: 0.1 }}
+          className="editorial-story-copy"
+        >
+          <p className="editorial-story-kicker">The art of getting dressed</p>
+          <h2>A little tradition.<br /><em>A lot of movement.</em></h2>
+          <p>Colour, craft and thoughtful details come together in pieces made to feel as good as they look.</p>
+          <a href="#shop" className="editorial-story-link">Discover the collection <span aria-hidden>↗</span></a>
+        </motion.div>
+      </div>
+
+      <div className="editorial-story-center">
+        <p className="editorial-story-kicker">TheKissa, in its element</p>
+        <h2>Simple from afar.</h2>
+        <p>Every look tells its own story. Find the one that feels like yours.</p>
+        <motion.figure
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.7 }}
+          className="editorial-story-photo editorial-story-photo-wide"
+        >
+          <ManagedImage src={imgs[2] || imgs[0]} alt="A closer view of a festive outfit from TheKissa" fit="cover" loading="lazy" />
+        </motion.figure>
+      </div>
+
+      <div className="editorial-story-detail container-x">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.6 }}
+          className="editorial-story-copy"
+        >
+          <p className="editorial-story-kicker">A closer look</p>
+          <h2>Considered<br /><em>up close.</em></h2>
+          <p>Intricate finishes, expressive colour and the little details that make a favourite feel entirely your own.</p>
+        </motion.div>
+        <motion.figure
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.7, delay: 0.1 }}
+          className="editorial-story-photo editorial-story-photo-detail"
+        >
+          <ManagedImage src={imgs[3] || imgs[1] || imgs[0]} alt="A detailed festive ensemble from TheKissa" fit="cover" loading="lazy" />
+          <figcaption>Thoughtfully chosen. Made to be lived in.</figcaption>
+        </motion.figure>
+      </div>
+    </section>
   );
 }
 
@@ -75,16 +150,16 @@ export function Process() {
   useSiteVersion();
   const proc = getSiteContent().process;
   return (
-    <section id="process" className="bg-[#FAFAF9] border-y border-[#E8E8E7]/20">
+    <section id="process" className="editorial-process bg-[#FAFAF9] border-y border-[#E8E8E7]/20">
       <div className="container-x py-5">
       <div className="flex flex-col sm:flex-row sm:items-end gap-1 sm:gap-4">
-        <h2 className="premium-heading font-display font-black text-lg sm:text-xl">{proc.title}</h2>
+        <h2 className="editorial-section-title premium-heading font-display font-black text-lg sm:text-xl">{proc.title}</h2>
         <a href="#shop" className="text-[13px] font-semibold text-[#88847F] underline underline-offset-2 decoration-[#1E1C1A] sm:ml-auto shrink-0">Explore the collection →</a>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3">
         {proc.steps.map((s, i) => (
           <motion.div key={`${s.n}-${i}`} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.07 }}
-            className="card card-hover p-3.5 relative overflow-hidden">
+            className="card card-hover editorial-story-card p-3.5 relative overflow-hidden">
             <span className="chip-gold !text-[10px] !tracking-[0.18em]">{s.n}</span>
             <h3 className="font-semibold text-[13.5px] mt-2">{s.h}</h3>
             <p className="text-[12px] text-[#b8b0a1] mt-1 leading-relaxed">{s.p}</p>
@@ -117,15 +192,15 @@ export function Looks() {
   return (
     <section id="looks" className="container-x py-5">
       <p className="eyebrow text-center">{looks.subtitle}</p>
-      <h2 className="premium-heading font-display font-black text-lg sm:text-xl text-center mt-1.5">{looks.title}</h2>
+      <h2 className="editorial-section-title premium-heading font-display font-black text-lg sm:text-xl text-center mt-1.5">{looks.title}</h2>
       <div className="flex gap-2.5 mt-3 overflow-x-auto no-scrollbar snap-x snap-mandatory pb-1 -mx-4 px-4">
         {imgs.map((src, i) => (
           <motion.button key={src} type="button" onClick={() => setZoom(i)} title="Tap to view full photo"
             initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.5, delay: (i % 3) * 0.08 }}
-            className="shrink-0 snap-start rounded-2xl ring-1 ring-[#c9a44a]/30 hover:ring-[#c9a44a]/70 hover:scale-[1.03] transition overflow-hidden card-shadow relative group p-0 bg-transparent">
-            <img src={src} alt={`TheKissa clothing look ${i + 1}`} loading="lazy"
-              className="h-28 sm:h-36 w-auto object-cover block pointer-events-none" draggable={false} />
+            className="editorial-look-card shrink-0 snap-start rounded-2xl ring-1 ring-[#c9a44a]/30 hover:ring-[#c9a44a]/70 hover:scale-[1.03] transition overflow-hidden card-shadow relative group p-0 bg-transparent">
+            <ManagedImage src={src} alt={`TheKissa clothing look ${i + 1}`} fit="cover" loading="lazy"
+              className="h-28 sm:h-36 w-auto block pointer-events-none" draggable={false} />
             <span className="absolute bottom-1.5 right-1.5 bg-black/60 text-white text-[10px] font-bold rounded-full px-2 py-0.5 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition">⤢ Badi dekho</span>
           </motion.button>
         ))}
@@ -138,7 +213,7 @@ export function Looks() {
             <div className="absolute inset-0 bg-black/85 backdrop-blur-sm" onClick={() => setZoom(null)} />
             <motion.div initial={{ scale: 0.92, y: 16 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.92, y: 16 }} transition={{ duration: 0.22 }}
               className="relative bg-white rounded-2xl overflow-hidden max-w-md w-full shadow-2xl">
-              <img key={imgs[zoom]} src={imgs[zoom]} alt={`TheKissa clothing look ${zoom + 1} — full view`} className="w-full max-h-[72vh] object-contain bg-black" />
+              <ManagedImage key={imgs[zoom]} src={imgs[zoom]} alt={`TheKissa clothing look ${zoom + 1} — full view`} fit="contain" className="w-full max-h-[72vh] bg-black" />
               <div className="flex items-center gap-2 p-3">
                 <button onClick={() => setZoom((zoom - 1 + imgs.length) % imgs.length)} aria-label="Previous photo" className="w-9 h-9 grid place-items-center rounded-full bg-black/5 hover:bg-[#c9a44a] hover:text-black transition shrink-0"><ChevronLeft size={16} /></button>
                 <b className="text-[13px] flex-1 text-center tabular-nums">{zoom + 1} / {imgs.length}</b>
@@ -158,9 +233,9 @@ export function Faq() {
   useSiteVersion();
   const faqs = getSiteContent().faqs;
   return (
-    <section id="faq" className="bg-[#FAFAF9] border-y border-[#E8E8E7]/20">
+    <section id="faq" className="editorial-faq bg-[#FAFAF9] border-y border-[#E8E8E7]/20">
       <div className="max-w-3xl mx-auto px-4 py-5">
-      <h2 className="premium-heading font-display font-black text-lg sm:text-xl text-center">Frequently asked questions</h2>
+      <h2 className="editorial-section-title premium-heading font-display font-black text-lg sm:text-xl text-center">Frequently asked questions</h2>
       <div className="mt-3 space-y-2">
         {faqs.map((f, i) => (
           <div key={`${i}-${f.q}`} className={`card overflow-hidden transition ${open === i ? 'card-shadow border-[#E8E8E7]/60 ring-1 ring-[#E8E8E7]/30' : ''}`}>
@@ -182,7 +257,7 @@ export function Faq() {
 
 export function MobileBar() {
   return (
-    <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FAFAF9]/95 backdrop-blur border-t border-[#E8E8E7]/35 px-4 pt-2.5" style={{ paddingBottom: 'calc(0.65rem + env(safe-area-inset-bottom))' }}>
+    <div className="editorial-mobile-bar sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FAFAF9]/95 backdrop-blur border-t border-[#E8E8E7]/35 px-4 pt-2.5" style={{ paddingBottom: 'calc(0.65rem + env(safe-area-inset-bottom))' }}>
       <div className="grid grid-cols-2 gap-2.5">
         <a href="#shop" className="bg-[#c9a44a] text-[#11100e] text-center font-semibold text-[13.5px] rounded-full py-3">Shop collection</a>
         <a href={waLink('Hi TheKissa.co! I need help choosing a product.')} target="_blank" className="bg-[#25d366] text-white text-center font-semibold text-[13.5px] rounded-full py-3">WhatsApp us</a>

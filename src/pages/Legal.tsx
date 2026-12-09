@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, MapPin, Navigation, Search } from 'lucide-react';
+import { ArrowLeft, MapPin, Search } from 'lucide-react';
 import Logo from '../components/Logo';
 import { Footer } from '../components/Sections';
 import { STORE } from '../data/store';
-import { getDelivery, listDeliveries, type Delivery } from '../lib/delivery';
+import { getDelivery, type Delivery } from '../lib/delivery';
 
 export const BUSINESS = {
   name: STORE.name,
@@ -18,7 +18,7 @@ export const BUSINESS = {
 
 function Shell({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#FAFAF9] text-[#22302a]">
+    <div className="storefront editorial-page min-h-screen">
       <header className="sticky top-0 z-30 border-b border-[#e3e0d6] bg-[#f7f6ef]/95 backdrop-blur">
         <div className="container-x flex items-center gap-2.5 py-3">
           <Link to="/" className="flex items-center gap-2.5" aria-label={`${STORE.brand} home`}>
@@ -203,49 +203,31 @@ export function RefundsPage() {
 
 export function TrackPage() {
   const [code, setCode] = useState('');
-  const [phone, setPhone] = useState('');
   const [result, setResult] = useState<Delivery | null | undefined>(undefined);
-  const [matches, setMatches] = useState<Delivery[] | null>(null);
   const [msg, setMsg] = useState('');
 
   const findByCode = async (e: React.FormEvent) => {
     e.preventDefault();
     setMsg('');
-    setMatches(null);
     if (!code.trim()) return;
-    const d = await getDelivery(code.trim());
-    setResult(d);
-    if (!d) setMsg('Code not found — please copy it from the SMS/WhatsApp link.');
-  };
-
-  const findByPhone = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setMsg('');
-    setResult(undefined);
-    const digits = phone.replace(/\D/g, '').slice(-10);
-    if (digits.length < 10) { setMsg('Please enter a valid 10-digit mobile number.'); return; }
-    const all = await listDeliveries();
-    const found = all.filter((d) => (d.phone || '').replace(/\D/g, '').slice(-10) === digits);
-    setMatches(found);
-    if (!found.length) setMsg('No live delivery found for this number — the link arrives on SMS/WhatsApp after dispatch.');
+    try {
+      const d = await getDelivery(code.trim());
+      setResult(d);
+      if (!d) setMsg('Code not found — please copy it from the SMS/WhatsApp link.');
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : 'Could not load delivery.');
+    }
   };
 
   return (
     <Shell title="Track your delivery" updated="October 2026">
-      <P>See how far your delivery partner has reached — live on the map. You get the tracking code on SMS/WhatsApp after dispatch, or enter your mobile number below.</P>
-      <div className="grid sm:grid-cols-2 gap-3">
+      <P>See how far your delivery partner has reached — live on the map. Open the private tracking link shared by the store, or enter its code below.</P>
+      <div className="grid gap-3">
         <form onSubmit={findByCode} className="card p-4">
-          <b className="text-[14px] flex items-center gap-1.5"><Search size={14} /> Via tracking code</b>
+          <b className="text-[14px] flex items-center gap-1.5"><Search size={14} /> Via private tracking code</b>
           <div className="flex gap-2 min-w-0">
-            <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="e.g. A1B2C3" className="input-pro uppercase min-w-0" maxLength={10} />
+            <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Enter code from your link" className="input-pro uppercase min-w-0" maxLength={32} />
             <button className="btn-primary !py-2.5 !px-5 shrink-0 !text-[13px]">Track</button>
-          </div>
-        </form>
-        <form onSubmit={findByPhone} className="card p-4">
-          <b className="text-[14px] flex items-center gap-1.5"><Navigation size={14} /> Via mobile number</b>
-          <div className="flex gap-2 min-w-0">
-            <input value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10-digit mobile" inputMode="numeric" className="input-pro min-w-0" maxLength={10} />
-            <button className="btn-primary !py-2.5 !px-5 shrink-0 !text-[13px]">Find</button>
           </div>
         </form>
       </div>
@@ -259,20 +241,7 @@ export function TrackPage() {
           </span>
         </Link>
       )}
-      {!!matches?.length && (
-        <div className="space-y-2">
-          {matches.map((d) => (
-            <Link key={d.code} to={`/t/${d.code}`} className="card p-4 flex items-center gap-3">
-              <span className="w-10 h-10 rounded-xl grid place-items-center bg-[#641629] text-[#e8c66a] shrink-0"><MapPin size={17} /></span>
-              <span className="min-w-0">
-                <b className="block text-[14px]">Live delivery · {d.code}</b>
-                <span className="text-[12.5px] text-[#6d7368] capitalize">{d.status} · {d.customer} · {d.agent}{d.createdAt ? ` · ${new Date(d.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : ''} · tap to see the map →</span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      )}
-      <P><span className="text-[13px] text-[#6d7368]">Note: live location appears only when the delivery partner has sharing ON on their phone. For help, write to <a className="underline font-semibold" href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>.</span></P>
+      <P><span className="text-[13px] text-[#6d7368]">Only use the private link/code shared with you. Live location appears while the delivery partner has sharing on. For help, write to <a className="underline font-semibold" href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>.</span></P>
     </Shell>
   );
 }

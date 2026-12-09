@@ -354,7 +354,7 @@ export default function Shop() {
             )}
             {isItemMode ? (
               <>
-                <motion.div layout className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mt-5">
+                <motion.div layout className="editorial-product-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mt-5">
                   <AnimatePresence mode="popLayout">
                     {itemList.map((it) => <SingleCard key={it.name} item={it} />)}
                   </AnimatePresence>
@@ -365,7 +365,7 @@ export default function Shop() {
               </>
             ) : (
               <>
-                <motion.div layout className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mt-5">
+                <motion.div layout className="editorial-product-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 mt-5">
                   <AnimatePresence mode="popLayout">
                     {list.map((p, i) => <ProductCard key={p.id} p={p} index={i} />)}
                   </AnimatePresence>

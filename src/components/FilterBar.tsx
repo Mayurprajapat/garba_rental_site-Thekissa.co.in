@@ -35,7 +35,7 @@ export default function FilterBar({
   const presetOn = (r: PriceRange) => range.min === r.min && range.max === r.max;
 
   return (
-    <div className="rounded-2xl border border-[#E8E8E7] bg-[#FAFAF9] px-3.5 py-3 shadow-[0_10px_30px_-26px_rgba(0,0,0,.08)]">
+    <div className="editorial-filter-panel rounded-2xl border border-[#E8E8E7] bg-[#FAFAF9] px-3.5 py-3 shadow-[0_10px_30px_-26px_rgba(0,0,0,.08)]">
       <div className="flex items-center gap-2 mb-2.5">
         <span className="inline-flex items-center gap-1.5 text-[10.5px] font-black tracking-[0.12em] uppercase text-[#88847F]">
           <SlidersHorizontal size={12} /> Filters
@@ -51,7 +51,7 @@ export default function FilterBar({
       <div className="flex gap-1.5 overflow-x-auto no-scrollbar -mx-0.5 pb-0.5">
         {presets.map((p) => (
           <button key={p.label} onClick={() => onRange(p.range)}
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-bold transition ${presetOn(p.range) ? 'bg-[#1E1C1A] text-[#FFFFFF] border-[#1E1C1A]' : 'border-[#E8E8E7] hover:border-[#1E1C1A]/60 hover:text-[#1E1C1A] bg-[#FAFAF9]'}`}>
+            className={`editorial-price-preset shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-bold transition ${presetOn(p.range) ? 'is-selected bg-[#1E1C1A] text-[#FFFFFF] border-[#1E1C1A]' : 'border-[#E8E8E7] hover:border-[#1E1C1A]/60 hover:text-[#1E1C1A] bg-[#FAFAF9]'}`}>
             {p.label}
           </button>
         ))}

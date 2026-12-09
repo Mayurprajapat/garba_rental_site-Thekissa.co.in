@@ -72,21 +72,19 @@ create policy "admin delete bookings" on public.bookings
   for delete to authenticated
   using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
--- Keep public tracking-link access unchanged; restrict delivery deletion.
+-- Private tracking-link RPCs replace direct public table access.
 drop policy if exists "public delivery upsert" on public.deliveries;
 drop policy if exists "link read deliveries" on public.deliveries;
-create policy "link read deliveries" on public.deliveries
-  for select to anon, authenticated using (true);
 drop policy if exists "link create deliveries" on public.deliveries;
-create policy "link create deliveries" on public.deliveries
-  for insert to anon, authenticated with check (true);
 drop policy if exists "link update deliveries" on public.deliveries;
-create policy "link update deliveries" on public.deliveries
-  for update to anon, authenticated using (true) with check (true);
 drop policy if exists "admin delete deliveries" on public.deliveries;
-create policy "admin delete deliveries" on public.deliveries
-  for delete to authenticated
-  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+drop policy if exists "admin manage deliveries" on public.deliveries;
+revoke all on table public.deliveries from anon;
+grant select, insert, update, delete on table public.deliveries to authenticated;
+create policy "admin manage deliveries" on public.deliveries
+  for all to authenticated
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 -- Public category/content reads remain public; writes require the admin claim.
 drop policy if exists "public read categories" on public.categories;

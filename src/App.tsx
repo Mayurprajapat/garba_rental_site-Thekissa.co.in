@@ -7,6 +7,8 @@ import { initSiteContentSync } from './lib/siteContent';
 import { initCategoriesSync } from './lib/categories';
 import Home from './pages/Home';
 
+declare const __VERCEL_ENV__: string;
+
 const Admin = lazy(() => import('./pages/Admin'));
 const AgentDeliver = lazy(() => import('./pages/AgentDeliver'));
 const CustomerTrack = lazy(() => import('./pages/CustomerTrack'));
@@ -18,10 +20,11 @@ const RefundsPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m
 const TrackPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m.TrackPage })));
 const TryOnPage = lazy(() => import('./pages/TryOn'));
 const WardrobePage = lazy(() => import('./pages/Wardrobe'));
+const LoginPage = lazy(() => import('./pages/Login'));
 
 function PageLoader() {
   return (
-    <div className="min-h-screen grid place-items-center bg-[#fbf8f3] p-6 text-center">
+    <div className="editorial-page min-h-screen grid place-items-center p-6 text-center">
       <div>
         <p className="font-display font-black text-2xl">TheKissa.co…</p>
         <p className="text-sm text-black/50 mt-1">Loading…</p>
@@ -37,7 +40,7 @@ export default function App() {
   useEffect(() => {
     try {
       const h = window.location.hostname;
-      if (h.endsWith('.vercel.app') && h.startsWith('garba-rental-website')) {
+      if (__VERCEL_ENV__ === 'production' && h.endsWith('.vercel.app') && h.startsWith('garba-rental-website')) {
         window.location.replace(
           `https://thekissa.co.in${window.location.pathname}${window.location.search}${window.location.hash}`
         );
@@ -56,8 +59,9 @@ export default function App() {
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/login" element={<LoginPage />} />
             {/* Admin only on the secret path — opening /admin shows a 404 */}
-            <Route path={`/${ADMIN_PATH}`} element={<Admin />} />
+            {__VERCEL_ENV__ !== 'preview' && <Route path={`/${ADMIN_PATH}`} element={<Admin />} />}
             <Route path="/d/:code" element={<AgentDeliver />} />
             <Route path="/t/:code" element={<CustomerTrack />} />
             <Route path="/about" element={<AboutPage />} />
@@ -69,7 +73,7 @@ export default function App() {
             <Route path="/tryon" element={<TryOnPage />} />
             <Route path="/wardrobe" element={<WardrobePage />} />
           <Route path="*" element={
-            <div className="min-h-screen grid place-items-center bg-[#fbf8f3] p-6 text-center">
+            <div className="editorial-page min-h-screen grid place-items-center p-6 text-center">
               <div>
                 <h1 className="font-display font-black text-3xl">404 — Page not found</h1>
                 <Link to="/" className="underline font-bold">Go home</Link>

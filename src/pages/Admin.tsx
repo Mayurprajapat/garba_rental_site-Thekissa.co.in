@@ -55,6 +55,7 @@ import Reports from './admin/Insights';
 import { RevenueCard, StatusDonutCard, TopProductsCard } from './admin/Charts';
 import WebsitePanel from './admin/WebsitePanel';
 import Logo from '../components/Logo';
+import ManagedImage from '../components/ManagedImage';
 
 type ProductRow = LiveProduct & { badge: string };
 type BookingRow = LocalBooking & { [k: string]: any };
@@ -119,15 +120,16 @@ const inr = (n: any) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
 /** Category tile photo preview — toot/broken link ho to seedha warning (admin ko turant pata chale). */
 function CatImg({ src }: { src: string }) {
-  const [err, setErr] = useState(false);
-  if (!src || err) {
-    return (
-      <div className="w-16 h-[76px] rounded-xl border bg-black/5 grid place-items-center text-center text-[10px] leading-tight text-[#8a7584] shrink-0 px-1">
-        {src ? 'Photo load nahi hui — link check karo' : 'No photo'}
-      </div>
-    );
-  }
-  return <img src={src} alt="" onError={() => setErr(true)} className="w-16 h-[76px] object-contain rounded-xl border shrink-0" />;
+  return (
+    <ManagedImage
+      src={src}
+      alt="Category tile"
+      fit="cover"
+      fallbackText={src ? 'Photo load nahi hui — link check karo' : 'No photo'}
+      className="w-16 h-[76px] rounded-xl border shrink-0"
+      fallbackClassName="w-16 h-[76px] rounded-xl border bg-black/5 grid place-items-center text-center text-[10px] leading-tight text-[#8a7584] shrink-0 px-1"
+    />
+  );
 }
 
 /** Booking items in a short line — "Lehenga x1, Blouse" */
@@ -317,16 +319,41 @@ export default function Admin() {
 
   const loadProducts = async () => {
     if (useCloud && supabase) {
-      const { data } = await supabase.from('products').select('*').order('created_at', { ascending: false });
-      if (data) setProducts((data as any[]).map((r: any) => ({ ...r, sizes: normalizeSizes(r?.sizes) })) as ProductRow[]);
+      const { data, error } = await supabase.from('products').select('*').order('created_at', { ascending: false });
+      if (error) { setMsg(`Could not load products: ${error.message}`); return; }
+      setProducts((data ?? []).map((r: any) => ({ ...r, sizes: normalizeSizes(r?.sizes) })) as ProductRow[]);
     } else {
       setProducts((getLocalProducts() as ProductRow[]).map((p) => ({ ...p, sizes: normalizeSizes((p as any)?.sizes) })));
     }
   };
   const loadBookings = async () => {
     if (useCloud && supabase) {
-      const { data } = await supabase.from('bookings').select('*').order('created_at', { ascending: false }).limit(200);
-      if (data) setBookings(data as any);
+      const client = supabase;
+      const { data, error } = await client.from('bookings').select('*').order('created_at', { ascending: false }).limit(200);
+      if (error) { setMsg(`Could not load bookings: ${error.message}`); return; }
+      let proofUnavailable = false;
+      const bookings = await Promise.all((data ?? []).map(async (booking: any) => {
+        const proof = String(booking.payment_proof ?? '');
+        if (!proof || proof.startsWith('data:')) return booking;
+        const publicUrlMarker = '/storage/v1/object/public/payment-proofs/';
+        const markerIndex = proof.indexOf(publicUrlMarker);
+        const path = markerIndex >= 0
+          ? decodeURIComponent(proof.slice(markerIndex + publicUrlMarker.length))
+          : proof;
+        try {
+          const { data: signed, error: signingError } = await client.storage
+            .from('payment-proofs')
+            .createSignedUrl(path, 3600);
+          if (!signingError && signed?.signedUrl) return { ...booking, payment_proof: signed.signedUrl };
+        } catch {
+          proofUnavailable = true;
+          return { ...booking, payment_proof: null, payment_proof_error: true };
+        }
+        proofUnavailable = true;
+        return { ...booking, payment_proof: null, payment_proof_error: true };
+      }));
+      setBookings(bookings);
+      if (proofUnavailable) setMsg('Some payment screenshots could not be opened. Check the private payment-proof storage policy.');
     } else {
       setBookings(getLocalBookings() as BookingRow[]);
     }
@@ -500,7 +527,7 @@ export default function Admin() {
     const f = e.target.files?.[0];
     e.target.value = '';
     if (!f || !id) return;
-    if (!f.type.startsWith('image/')) { setMsg('Sirf JPG/PNG photo lagao.'); setTimeout(() => setMsg(''), 4000); return; }
+    if (!f.type.startsWith('image/')) { setMsg('Sirf image file lagao.'); setTimeout(() => setMsg(''), 4000); return; }
     if (/heic|heif/i.test(f.type) || /\.hei[c|f]$/i.test(f.name)) { setMsg('Ye iPhone HEIC photo hai — website par nahi lagegi. Pehle JPG banao: photo ko WhatsApp par khud ko bhejo (Photo, Document nahi), wahan se save karke lagao. Ya iPhone Settings > Camera > Formats > Most Compatible karo.'); setTimeout(() => setMsg(''), 12000); return; }
     setCatImgBusy(id);
     try {
@@ -718,23 +745,36 @@ export default function Admin() {
   };
 
   const uploadImage = async (file: File): Promise<string | null> => {
-    // Phone se 3-4MB photo aati hai — pehle compress (~1200px, JPEG) taaki
+    // Phone se 3-4MB photo aati hai — pehle compress (~1200px, optimized image) taaki
     // website phone par fast khule aur storage full na ho.
     // Dono steps time-bound hain — hang ho to button atka nahi rahega, message aayega.
+    if (/image\/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) {
+      setMsg('iPhone HEIC photo supported nahi hai — pehle JPG me convert karke upload karo.');
+      return null;
+    }
     let small: string | null = null;
     try {
       small = await withTimeout(fileToCompressedDataUrl(file, 1200, 0.78), 20000);
     } catch {
-      small = null;
+      setMsg('Photo compress nahi ho payi — JPG, PNG ya WebP try karo.');
+      return null;
+    }
+    if (!small) {
+      setMsg('Photo read nahi ho payi — JPG, PNG ya WebP try karo.');
+      return null;
+    }
+    const blob = dataUrlToBlob(small);
+    if (!blob) {
+      setMsg('Photo format samajh nahi aaya — JPG, PNG ya WebP try karo.');
+      return null;
     }
     if (useCloud && supabase) {
       setUploading(true);
       try {
-        const blob = (small ? dataUrlToBlob(small) : null) ?? (file.type.startsWith('image/') ? file : null);
-        if (!blob) { setMsg('Photo padhi nahi gayi — JPG photo try karo.'); return null; }
-        const name = `p-${Date.now()}.jpg`;
+        const extension = blob.type === 'image/webp' ? 'webp' : blob.type === 'image/png' ? 'png' : 'jpg';
+        const name = `p-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
         const { error } = await withTimeout(
-          supabase.storage.from('product-images').upload(name, blob as Blob, { contentType: 'image/jpeg', upsert: true }),
+          supabase.storage.from('product-images').upload(name, blob, { contentType: blob.type, upsert: true }),
           30000
         );
         if (error) { setMsg('Upload failed: ' + error.message); return null; }
@@ -757,8 +797,8 @@ export default function Admin() {
 
   if (!loggedIn) {
     return (
-      <div className="min-h-screen grid lg:grid-cols-2 bg-[#14101a]">
-        <div className="hidden lg:flex flex-col justify-between p-12 text-white relative overflow-hidden" style={{ background: 'linear-gradient(160deg,#1a0f1e,#3d0a26 70%)' }}>
+      <div className="min-h-screen grid lg:grid-cols-2 admin-agency admin-glass admin-login" style={{ background: '#0c0c0c', color: '#f5f5f0' }}>
+        <div className="hidden lg:flex flex-col justify-between p-12 text-white relative overflow-hidden" style={{ background: '#141414' }}>
           <Link to="/" className="flex items-center gap-2.5">
             <Logo className="w-10 h-10" />
             <span className="font-display text-xl">TheKissa.co</span>
@@ -775,8 +815,8 @@ export default function Admin() {
           </div>
           <p className="text-[11px] text-white/40">© 2026 TheKissa.co · Indore</p>
         </div>
-        <div className="grid place-items-center p-6 bg-[#f7f3ea]">
-          <form onSubmit={login} className="w-full max-w-sm admin-card p-8">
+        <div className="grid place-items-center p-6" style={{ background: '#0c0c0c' }}>
+          <form onSubmit={login} className="w-full max-w-sm admin-card admin-login-card p-8">
             <Link to="/" className="text-xs font-semibold text-[#8a7584] hover:text-black">← Back to website</Link>
             <h2 className="font-display font-black text-[28px] mt-3 text-[#1a0f1e]">Welcome back</h2>
             <p className="text-[13px] text-[#6f5b6a] mt-1">Sign in to manage your store.</p>
@@ -801,29 +841,52 @@ export default function Admin() {
     { id: 'deliveries', label: 'Deliveries · Map', icon: MapPin },
     { id: 'settings', label: 'Settings', icon: Settings },
   ];
+  const activeNav = nav.find((item) => item.id === view);
+  const ActiveIcon = activeNav?.icon;
+  const pageDescriptions: Record<typeof view, string> = {
+    overview: 'Store performance and recent activity.',
+    products: 'Manage products, photos, pricing, and stock.',
+    categories: 'Curate the collection tiles customers browse.',
+    website: 'Update the homepage, photos, and store information.',
+    bookings: 'Track new orders and fulfilment.',
+    customers: 'Customer details and order history.',
+    deliveries: 'Manage assignments and delivery tracking.',
+    reports: 'Revenue, bookings, and product insights.',
+    settings: 'Access, preferences, and admin security.',
+  };
 
   return (
-    <div className="min-h-screen admin-shell text-[#1a0f1e]">
+    <div className="min-h-screen admin-agency admin-shell admin-glass" data-admin-agency="true" style={{ background: '#0c0c0c', color: '#f5f5f0' }}>
       <div className="flex min-h-screen">
         {/* Sidebar */}
-        <aside className="hidden md:flex w-[264px] shrink-0 flex-col bg-[#0e0a12] text-white p-5 sticky top-0 h-screen border-r border-[#e8c66a]/15">
+        <aside className="admin-sidebar hidden md:flex w-[264px] shrink-0 flex-col bg-[#0e0a12] text-white p-5 sticky top-0 h-screen overflow-y-auto overscroll-contain border-r border-[#e8c66a]/15">
           <Link to="/" className="flex items-center gap-2.5 px-1">
             <Logo className="w-9 h-9" />
             <span className="leading-tight"><b className="font-display block text-[17px]">TheKissa.co</b><small className="text-[9.5px] tracking-[0.24em] text-[#e8c66a]/80 font-bold">STUDIO · ADMIN</small></span>
           </Link>
           <div className="hairline-light my-5" />
           <nav className="space-y-1">
-            {nav.map((n) => (
-              <button key={n.id} onClick={() => setView(n.id)}
-                className={`w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition ${view === n.id ? 'bg-[#e8c66a] text-[#1a0f1e] font-semibold shadow-lg' : 'text-white/60 hover:bg-white/[.07] hover:text-white'}`}>
-                <n.icon size={16} /> {n.label}
-                {n.id === 'bookings' && stats.fresh > 0 && <span className={`ml-auto text-[11px] font-bold rounded-full px-2 py-0.5 ${view === n.id ? 'bg-[#1a0f1e] text-[#e8c66a]' : 'bg-[#e8c66a] text-[#1a0f1e]'}`}>{stats.fresh}</span>}
-              </button>
+            {nav.map((n, i) => (
+              <Fragment key={n.id}>
+                {(i === 0 || i === 4 || i === 6) && (
+                  <p className={`admin-nav-label ${i ? 'pt-4' : ''}`}>{i === 0 ? 'WORKSPACE' : i === 4 ? 'OPERATIONS' : 'INSIGHTS & TOOLS'}</p>
+                )}
+                <button onClick={() => setView(n.id)}
+                  aria-current={view === n.id ? 'page' : undefined}
+                  className={`w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-[13.5px] font-medium transition ${view === n.id ? 'bg-[#e8c66a] text-[#1a0f1e] font-semibold shadow-lg' : 'text-white/60 hover:bg-white/[.07] hover:text-white'}`}>
+                  <n.icon size={16} /> {n.label}
+                  {n.id === 'bookings' && stats.fresh > 0 && <span className={`ml-auto text-[11px] font-bold rounded-full px-2 py-0.5 ${view === n.id ? 'bg-[#1a0f1e] text-[#e8c66a]' : 'bg-[#e8c66a] text-[#1a0f1e]'}`}>{stats.fresh}</span>}
+                </button>
+              </Fragment>
             ))}
           </nav>
-          <div className="mt-6 rounded-2xl border border-[#e8c66a]/20 bg-[#e8c66a]/[.06] p-4">
-            <p className="text-[10px] tracking-[0.18em] font-bold text-[#e8c66a]">CONCIERGE TIP</p>
-            <p className="text-[12px] text-white/65 mt-1.5 leading-relaxed">Hide low-stock pieces (≤2) to build a waiting list — demand grows.</p>
+          <div className="admin-sidebar-status mt-6 rounded-2xl border border-[#e8c66a]/20 bg-[#e8c66a]/[.06] p-4">
+            <p className="text-[10px] tracking-[0.18em] font-bold text-[#e8c66a]">STORE CONNECTION</p>
+            <p className="flex items-center gap-2 text-[12px] text-white/80 mt-2">
+              <span className={`h-2 w-2 rounded-full ${useCloud ? 'bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,.7)]' : 'bg-amber-300'}`} />
+              {useCloud ? 'Cloud sync connected' : 'Local browser mode'}
+            </p>
+            <p className="text-[11px] text-white/45 mt-1.5 leading-relaxed">{useCloud ? 'Changes sync to your live storefront.' : 'Changes here stay on this device.'}</p>
           </div>
           <div className="mt-auto space-y-3">
             <a href="/" className="flex items-center gap-2 text-[13px] text-white/65 hover:text-white px-3"><Store size={15} /> View website</a>
@@ -833,25 +896,36 @@ export default function Admin() {
 
         {/* Main */}
         <div className="flex-1 min-w-0">
-          <header className="sticky top-0 z-10 bg-[#f7f3ea]/90 backdrop-blur border-b border-[#1a0f1e]/8">
+          <header className="admin-topbar sticky top-0 z-10 bg-[#f7f3ea]/90 backdrop-blur border-b border-[#1a0f1e]/8">
             <div className="px-4 sm:px-8 py-4 flex items-center gap-3">
+              <div className="admin-page-icon hidden sm:grid place-items-center w-11 h-11 rounded-2xl">
+                {ActiveIcon && <ActiveIcon size={19} />}
+              </div>
               <div>
-                <h1 className="font-display font-black text-xl sm:text-2xl capitalize">{view}</h1>
-                <p className="text-xs text-[#8a7584]">{useCloud ? 'Cloud connected · Supabase' : 'Local mode · sirf isi browser me live'}</p>
+                <h1 className="font-display font-black text-xl sm:text-2xl">{activeNav?.label ?? view}</h1>
+                <p className="text-xs text-[#8a7584]">{pageDescriptions[view]}</p>
               </div>
               <div className="ml-auto flex items-center gap-2">
-                <span className="hidden sm:inline text-xs font-semibold bg-white border rounded-full px-3 py-1.5">{useCloud ? cloudUser?.email : 'Store owner'}</span>
+                <span className="admin-connection hidden sm:inline-flex items-center gap-2 text-[11px] font-bold rounded-full px-3 py-2">
+                  <span className={`h-1.5 w-1.5 rounded-full ${useCloud ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                  {useCloud ? 'LIVE SYNC' : 'LOCAL MODE'}
+                </span>
+                <a href="/" className="admin-preview-link hidden sm:inline-flex items-center gap-1.5 text-xs font-bold rounded-xl px-3 py-2"><Store size={14} /> View store</a>
+                <span className="admin-account hidden sm:inline-flex items-center gap-2 rounded-xl pl-1.5 pr-3 py-1.5">
+                  <span className="admin-avatar grid place-items-center w-8 h-8 rounded-lg text-[11px] font-black">TK</span>
+                  <span className="max-w-[150px] truncate text-xs font-semibold">{useCloud ? cloudUser?.email : 'Store owner'}</span>
+                </span>
                 <button onClick={logout} className="md:hidden text-xs font-bold border rounded-full px-3 py-1.5">Logout</button>
               </div>
             </div>
-            <div className="md:hidden flex gap-1.5 px-4 pb-3 overflow-x-auto">
+            <div className="admin-mobile-nav md:hidden flex gap-1.5 px-4 pb-3 overflow-x-auto">
               {nav.map((n) => (
-                <button key={n.id} onClick={() => setView(n.id)} className={`text-xs font-bold rounded-full px-3.5 py-1.5 border whitespace-nowrap ${view === n.id ? 'bg-[#1a0f1e] text-white' : 'bg-white'}`}>{n.label}</button>
+                <button key={n.id} onClick={() => setView(n.id)} aria-current={view === n.id ? 'page' : undefined} className={`text-xs font-bold rounded-full px-3.5 py-1.5 border whitespace-nowrap ${view === n.id ? 'bg-[#1a0f1e] text-white' : 'bg-white'}`}>{n.label}</button>
               ))}
             </div>
           </header>
 
-          <main className="px-4 sm:px-8 py-6 max-w-6xl">
+          <main className="admin-main px-4 sm:px-8 py-6 max-w-[1440px]">
             {!useCloud && (
               <p className="text-[13px] bg-amber-50 text-amber-900 border border-amber-300 rounded-xl px-4 py-2.5 mb-4">
                 <b>⚠ Local mode:</b> ye changes sirf isi laptop/browser me dikhenge. Customer website (phones) par dikhane ke liye <b>live admin link</b> kholo — apni live domain par <span className="font-mono font-bold">/{ADMIN_PATH}</span> (jaise thekissa.co.in/{ADMIN_PATH}) — wahan login karke badlo, turant live hoga.
@@ -885,8 +959,8 @@ export default function Admin() {
                     { l: 'Booking value', v: '₹' + stats.revenue.toLocaleString('en-IN'), icon: IndianRupee, s: 'excl. cancelled', d: '▲ Navratri peak' },
                   ].map((c) => (
                     <div key={c.l} className="admin-card p-4 sm:p-5 relative overflow-hidden">
-                      <div className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#e8c66a] to-[#8e1a4f]" />
-                      <div className="w-9 h-9 rounded-xl grid place-items-center bg-[#1a0f1e] text-[#e8c66a]"><c.icon size={17} /></div>
+                      <div className="admin-editorial-accent absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#e8c66a] to-[#8e1a4f]" />
+                      <div className="admin-editorial-stat-icon w-9 h-9 rounded-xl grid place-items-center bg-[#1a0f1e] text-[#e8c66a]"><c.icon size={17} /></div>
                       <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#8a7584] mt-3">{c.l}</p>
                       <b className="font-display text-2xl sm:text-[28px]">{c.v}</b>
                       <p className="text-[11.5px] text-[#8a7584]">{c.s}</p>
@@ -970,7 +1044,7 @@ export default function Admin() {
                         <tr key={p.id} className="hover:bg-[#faf7ef]">
                           <td className="admin-td">
                             <div className="flex items-center gap-2.5">
-                              <img src={p.img} alt="" className="w-11 h-13 h-[52px] object-contain rounded-lg border" />
+                              <ManagedImage src={p.img} alt={p.name} fit="contain" className="w-11 h-[52px] rounded-lg border" />
                               <div><b className="block text-[13px]">{p.name}</b><span className="text-[11.5px] text-[#8a7584]">{p.id}</span></div>
                             </div>
                           </td>
@@ -1121,7 +1195,7 @@ export default function Admin() {
             )}
 
             {view === 'bookings' && (
-              <div>
+              <div className="admin-bookings-view">
                 <div className="flex flex-col sm:flex-row gap-2">
                   <label className="flex-1 flex items-center gap-2 bg-[#fffdf9] border border-[#c9a44a]/35 rounded-xl px-3.5 shadow-[0_8px_20px_-14px_rgba(60,30,40,.35)] focus-within:border-[#8a6d1f] focus-within:ring-2 focus-within:ring-[#c9a44a]/25 transition">
                     <Search size={15} className="text-[#8a6d1f] shrink-0" />
@@ -1154,7 +1228,7 @@ export default function Admin() {
                                     return (
                                       <button key={i} onClick={() => setPreview({ src, name: String(it?.name || it?.id || 'Outfit') })} title={`${String(it?.name || it?.id || 'Outfit')} — tap to view`}
                                         className="relative group shrink-0">
-                                        <img src={src} alt={String(it?.name || '')} loading="lazy" className="w-9 h-11 object-contain rounded-lg border border-black/10 group-hover:opacity-85 transition" />
+                                        <ManagedImage src={src} alt={String(it?.name || '')} fit="contain" className="w-9 h-11 rounded-lg border border-black/10 group-hover:opacity-85 transition" />
                                         {Number(it?.qty) > 1 && <span className="absolute -bottom-1 -right-1 text-[9px] font-black bg-black text-white rounded-full px-1.5 py-px">×{it.qty}</span>}
                                       </button>
                                     );
@@ -1173,7 +1247,7 @@ export default function Admin() {
                                       return (
                                       <li key={i} className="leading-snug flex gap-1.5 items-center">
                                         {src
-                                          ? <button onClick={() => setPreview({ src, name: String(it?.name || it?.id || 'Outfit') })} title="Tap to view" className="shrink-0"><img src={src} alt="" loading="lazy" className="w-7 h-9 object-contain rounded-md border border-black/10 hover:opacity-85 transition" /></button>
+                                          ? <button onClick={() => setPreview({ src, name: String(it?.name || it?.id || 'Outfit') })} title="Tap to view" className="shrink-0"><ManagedImage src={src} alt={String(it?.name || it?.id || 'Outfit')} fit="contain" className="w-7 h-9 rounded-md border border-black/10 hover:opacity-85 transition" /></button>
                                           : null}
                                         <span>• {it?.plan === 'buy' ? <b className="text-[#641629]">BUY</b> : <b className="text-blue-700">RENT</b>} {it?.name || it?.id || 'Outfit'}{it?.qty > 1 ? ` ×${it.qty}` : ''}{Array.isArray(it?.addons) && it.addons.length ? ` (+${it.addons.join(', ')})` : ''}{it?.size ? ` · ${it.size}` : ''}</span>
                                       </li>
@@ -1574,7 +1648,7 @@ export default function Admin() {
                       <div className="flex flex-wrap gap-1.5">
                         {all.map((src, i) => (
                           <div key={`${src}-${i}`} className="relative">
-                            <img src={src} alt="" className={`w-14 h-16 object-contain rounded-xl border-2 ${i === 0 ? 'border-black' : 'border-black/10'}`} />
+                            <ManagedImage src={src} alt={`${editing.name} photo ${i + 1}`} fit="contain" className={`w-14 h-16 rounded-xl border-2 ${i === 0 ? 'border-black' : 'border-black/10'}`} />
                             {i === 0 && <span className="absolute top-0.5 left-0.5 text-[8.5px] font-black bg-black text-white rounded-full px-1.5 py-0.5">MAIN</span>}
                             <button type="button" onClick={() => dropAt(i)} title="Remove photo" className="absolute -top-1.5 -right-1.5 w-5 h-5 grid place-items-center rounded-full bg-rose-600 text-white text-[11px] font-bold">✕</button>
                           </div>
@@ -1681,7 +1755,7 @@ export default function Admin() {
         <div className="fixed inset-0 z-50 grid place-items-center p-4" onClick={() => setPreview(null)}>
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
           <div className="relative bg-white rounded-2xl overflow-hidden max-w-sm w-full shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <img src={preview.src} alt={preview.name} className="w-full max-h-[70vh] object-contain bg-black" />
+            <ManagedImage src={preview.src} alt={preview.name} fit="contain" className="w-full max-h-[70vh] bg-black" />
             <div className="flex items-center gap-2 p-3">
               <b className="text-[13px] flex-1 min-w-0 truncate">{preview.name}</b>
               <button onClick={() => setPreview(null)} aria-label="Close photo" className="w-9 h-9 grid place-items-center rounded-full bg-black/5 hover:bg-black hover:text-white transition shrink-0">✕</button>

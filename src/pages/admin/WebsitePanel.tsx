@@ -7,6 +7,7 @@ import { getSiteContent, pushSiteContentToCloud, resetSiteContent, saveSiteConte
 import { formatAccessories, parseAccessories, type Category } from '../../data/products';
 import { dataUrlToBlob, fileToCompressedDataUrl } from '../../lib/proof';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import ManagedImage from '../../components/ManagedImage';
 
 const LOOK_CATS: Category[] = ['women', 'premium', 'men', 'kids', 'combo'];
 
@@ -96,16 +97,25 @@ export default function WebsitePanel() {
   const uploadImage = async (f: File, prefix: string): Promise<string | null> => {
     try {
       const small = await fileToCompressedDataUrl(f, 900, 0.72);
+      if (!small) {
+        showMsg('Photo read nahi ho payi — JPG, PNG ya WebP try karo. iPhone HEIC ko pehle JPG me convert karo.', true, 7000);
+        return null;
+      }
       if (isSupabaseConfigured && supabase) {
-        const blob = (small ? dataUrlToBlob(small) : null) ?? (f.type.startsWith('image/') ? f : null);
-        if (!blob) return null;
-        const name = `${prefix}-${Date.now()}.jpg`;
-        const { error } = await supabase.storage.from('product-images').upload(name, blob, { contentType: 'image/jpeg', upsert: true });
-        if (error) { setMsg('Upload failed: ' + error.message); setTimeout(() => setMsg(''), 3000); return null; }
+        const blob = dataUrlToBlob(small);
+        if (!blob) {
+          showMsg('Photo format samajh nahi aaya — JPG, PNG ya WebP try karo.', true, 7000);
+          return null;
+        }
+        const extension = blob.type === 'image/webp' ? 'webp' : blob.type === 'image/png' ? 'png' : 'jpg';
+        const name = `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
+        const { error } = await supabase.storage.from('product-images').upload(name, blob, { contentType: blob.type, upsert: true });
+        if (error) { showMsg('Upload failed: ' + error.message, true, 7000); return null; }
         return supabase.storage.from('product-images').getPublicUrl(name).data.publicUrl;
       }
       return small;
-    } catch {
+    } catch (error) {
+      showMsg(`Photo upload fail hua: ${error instanceof Error ? error.message : 'unknown error'}`, true, 7000);
       return null;
     }
   };
@@ -229,10 +239,11 @@ export default function WebsitePanel() {
             {[0, 1, 2].map((i) => (
               <div key={i} className="border rounded-xl p-2.5 bg-[#faf7ef] space-y-2">
                 <p className="text-[12px] font-bold">{HERO_LABELS[i]}</p>
-                <img
+                <ManagedImage
                   src={(c.hero.imgs || [])[i] || ''}
                   alt={`Hero photo ${i + 1}`}
-                  className="w-full h-32 object-cover rounded-xl border border-black/10 bg-white"
+                  fit="contain"
+                  className="w-full h-32 rounded-xl border border-black/10 bg-white"
                 />
                 <label className="block text-center text-[12.5px] font-bold border rounded-xl px-3 py-2 cursor-pointer hover:bg-black hover:text-white transition">
                   {heroBusy === i ? 'Uploading…' : '📷 Change photo'}
@@ -335,7 +346,7 @@ export default function WebsitePanel() {
             <div className="flex flex-wrap gap-1.5">
               {c.looks.imgs.map((src, i) => (
                 <div key={`${src}-${i}`} className="relative">
-                  <img src={src} alt="" className={`w-16 h-20 object-cover rounded-xl border-2 ${i === 0 ? 'border-black' : 'border-black/10'}`} />
+                  <ManagedImage src={src} alt={`Customer photo ${i + 1}`} fit="cover" className={`w-16 h-20 rounded-xl border-2 ${i === 0 ? 'border-black' : 'border-black/10'}`} />
                   {i === 0 && <span className="absolute top-0.5 left-0.5 text-[8.5px] font-black bg-black text-white rounded-full px-1.5 py-0.5">1ST</span>}
                   <button type="button" onClick={() => setC((p) => ({ ...p, looks: { ...p.looks, imgs: p.looks.imgs.filter((_, j) => j !== i) } }))} title="Remove photo" className="absolute -top-1.5 -right-1.5 w-5 h-5 grid place-items-center rounded-full bg-rose-600 text-white text-[11px] font-bold">✕</button>
                   <label title="Isi jagah nayi photo lagao (replace)" className="absolute -bottom-1.5 -right-1.5 w-5 h-5 grid place-items-center rounded-full bg-black text-white text-[11px] font-bold cursor-pointer hover:bg-emerald-600 transition">

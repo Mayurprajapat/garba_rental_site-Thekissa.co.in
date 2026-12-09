@@ -5,7 +5,6 @@ import { Copy, ExternalLink, Navigation, Plus, Trash2, Truck } from 'lucide-reac
 import DeliveryMap, { ICON_HOME } from '../../components/DeliveryMap';
 import { STORE_POS, getLocalDeliveries, listDeliveries, makeCode, saveLocalDeliveries, upsertDelivery, type Delivery } from '../../lib/delivery';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
-import { encodeSnapshot, publishPing } from '../../lib/liveTrack';
 
 function PickMap({ lat, lng, onPick }: { lat: number; lng: number; onPick: (a: number, b: number) => void }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -41,9 +40,17 @@ export default function DeliveriesPanel({ bookings }: { bookings: any[] }) {
   const [list, setList] = useState<Delivery[]>([]);
   const [focus, setFocus] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [error, setError] = useState('');
   const [f, setF] = useState({ bookingId: '', customer: '', phone: '', address: '', lat: 22.7196, lng: 75.8577, agent: '', agentPhone: '' });
 
-  const refresh = async () => setList(await listDeliveries());
+  const refresh = async () => {
+    try {
+      setList(await listDeliveries());
+      setError('');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load deliveries.');
+    }
+  };
   useEffect(() => {
     refresh();
     const i = setInterval(refresh, 6000);
@@ -74,7 +81,12 @@ export default function DeliveriesPanel({ bookings }: { bookings: any[] }) {
       status: 'assigned', agentLat: STORE_POS.lat, agentLng: STORE_POS.lng,
       updatedAt: new Date().toISOString(), createdAt: new Date().toISOString(),
     };
-    await upsertDelivery(d);
+    try {
+      await upsertDelivery(d);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not create delivery.');
+      return;
+    }
     setShowForm(false);
     setF({ bookingId: '', customer: '', phone: '', address: '', lat: 22.7196, lng: 75.8577, agent: '', agentPhone: '' });
     refresh();
@@ -82,18 +94,26 @@ export default function DeliveriesPanel({ bookings }: { bookings: any[] }) {
 
   const remove = async (code: string) => {
     if (!confirm(`Delete delivery ${code}?`)) return;
-    if (isSupabaseConfigured && supabase) {
-      try { await supabase.from('deliveries').delete().eq('code', code); } catch { /* ignore — local copy still removed */ }
+    try {
+      if (isSupabaseConfigured && supabase) {
+        const { error: deleteError } = await supabase.from('deliveries').delete().eq('code', code);
+        if (deleteError) throw deleteError;
+      }
+      saveLocalDeliveries(getLocalDeliveries().filter((x) => x.code !== code));
+      await refresh();
+    } catch (e) {
+      setError(e instanceof Error ? `Could not delete delivery: ${e.message}` : 'Could not delete delivery.');
     }
-    saveLocalDeliveries(getLocalDeliveries().filter((x) => x.code !== code));
-    refresh();
   };
 
   const setStatus = async (d: Delivery, status: Delivery['status']) => {
     const next = { ...d, status, updatedAt: new Date().toISOString() };
-    await upsertDelivery(next);
-    // Customer's map updates live (status too)
-    void publishPing(d.code, { lat: d.agentLat ?? STORE_POS.lat, lng: d.agentLng ?? STORE_POS.lng, status, ts: next.updatedAt });
+    try {
+      await upsertDelivery(next);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not update delivery status.');
+      return;
+    }
     refresh();
   };
 
@@ -105,8 +125,12 @@ export default function DeliveriesPanel({ bookings }: { bookings: any[] }) {
 
   const pushPos = async (d: Delivery, lat: number, lng: number, status?: Delivery['status']) => {
     const next = { ...d, agentLat: lat, agentLng: lng, status: status || d.status, updatedAt: new Date().toISOString() };
-    await upsertDelivery(next);
-    void publishPing(d.code, { lat, lng, status: next.status, ts: next.updatedAt });
+    try {
+      await upsertDelivery(next);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not update delivery location.');
+      return;
+    }
     refresh();
   };
 
@@ -159,7 +183,12 @@ export default function DeliveriesPanel({ bookings }: { bookings: any[] }) {
       agentLat: 22.7338, agentLng: 75.8753,
       updatedAt: new Date().toISOString(), createdAt: new Date().toISOString(),
     };
-    await upsertDelivery(d);
+    try {
+      await upsertDelivery(d);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not create demo delivery.');
+      return;
+    }
     setFocus(d.code);
     refresh();
   };
@@ -178,15 +207,8 @@ export default function DeliveriesPanel({ bookings }: { bookings: any[] }) {
 
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
 
-  // Snapshot hash — map + details show immediately even on another phone when the link opens (then live GPS)
-  const snapOf = (x: Delivery) => `#s=${encodeSnapshot({
-    code: x.code, customer: x.customer, phone: x.phone, address: x.address,
-    destLat: x.destLat, destLng: x.destLng, agent: x.agent, agentPhone: x.agentPhone,
-    status: x.status, agentLat: x.agentLat, agentLng: x.agentLng,
-    updatedAt: x.updatedAt, createdAt: x.createdAt,
-  })}`;
-  const agentUrl = (x: Delivery) => `${origin}/d/${x.code}${snapOf(x)}`;
-  const customerUrl = (x: Delivery) => `${origin}/t/${x.code}${snapOf(x)}`;
+  const agentUrl = (x: Delivery) => `${origin}/d/${x.code}`;
+  const customerUrl = (x: Delivery) => `${origin}/t/${x.code}`;
 
   return (
     <div className="space-y-4">
@@ -202,6 +224,8 @@ export default function DeliveriesPanel({ bookings }: { bookings: any[] }) {
           <button onClick={loadDemo} className="text-[13px] font-semibold border rounded-xl px-4 py-2.5">Load demo delivery</button>
         )}
       </div>
+
+      {error && <p role="alert" className="rounded-xl border border-red-500/40 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</p>}
 
       {showForm && (
         <form onSubmit={create} className="admin-card p-5 grid md:grid-cols-2 gap-4">

@@ -13,11 +13,93 @@ export type SignUpResult = 'signed-in' | 'confirm-email' | null;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LEGACY_OTP_TICKET_KEY = 'thekissa-otp-ticket';
+const LOCAL_ACCOUNTS_KEY = 'thekissa-local-auth-accounts';
+const LOCAL_SESSION_KEY = 'thekissa-local-auth-session';
+
+interface LocalAccount {
+  email: string;
+  name?: string;
+  salt: string;
+  passwordHash: string;
+  createdAt: string;
+}
+
+interface LocalSession {
+  email: string;
+}
 
 try {
   localStorage.removeItem(LEGACY_OTP_TICKET_KEY);
 } catch {
   // Storage may be unavailable in private browsing.
+}
+
+function bytesToHex(bytes: Uint8Array): string {
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function hexToBytes(hex: string): Uint8Array {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let index = 0; index < bytes.length; index += 1) {
+    bytes[index] = Number.parseInt(hex.slice(index * 2, index * 2 + 2), 16);
+  }
+  return bytes;
+}
+
+function randomHex(bytes = 16): string {
+  const value = new Uint8Array(bytes);
+  window.crypto.getRandomValues(value);
+  return bytesToHex(value);
+}
+
+async function hashPassword(password: string, saltHex: string): Promise<string> {
+  const saltBytes = hexToBytes(saltHex);
+  const salt = new ArrayBuffer(saltBytes.byteLength);
+  new Uint8Array(salt).set(saltBytes);
+  const keyMaterial = await window.crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  const bits = await window.crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt, iterations: 100_000, hash: 'SHA-256' },
+    keyMaterial,
+    256
+  );
+  return bytesToHex(new Uint8Array(bits));
+}
+
+function readLocalAccounts(): LocalAccount[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(LOCAL_ACCOUNTS_KEY) || '[]');
+    return Array.isArray(value) ? value as LocalAccount[] : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalAccounts(accounts: LocalAccount[]): void {
+  localStorage.setItem(LOCAL_ACCOUNTS_KEY, JSON.stringify(accounts));
+}
+
+function readLocalSession(): LocalSession | null {
+  try {
+    const value = JSON.parse(localStorage.getItem(LOCAL_SESSION_KEY) || 'null');
+    return value && typeof value.email === 'string' ? value as LocalSession : null;
+  } catch {
+    return null;
+  }
+}
+
+function localUser(account: LocalAccount): SessionUser {
+  return {
+    id: `local:${account.email}`,
+    handle: account.email,
+    name: account.name,
+    createdAt: account.createdAt,
+  };
 }
 
 export function normalizeEmail(email: string): string {
@@ -104,12 +186,22 @@ export const useAuth = create<AuthState>((set, get) => ({
       set({ busy: false, error: 'Enter your password.' });
       return false;
     }
-    if (!supabase) {
-      set({ busy: false, error: 'Sign-in is unavailable right now. Please try again later.' });
-      return false;
-    }
-
     set({ busy: true, error: '' });
+    if (!supabase) {
+      try {
+        const account = readLocalAccounts().find((item) => item.email === email);
+        if (!account || await hashPassword(password, account.salt) !== account.passwordHash) {
+          set({ busy: false, error: 'Email or password is incorrect.' });
+          return false;
+        }
+        localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify({ email }));
+        set({ user: localUser(account), busy: false, passwordRecovery: false, error: '' });
+        return true;
+      } catch {
+        set({ busy: false, error: 'Could not sign in on this device. Please try again.' });
+        return false;
+      }
+    }
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
@@ -141,18 +233,40 @@ export const useAuth = create<AuthState>((set, get) => ({
       set({ busy: false, error: 'Choose a password with at least 8 characters.' });
       return null;
     }
-    if (!supabase) {
-      set({ busy: false, error: 'Account creation is unavailable right now. Please try again later.' });
-      return null;
-    }
-
     set({ busy: true, error: '' });
+    if (!supabase) {
+      try {
+        const accounts = readLocalAccounts();
+        if (accounts.some((item) => item.email === email)) {
+          set({ busy: false, error: 'An account already exists for this email. Sign in instead.' });
+          return null;
+        }
+        const salt = randomHex();
+        const account: LocalAccount = {
+          email,
+          name: name.trim() || undefined,
+          salt,
+          passwordHash: await hashPassword(password, salt),
+          createdAt: new Date().toISOString(),
+        };
+        writeLocalAccounts([...accounts, account]);
+        localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify({ email }));
+        set({ user: localUser(account), busy: false, passwordRecovery: false, error: '' });
+        return 'signed-in';
+      } catch {
+        set({ busy: false, error: 'Could not create your account on this device. Please try again.' });
+        return null;
+      }
+    }
     try {
       const trimmedName = name.trim();
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: trimmedName ? { data: { full_name: trimmedName } } : undefined,
+        options: {
+          data: trimmedName ? { full_name: trimmedName } : undefined,
+          emailRedirectTo: `${window.location.origin}/`,
+        },
       });
       if (error) {
         set({ busy: false, error: authErrorMessage(error.message, 'signup') });
@@ -180,13 +294,15 @@ export const useAuth = create<AuthState>((set, get) => ({
       return false;
     }
     if (!supabase) {
-      set({ busy: false, error: 'Password recovery is unavailable right now. Please try again later.' });
+      set({ busy: false, error: 'Email password recovery needs Supabase configuration. Account passwords on this device cannot be reset remotely.' });
       return false;
     }
 
     set({ busy: true, error: '' });
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email);
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/`,
+      });
       if (error) {
         set({ busy: false, error: authErrorMessage(error.message, 'reset') });
         return false;
@@ -234,6 +350,11 @@ export const useAuth = create<AuthState>((set, get) => ({
 
   logout: async () => {
     if (!supabase) {
+      try {
+        localStorage.removeItem(LOCAL_SESSION_KEY);
+      } catch {
+        // Storage may be unavailable in private browsing.
+      }
       set({ user: null, busy: false, passwordRecovery: false, error: '' });
       return true;
     }
@@ -257,7 +378,20 @@ export const useAuth = create<AuthState>((set, get) => ({
 
 export function initAuthSync(): () => void {
   if (!supabase) {
-    useAuth.setState({ user: null, ready: true });
+    try {
+      const session = readLocalSession();
+      const account = session
+        ? readLocalAccounts().find((item) => item.email === session.email)
+        : undefined;
+      useAuth.setState({
+        user: account ? localUser(account) : null,
+        ready: true,
+        passwordRecovery: false,
+        error: '',
+      });
+    } catch {
+      useAuth.setState({ user: null, ready: true, passwordRecovery: false, error: '' });
+    }
     return () => undefined;
   }
 

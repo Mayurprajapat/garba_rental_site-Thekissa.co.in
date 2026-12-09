@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import DeliveryMap from '../components/DeliveryMap';
-import { STORE_POS, getDelivery, upsertDelivery, type Delivery } from '../lib/delivery';
-import { publishPing, snapshotFromHash } from '../lib/liveTrack';
+import { STORE_POS, getDelivery, updateDeliveryPosition, type Delivery } from '../lib/delivery';
 
 export default function AgentDeliver() {
   const { code = '' } = useParams();
@@ -15,12 +14,14 @@ export default function AgentDeliver() {
   dRef.current = d;
 
   const load = async () => {
-    const row = await getDelivery(code);
-    if (row) { setD(row); setMsg(''); return; }
-    // Different phone: open the delivery from the link snapshot
-    const snap = snapshotFromHash<Delivery>();
-    setD(snap && snap.destLat ? snap : null);
-    setMsg(snap && snap.destLat ? '' : 'Invalid delivery code.');
+    try {
+      const row = await getDelivery(code);
+      if (row) { setD(row); setMsg(''); return; }
+      setD(null);
+      setMsg('Invalid delivery code.');
+    } catch (error) {
+      setMsg(error instanceof Error ? error.message : 'Could not load delivery.');
+    }
   };
   useEffect(() => { load(); const i = setInterval(load, 8000); return () => clearInterval(i); }, [code]);
 
@@ -29,9 +30,13 @@ export default function AgentDeliver() {
     if (!cur) return;
     const next = { ...cur, agentLat: lat, agentLng: lng, status: (status || cur.status || 'onway') as Delivery['status'], updatedAt: new Date().toISOString() };
     setD(next);
-    await upsertDelivery(next);
-    // Live: customer's map updates instantly (no account needed)
-    void publishPing(code, { lat, lng, status: next.status, ts: next.updatedAt });
+    try {
+      await updateDeliveryPosition(next);
+    } catch (error) {
+      setD(cur);
+      setMsg(error instanceof Error ? error.message : 'Could not update delivery location.');
+      return;
+    }
   };
 
   const startShare = () => {

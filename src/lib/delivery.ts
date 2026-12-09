@@ -37,7 +37,9 @@ export function saveLocalDeliveries(list: Delivery[]) {
 }
 
 export function makeCode(): string {
-  return Math.random().toString(36).slice(2, 8).toUpperCase();
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
 }
 
 export function haversineKm(aLat: number, aLng: number, bLat: number, bLng: number): number {
@@ -56,28 +58,28 @@ export function etaMin(km: number): number {
 
 export async function listDeliveries(): Promise<Delivery[]> {
   if (isSupabaseConfigured && supabase) {
-    const { data } = await supabase.from('deliveries').select('*').order('created_at', { ascending: false }).limit(100);
-    if (data) {
-      return data.map((r: any) => ({
-        code: r.code, bookingId: r.booking_id, customer: r.customer, phone: r.phone,
-        address: r.address, destLat: r.dest_lat, destLng: r.dest_lng,
-        agent: r.agent, agentPhone: r.agent_phone, status: r.status,
-        agentLat: r.agent_lat, agentLng: r.agent_lng,
-        updatedAt: r.updated_at, createdAt: r.created_at,
-      }));
-    }
+    const { data, error } = await supabase.from('deliveries').select('*').order('created_at', { ascending: false }).limit(100);
+    if (error) throw new Error(`Could not load deliveries: ${error.message}`);
+    return (data ?? []).map((r: any) => ({
+      code: r.code, bookingId: r.booking_id, customer: r.customer, phone: r.phone,
+      address: r.address, destLat: r.dest_lat, destLng: r.dest_lng,
+      agent: r.agent, agentPhone: r.agent_phone, status: r.status,
+      agentLat: r.agent_lat, agentLng: r.agent_lng,
+      updatedAt: r.updated_at, createdAt: r.created_at,
+    }));
   }
   return getLocalDeliveries();
 }
 
 export async function upsertDelivery(d: Delivery): Promise<void> {
   if (isSupabaseConfigured && supabase) {
-    await supabase.from('deliveries').upsert({
+    const { error } = await supabase.from('deliveries').upsert({
       code: d.code, booking_id: String(d.bookingId), customer: d.customer, phone: d.phone,
       address: d.address, dest_lat: d.destLat, dest_lng: d.destLng,
       agent: d.agent, agent_phone: d.agentPhone, status: d.status,
       agent_lat: d.agentLat, agent_lng: d.agentLng, updated_at: new Date().toISOString(),
     }, { onConflict: 'code' });
+    if (error) throw new Error(`Could not save delivery: ${error.message}`);
   }
   const all = getLocalDeliveries();
   const i = all.findIndex((x) => x.code === d.code);
@@ -88,16 +90,39 @@ export async function upsertDelivery(d: Delivery): Promise<void> {
 export async function getDelivery(code: string): Promise<Delivery | null> {
   const c = code.toUpperCase();
   if (isSupabaseConfigured && supabase) {
-    const { data } = await supabase.from('deliveries').select('*').eq('code', c).single();
-    if (data) {
-      return {
-        code: data.code, bookingId: data.booking_id, customer: data.customer, phone: data.phone,
-        address: data.address, destLat: data.dest_lat, destLng: data.dest_lng,
-        agent: data.agent, agentPhone: data.agent_phone, status: data.status,
-        agentLat: data.agent_lat, agentLng: data.agent_lng,
-        updatedAt: data.updated_at, createdAt: data.created_at,
-      };
-    }
+    const { data, error } = await supabase.rpc('get_delivery_by_code', { p_code: c });
+    if (error) throw new Error(`Could not load delivery: ${error.message}`);
+    const row = Array.isArray(data) ? data[0] : data;
+    return row ? mapDeliveryRow(row) : null;
   }
   return getLocalDeliveries().find((x) => x.code === c) ?? null;
+}
+
+export async function updateDeliveryPosition(d: Delivery): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase.rpc('update_delivery_position', {
+      p_code: d.code,
+      p_agent_lat: d.agentLat,
+      p_agent_lng: d.agentLng,
+      p_status: d.status,
+    });
+    if (error) throw new Error(`Could not update delivery location: ${error.message}`);
+    if (!data) throw new Error('Delivery link is invalid or has expired.');
+    return;
+  }
+  const all = getLocalDeliveries();
+  const index = all.findIndex((x) => x.code === d.code);
+  if (index < 0) throw new Error('Delivery not found on this device.');
+  all[index] = { ...all[index], agentLat: d.agentLat, agentLng: d.agentLng, status: d.status, updatedAt: d.updatedAt };
+  saveLocalDeliveries(all);
+}
+
+function mapDeliveryRow(row: any): Delivery {
+  return {
+    code: row.code, bookingId: row.booking_id, customer: row.customer, phone: row.phone,
+    address: row.address, destLat: row.dest_lat, destLng: row.dest_lng,
+    agent: row.agent, agentPhone: row.agent_phone, status: row.status,
+    agentLat: row.agent_lat, agentLng: row.agent_lng,
+    updatedAt: row.updated_at, createdAt: row.created_at,
+  };
 }

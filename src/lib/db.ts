@@ -22,9 +22,8 @@ function noteRpcError(e: any) {
 // payment_status is kept separately ('unverified') — verify it in
 // Reports → Payments whenever you get time.
 //
-// Resilient: if the cloud schema is old (migration pending),
-// try the full row first, then retry with a legacy minimal row on column error.
-// So bookings never fail even before the migration runs.
+// Cloud checkout requires the complete bookings schema. Never retry with a
+// reduced row: that could report a paid order while dropping its order/payment data.
 export async function saveBooking(payload: {
   name: string;
   phone: string;
@@ -112,35 +111,12 @@ export async function saveBooking(payload: {
     payment_proof: payload.payment_proof ?? null,
     status: 'new',
   };
-  let { error } = await supabase.from('bookings').insert(row);
-  if (error && isMissingColumnError(error.message)) {
-    // New columns missing in cloud (migration pending) — retry without them
-    const { ready_date: _r, admin_note: _n, address: _a, promo_code: _p, payment_proof: _f, ...withoutNew } = row;
-    ({ error } = await supabase.from('bookings').insert(withoutNew));
-  }
-  if (error && isMissingColumnError(error.message)) {
-    // Old cloud schema — retry with base columns only
-    const legacy = {
-      name: row.name,
-      phone: row.phone,
-      category: row.category,
-      size: row.size,
-      event_date: row.event_date,
-      plan: row.plan,
-      note: row.note,
-      status: 'new',
-    };
-    ({ error } = await supabase.from('bookings').insert(legacy));
-  }
+  const { error } = await supabase.from('bookings').insert(row);
   if (error) {
     console.error('Booking save failed', error);
-    return { ok: true as const, mode: 'local' as const };
+    return { ok: false as const, mode: 'cloud' as const, error: error.message };
   }
   return { ok: true as const, mode: 'cloud' as const };
-}
-
-function isMissingColumnError(msg: string): boolean {
-  return /column|schema cache|does not exist|unknown column|deposit|order_id|token_amount|payment_mode/i.test(msg);
 }
 
 /** Supabase booking row → MyOrder (customer view). Safe even if the items shape differs. */

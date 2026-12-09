@@ -171,9 +171,9 @@ export const DEFAULT_CONTENT: SiteContent = {
   },
   announcement: { show: true, badge: 'THEKISSA EDIT', msg: 'Discover clothing and accessories, thoughtfully chosen.' },
   hero: {
-    titleA: 'Style,',
-    titleB: 'thoughtfully chosen.',
-    subtitle: 'Discover a considered edit of clothing and accessories from TheKissa.',
+    titleA: 'Room to',
+    titleB: 'Move.',
+    subtitle: 'Festive clothing and thoughtful details, made for nights that move with you.',
     minPrice: '₹299',
     imgs: ['/images/g-hero.webp', '/images/g-chaniya2.webp', '/images/g-pinkmulti.webp'],
   },
@@ -277,9 +277,15 @@ function normalize(c: SiteContent): SiteContent {
   const legacyCopy = /\b(?:rent\w*|garba|navratri|deposit|refundable|pickup|event|book\w*|outfit|return\w*|exchange\w*|stain|damage cover|dry-clean\w*|sanitis\w*)\b|free[- ](?:shipping|delivery)|same[- ]day|doorstep|1\s*[-–]\s*2\s*hours/i;
   const cleanCopy = (value: unknown, fallback: string): string =>
     typeof value === 'string' && value.trim() && !legacyCopy.test(value) ? value : fallback;
-  const heroTitleA = cleanCopy(savedHero.titleA, DEFAULT_CONTENT.hero.titleA);
-  const heroTitleB = cleanCopy(savedHero.titleB, DEFAULT_CONTENT.hero.titleB);
-  const heroSubtitle = cleanCopy(savedHero.subtitle, DEFAULT_CONTENT.hero.subtitle);
+  const heroTitleA = typeof savedHero.titleA === 'string' && savedHero.titleA.trim() === 'Style,'
+    ? DEFAULT_CONTENT.hero.titleA
+    : cleanCopy(savedHero.titleA, DEFAULT_CONTENT.hero.titleA);
+  const heroTitleB = typeof savedHero.titleB === 'string' && savedHero.titleB.trim() === 'thoughtfully chosen.'
+    ? DEFAULT_CONTENT.hero.titleB
+    : cleanCopy(savedHero.titleB, DEFAULT_CONTENT.hero.titleB);
+  const heroSubtitle = typeof savedHero.subtitle === 'string' && savedHero.subtitle.trim() === 'Discover a considered edit of clothing and accessories from TheKissa.'
+    ? DEFAULT_CONTENT.hero.subtitle
+    : cleanCopy(savedHero.subtitle, DEFAULT_CONTENT.hero.subtitle);
   // Remove mens/kids/combo images from previously saved photos
   const BANNED_IMG = /combo|kids|boys|kediya|kedia|angarkha|girls1/i;
   const looksImgs = Array.isArray(savedLooks.imgs)

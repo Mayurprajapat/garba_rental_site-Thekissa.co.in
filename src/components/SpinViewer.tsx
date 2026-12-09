@@ -3,6 +3,7 @@
 // More angles = smoother spin. Add lines in Admin → Products → Photos.
 
 import { useEffect, useRef, useState } from 'react';
+import ManagedImage from './ManagedImage';
 
 export default function SpinViewer({ photos, name }: { photos: string[]; name: string }) {
   const [idx, setIdx] = useState(0);
@@ -45,14 +46,14 @@ export default function SpinViewer({ photos, name }: { photos: string[]; name: s
         onPointerUp={() => { drag.current = null; }}
         onPointerCancel={() => { drag.current = null; }}
       >
-        <img
+        <ManagedImage
           key={photos[idx] ?? ''}
           src={photos[idx] ?? ''}
           alt={name}
           draggable={false}
           decoding="async"
-          onDragStart={(e) => e.preventDefault()}
-          className="w-full h-full object-contain pointer-events-none"
+          fit="contain"
+          className="w-full h-full pointer-events-none"
         />
       </div>
 

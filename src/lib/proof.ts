@@ -1,5 +1,5 @@
-// Payment screenshot — compress + upload helpers.
-// Mobile se 3-4MB photo aati hai; canvas par chhota karke ~100KB JPEG banate hain
+// Photo compression + upload helpers.
+// Mobile se 3-4MB photo aati hai; canvas par chhota karke optimized JPEG/WebP banate hain
 // taaki upload fast ho aur browser storage full na ho.
 
 export function fileToCompressedDataUrl(file: File, maxSide = 900, quality = 0.72): Promise<string | null> {
@@ -15,9 +15,17 @@ export function fileToCompressedDataUrl(file: File, maxSide = 900, quality = 0.7
         const c = document.createElement('canvas');
         c.width = w;
         c.height = h;
-        c.getContext('2d')?.drawImage(img, 0, 0, w, h);
+        const ctx = c.getContext('2d');
+        if (!ctx) {
+          URL.revokeObjectURL(url);
+          res(null);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        const outputType = /image\/(png|webp|gif|avif)/i.test(file.type) ? 'image/webp' : 'image/jpeg';
+        const dataUrl = c.toDataURL(outputType, quality);
         URL.revokeObjectURL(url);
-        res(c.toDataURL('image/jpeg', quality));
+        res(dataUrl);
       } catch {
         URL.revokeObjectURL(url);
         res(null);

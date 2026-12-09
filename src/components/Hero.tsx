@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { getSiteContent, DEFAULT_CONTENT, useSiteVersion } from '../lib/siteContent';
 import { waLink } from '../data/products';
 import { useStore } from '../store/useStore';
+import ManagedImage from './ManagedImage';
 
 export default function Hero() {
   const setSearch = useStore((s) => s.setSearch);
@@ -49,29 +50,30 @@ export default function Hero() {
 
   return (
     <>
-      <section id="top" className="relative isolate overflow-hidden scroll-mt-28">
+      <section id="top" className="editorial-hero luxury-hero relative isolate overflow-hidden scroll-mt-28" style={{ background: '#0c0c0c', color: '#f5f5f0', display: 'block' }}>
         {/* Background ovals */}
-        <div aria-hidden className="pointer-events-none absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full border border-[#1E1C1A]/[.12]" />
-        <div aria-hidden className="pointer-events-none absolute -left-20 -top-20 h-[24rem] w-[24rem] rounded-full border border-[#1E1C1A]/[.12]" />
-        <div aria-hidden className="pointer-events-none absolute -right-36 -bottom-56 h-[36rem] w-[36rem] rounded-full bg-[#1E1C1A]/[.07] blur-3xl" />
+        <div aria-hidden className="glass-orb pointer-events-none absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full border border-[#1E1C1A]/[.12]" />
+        <div aria-hidden className="glass-orb pointer-events-none absolute -left-20 -top-20 h-[24rem] w-[24rem] rounded-full border border-[#1E1C1A]/[.12]" />
+        <div aria-hidden className="glass-orb pointer-events-none absolute -right-36 -bottom-56 h-[36rem] w-[36rem] rounded-full bg-[#1E1C1A]/[.07] blur-3xl" />
 
         <div className="container-x relative grid items-center gap-9 py-9 sm:py-12 md:min-h-[560px] md:grid-cols-[1.05fr_.95fr] md:gap-8 lg:min-h-[620px] lg:gap-12 lg:py-14">
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55 }}
-            className="relative z-10 min-w-0 md:order-2"
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            className="luxury-hero-copy relative z-10 min-w-0 md:order-1"
+            style={{ color: '#f5f5f0' }}
           >
             <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.24em] text-[#88847F]">
               <span className="h-px w-8 bg-[#1E1C1A]" /> TheKissa.co · Indore
             </p>
 
-            <h1 className="mt-5 max-w-[680px] font-display text-[clamp(2.8rem,5.8vw,5.8rem)] font-medium leading-[.94] tracking-[-.055em] text-[#1E1C1A]">
+            <h1 className="editorial-hero-title mt-5 max-w-[680px] font-display text-[clamp(2.8rem,5.8vw,5.8rem)] font-medium leading-[.94] tracking-[-.055em] text-[#1E1C1A]">
               {hero.titleA}
               <span className="mt-1 block font-display-i font-normal text-[#C6512C]">{hero.titleB}</span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-[14px] leading-7 text-[#88847F] sm:text-[16px]">
+            <p className="mt-5 max-w-xl text-[14px] leading-7 sm:text-[16px]" style={{ color: 'rgba(245,245,240,.72)' }}>
               {hero.subtitle.includes('{price}') ? (
                 <>
                   {hero.subtitle.split('{price}')[0]}
@@ -84,7 +86,8 @@ export default function Hero() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <button
                 onClick={goShop}
-                className="inline-flex items-center gap-2 rounded-full bg-[#1E1C1A] px-5 py-3 text-[13px] font-bold text-[#FFFFFF] transition hover:-translate-y-0.5 hover:bg-[#C6512C]"
+                className="editorial-primary-button luxury-cta inline-flex items-center gap-2 rounded-full px-5 py-3 text-[13px] font-bold transition hover:-translate-y-0.5"
+                style={{ background: '#c4ff00', color: '#0c0c0c', border: '1px solid #c4ff00', borderRadius: '9999px' }}
               >
                 Explore the collection <ArrowDownRight size={16} />
               </button>
@@ -92,7 +95,7 @@ export default function Hero() {
                 href={waLink('Hi TheKissa.co! I need help choosing an item from the collection.')}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-[#1E1C1A]/45 px-5 py-3 text-[13px] font-semibold text-[#888477] transition hover:border-[#1E1C1A] hover:bg-white/[.04]"
+                className="editorial-secondary-button luxury-secondary-cta inline-flex items-center gap-2 rounded-full border border-[#1E1C1A]/45 px-5 py-3 text-[13px] font-semibold text-[#888477] transition hover:border-[#1E1C1A] hover:bg-white/[.04]"
               >
                 WhatsApp us
               </a>
@@ -100,7 +103,7 @@ export default function Hero() {
 
             <form
               onSubmit={onSearch}
-              className="mt-6 flex max-w-lg items-center gap-3 rounded-full border border-[#1E1C1A]/35 bg-[#FAFAF9] p-1.5 pl-4 transition focus-within:border-[#1E1C1A]/75 focus-within:bg-[#F5F5F4]"
+              className="luxury-search mt-6 flex max-w-lg items-center gap-3 rounded-full border border-[#1E1C1A]/35 bg-[#FAFAF9] p-1.5 pl-4 transition focus-within:border-[#1E1C1A]/75 focus-within:bg-[#F5F5F4]"
             >
               <Search size={17} className="shrink-0 text-[#1E1C1A]" />
               <input
@@ -110,7 +113,7 @@ export default function Hero() {
                 aria-label="Search collection"
                 className="min-w-0 flex-1 bg-transparent py-2 text-[14px] text-[#1E1C1A] outline-none placeholder:text-[#88847F]"
               />
-              <button type="submit" className="rounded-full bg-[#1E1C1A] px-4 py-2.5 text-[12px] font-bold text-[#FFFFFF] transition hover:bg-[#C6512C]">
+              <button type="submit" className="rounded-full px-4 py-2.5 text-[12px] font-bold transition" style={{ background: '#c4ff00', color: '#0c0c0c' }}>
                 Search
               </button>
             </form>
@@ -126,20 +129,21 @@ export default function Hero() {
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.65, delay: 0.08 }}
-            className="relative mx-auto w-full max-w-[620px] pb-5 pl-2 sm:pl-5 md:order-1 lg:pb-7"
+            className="luxury-hero-visual relative mx-auto w-full max-w-[620px] pb-5 pl-2 sm:pl-5 md:order-2 lg:pb-7"
           >
             <div className="absolute -right-3 top-8 h-28 w-28 rounded-full border border-[#1E1C1A]/35 sm:-right-5 sm:h-40 sm:w-40" />
             <button
               type="button"
               onClick={() => setZoom(0)}
               title="View outfit photo"
-              className="relative block aspect-[1.03] w-full overflow-hidden rounded-md border border-[#1E1C1A]/45 bg-[#FAFAF9] p-3 shadow-[0_28px_70px_-46px_rgba(0,0,0,.8)] sm:rounded-[1.8rem] sm:p-5"
+              className="editorial-hero-frame luxury-hero-frame relative block aspect-[1.03] w-full overflow-hidden rounded-md border border-[#1E1C1A]/45 bg-[#FAFAF9] p-3 shadow-[0_28px_70px_-46px_rgba(0,0,0,.8)] sm:rounded-[1.8rem] sm:p-5"
             >
-              <img
+              <ManagedImage
                 src={gallery[0]}
                 alt="Featured clothing from TheKissa.co"
                 fetchPriority="high"
-                className="h-full w-full object-contain mix-blend-multiply"
+                fit="contain"
+                className="h-full w-full mix-blend-multiply"
                 draggable={false}
               />
               <span className="absolute left-5 top-5 rounded-full bg-[#1E1C1A] px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.18em] text-[#FFFFFF] ring-1 ring-[#1E1C1A]/55 sm:left-7 sm:top-7">
@@ -154,9 +158,9 @@ export default function Hero() {
               type="button"
               onClick={() => setZoom(1)}
               title="View another outfit"
-              className="absolute -bottom-1 left-0 h-28 w-24 overflow-hidden rounded-md border-4 border-[#1E1C1A] bg-[#FAFAF9] shadow-[0_14px_34px_-18px_rgba(0,0,0,.8)] transition hover:-translate-y-1 sm:h-36 sm:w-32 sm:rounded-[1.4rem]"
+              className="editorial-hero-thumb luxury-hero-thumb absolute -bottom-1 left-0 h-28 w-24 overflow-hidden rounded-md border-4 border-[#1E1C1A] bg-[#FAFAF9] shadow-[0_14px_34px_-18px_rgba(0,0,0,.8)] transition hover:-translate-y-1 sm:h-36 sm:w-32 sm:rounded-[1.4rem]"
             >
-              <img src={gallery[1]} alt="More festive outfit styles" className="h-full w-full object-contain mix-blend-multiply" loading="lazy" />
+              <ManagedImage src={gallery[1]} alt="More festive outfit styles" fit="contain" className="h-full w-full mix-blend-multiply" loading="lazy" />
             </button>
           </motion.div>
         </div>
@@ -177,7 +181,7 @@ export default function Hero() {
               exit={{ scale: 0.94, y: 14 }}
               className="relative w-full max-w-2xl overflow-hidden rounded-md bg-[#FAFAF9] shadow-2xl"
             >
-              <img key={gallery[zoom]} src={gallery[zoom]} alt={`TheKissa clothing ${zoom + 1}`} className="max-h-[78vh] w-full object-contain" />
+              <ManagedImage key={gallery[zoom]} src={gallery[zoom]} alt={`TheKissa clothing ${zoom + 1}`} fit="contain" className="max-h-[78vh] w-full" />
               <div className="flex items-center gap-2 border-t border-[#E8E8E7] bg-white p-3">
                 <button onClick={() => setZoom((zoom - 1 + gallery.length) % gallery.length)} aria-label="Previous photo" className="grid h-10 w-10 place-items-center rounded-md bg-black/5 transition hover:bg-[#2a0d17] hover:text-white"><ChevronLeft size={18} /></button>
                 <b className="flex-1 text-center text-[13px] tabular-nums">{zoom + 1} / {gallery.length}</b>

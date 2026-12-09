@@ -234,7 +234,9 @@ function Payments({ bookings, reload }: { bookings: B[]; reload: () => void }) {
                   </button>
                 )}
               </div>
-              {b.payment_proof ? (
+              {b.payment_proof_error ? (
+                <p role="alert" className="text-[12px] text-rose-700 font-semibold mt-2">Screenshot is unavailable. Check the private payment-proof storage policy.</p>
+              ) : b.payment_proof ? (
                 <a href={String(b.payment_proof)} target="_blank" title="Open full screenshot" className="flex items-center gap-2.5 mt-2 border border-black/10 bg-white rounded-xl p-2 hover:border-black transition w-fit">
                   <img src={String(b.payment_proof)} alt="Payment screenshot" className="w-14 h-14 object-contain rounded-lg border" />
                   <span className="text-[12px] font-bold underline pr-2">View screenshot →</span>
