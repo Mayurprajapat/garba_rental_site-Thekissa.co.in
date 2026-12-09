@@ -35,7 +35,7 @@ export function singlesFor(products: Product[]): SingleItem[] {
 }
 
 function TileImg({ src, alt }: { src: string; alt: string }) {
-  return <ManagedImage src={src} alt={alt} fit="cover" fallbackClassName="absolute inset-0 grid place-items-center text-[10px] text-neutral-400 bg-[#FAFAF9]" className="absolute inset-0 w-full h-full" />;
+  return <ManagedImage src={src} alt={alt} fit="contain" fallbackClassName="absolute inset-0 grid place-items-center text-[10px] text-neutral-400 bg-[#FAFAF9]" className="absolute inset-0 w-full h-full" />;
 }
 
 function ProductCard({ p, index }: { p: LiveProduct; index: number }) {
@@ -56,7 +56,7 @@ function ProductCard({ p, index }: { p: LiveProduct; index: number }) {
   return (
     <div className="product-card luxury-product editorial-story-card group relative" style={{ animationDelay: `${Math.min(index, 7) * 55}ms` }} onClick={() => setQuickView(p.id, 'buy')}>
       <div className="relative aspect-[4/5] overflow-hidden bg-[#f3f1e7]">
-        <ManagedImage src={p.img} alt={p.name} fit="contain" className="product-card-img w-full h-full transition duration-700 group-hover:scale-[1.04]" />
+        <ManagedImage src={p.img} alt={p.name} fit="contain" className="product-card-img w-full h-full transition duration-700" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
         {soldOut && <span className="absolute inset-0 z-[1] grid place-items-center bg-black/45"><span className="rounded-full bg-white px-3.5 py-1.5 text-[11px] font-black tracking-[0.14em] text-[#1E1C1A]">OUT OF STOCK</span></span>}
         <div className="absolute left-3 top-3 z-[2] flex flex-col items-start gap-1.5">
@@ -115,7 +115,7 @@ function SingleCard({ item }: { item: SingleItem }) {
   return (
     <div className="product-card luxury-product editorial-story-card group relative bg-[#f7f6ef]">
       <div className="relative aspect-[4/5] overflow-hidden bg-[#f3f1e7]">
-        <ManagedImage src={item.img} alt={item.name} fit="contain" className="product-card-img w-full h-full transition duration-700 group-hover:scale-[1.04]" />
+        <ManagedImage src={item.img} alt={item.name} fit="contain" className="product-card-img w-full h-full transition duration-700" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
         <span className="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#22302a] backdrop-blur">Accessory</span>
       </div>

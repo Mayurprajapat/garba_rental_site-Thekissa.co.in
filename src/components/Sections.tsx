@@ -72,7 +72,7 @@ export function EditorialStory() {
           transition={{ duration: 0.7 }}
           className="editorial-story-photo editorial-story-photo-tall"
         >
-          <ManagedImage src={imgs[1] || imgs[0]} alt="A festive look from TheKissa's collection" fit="cover" loading="lazy" />
+          <ManagedImage src={imgs[1] || imgs[0]} alt="A festive look from TheKissa's collection" fit="contain" loading="lazy" />
           <figcaption>Made for the nights you remember</figcaption>
         </motion.figure>
         <motion.div
@@ -100,7 +100,7 @@ export function EditorialStory() {
           transition={{ duration: 0.7 }}
           className="editorial-story-photo editorial-story-photo-wide"
         >
-          <ManagedImage src={imgs[2] || imgs[0]} alt="A closer view of a festive outfit from TheKissa" fit="cover" loading="lazy" />
+          <ManagedImage src={imgs[2] || imgs[0]} alt="A closer view of a festive outfit from TheKissa" fit="contain" loading="lazy" />
         </motion.figure>
       </div>
 
@@ -123,7 +123,7 @@ export function EditorialStory() {
           transition={{ duration: 0.7, delay: 0.1 }}
           className="editorial-story-photo editorial-story-photo-detail"
         >
-          <ManagedImage src={imgs[3] || imgs[1] || imgs[0]} alt="A detailed festive ensemble from TheKissa" fit="cover" loading="lazy" />
+          <ManagedImage src={imgs[3] || imgs[1] || imgs[0]} alt="A detailed festive ensemble from TheKissa" fit="contain" loading="lazy" />
           <figcaption>Thoughtfully chosen. Made to be lived in.</figcaption>
         </motion.figure>
       </div>

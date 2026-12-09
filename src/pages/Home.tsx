@@ -18,7 +18,7 @@ export default function Home() {
       <Looks />
       <Faq />
       <Footer />
-      <div className="h-16 sm:hidden" />
+      <div className="h-24 sm:hidden" />
       <MobileBar />
       <QuickView />
       <CartDrawer />
