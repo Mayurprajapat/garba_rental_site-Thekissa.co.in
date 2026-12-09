@@ -81,7 +81,7 @@ function ProductCard({ p, index }: { p: LiveProduct; index: number }) {
             </span>
           ))}
         </div>
-        <p className="mt-2 line-clamp-2 text-[11.5px] leading-snug text-[#78806f] sm:text-[12px]">{p.desc}</p>
+        <p className="product-card-description mt-2 line-clamp-2 text-[11.5px] leading-snug text-[#78806f] sm:text-[12px]">{p.desc}</p>
         {freeDandiya && <p className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-black text-emerald-700">✓ FREE Dandiya</p>}
         <div className="mt-auto pt-3">
           <div className="mb-2 flex items-end justify-between gap-2">

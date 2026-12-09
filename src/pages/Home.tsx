@@ -12,8 +12,8 @@ export default function Home() {
       <Navbar />
       <Hero />
       <FeatureBanner />
-      <EditorialStory />
       <Shop />
+      <EditorialStory />
       <Process />
       <Looks />
       <Faq />
