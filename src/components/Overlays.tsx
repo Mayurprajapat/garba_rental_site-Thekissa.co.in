@@ -168,7 +168,7 @@ export function QuickView() {
                     <button
                       key={s}
                       onClick={() => setSize(s)}
-                      className={`min-w-11 px-3.5 py-2 rounded-xl text-[13px] font-bold border transition ${s === selSize ? 'bg-[#1a0f1e] text-white border-[#1a0f1e] shadow-[0_8px_18px_-10px_rgba(26,15,30,.6)]' : 'bg-white border-black/15 hover:border-black'}`}
+                      className={`min-w-11 px-3.5 py-2 rounded-xl text-[13px] font-bold border transition ${s === selSize ? 'bg-[#292720] text-[#fbf9f4] border-[#292720]' : 'bg-white border-black/15 hover:border-black'}`}
                     >{s}</button>
                   ))}
                 </div>
@@ -1111,6 +1111,6 @@ export function Toasts() {
 export function TrackFloat() {
   return (
     <a href="/track"
-      className="fixed bottom-5 right-5 z-40 hidden h-14 w-14 place-items-center rounded-full bg-[#c9a44a] text-[#11100e] shadow-2xl ring-1 ring-white/20 transition hover:scale-110 sm:grid" aria-label="Track your delivery"><MapPin size={24} /></a>
+      className="luxury-track-float fixed bottom-5 right-5 z-40 hidden h-14 w-14 place-items-center rounded-full transition hover:scale-105 sm:grid" aria-label="Track your delivery"><MapPin size={24} /></a>
   );
 }

@@ -1,0 +1,452 @@
+/* Isolated agency theme for every admin surface. Scoped class prevents overlap
+   with storefront and legacy .admin-glass/.admin-card rules. */
+.admin-agency,
+.admin-agency.admin-login {
+  background: #0c0c0c !important;
+  color: #f5f5f0 !important;
+  font-family: "Inter", sans-serif !important;
+  color-scheme: dark;
+}
+
+.admin-agency h1,
+.admin-agency h2,
+.admin-agency h3,
+.admin-agency .font-display {
+  color: #f5f5f0 !important;
+  font-family: "Anton", "Impact", sans-serif !important;
+  letter-spacing: -0.035em !important;
+  line-height: 0.92 !important;
+  text-transform: uppercase;
+}
+
+.admin-agency .admin-sidebar {
+  background: #141414 !important;
+  border-right: 1px solid rgba(245,245,240,.10) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.admin-agency .admin-sidebar nav button,
+.admin-agency .admin-sidebar a,
+.admin-agency .admin-sidebar button {
+  color: rgba(245,245,240,.68) !important;
+  border-radius: 9999px !important;
+}
+
+.admin-agency .admin-sidebar nav button[aria-current="page"] {
+  background: #c4ff00 !important;
+  color: #0c0c0c !important;
+  box-shadow: none !important;
+  border: 1px solid #c4ff00 !important;
+}
+
+.admin-agency .admin-sidebar nav button:not([aria-current="page"]):hover,
+.admin-agency .admin-sidebar a:hover,
+.admin-agency .admin-sidebar button:hover {
+  background: #1c1c1c !important;
+  color: #c4ff00 !important;
+  border-radius: 9999px !important;
+}
+
+.admin-agency .admin-nav-label,
+.admin-agency .admin-sidebar-status p:first-child,
+.admin-agency .label-pro {
+  color: #c4ff00 !important;
+}
+
+.admin-agency .admin-sidebar-status {
+  background: #1c1c1c !important;
+  border: 1px solid rgba(245,245,240,.10) !important;
+  box-shadow: none !important;
+}
+
+.admin-agency .admin-topbar {
+  background: rgba(12,12,12,.96) !important;
+  border-bottom: 1px solid rgba(245,245,240,.10) !important;
+  backdrop-filter: blur(14px);
+}
+
+.admin-agency .admin-topbar h1,
+.admin-agency .admin-topbar p,
+.admin-agency .admin-topbar span,
+.admin-agency .admin-topbar a,
+.admin-agency .admin-topbar button {
+  color: #f5f5f0 !important;
+}
+
+.admin-agency .admin-topbar p,
+.admin-agency .admin-topbar .admin-connection,
+.admin-agency .admin-topbar .admin-account {
+  color: rgba(245,245,240,.55) !important;
+}
+
+.admin-agency .admin-page-icon,
+.admin-agency .admin-avatar {
+  background: #c4ff00 !important;
+  color: #0c0c0c !important;
+  border: 1px solid #c4ff00 !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+
+.admin-agency .admin-connection,
+.admin-agency .admin-account,
+.admin-agency .admin-preview-link,
+.admin-agency .admin-mobile-nav button {
+  background: #141414 !important;
+  color: #f5f5f0 !important;
+  border: 1px solid rgba(245,245,240,.12) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+
+.admin-agency .admin-preview-link {
+  background: #c4ff00 !important;
+  color: #0c0c0c !important;
+  border-color: #c4ff00 !important;
+}
+
+.admin-agency .admin-mobile-nav button[aria-current="page"] {
+  background: #c4ff00 !important;
+  color: #0c0c0c !important;
+  border-color: #c4ff00 !important;
+  box-shadow: none !important;
+}
+
+.admin-agency .admin-main,
+.admin-agency .admin-main > p,
+.admin-agency .admin-main b,
+.admin-agency .admin-main td,
+.admin-agency .admin-main th,
+.admin-agency .admin-main p,
+.admin-agency .admin-main span,
+.admin-agency .admin-main label {
+  color: #f5f5f0;
+}
+
+.admin-agency .admin-card,
+.admin-agency.admin-login-card,
+.admin-agency .admin-login-card {
+  background: #1c1c1c !important;
+  border: 1px solid rgba(245,245,240,.10) !important;
+  border-radius: 1.1rem !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  color: #f5f5f0 !important;
+}
+
+.admin-agency .admin-card [class*="text-[#8a7584]"],
+.admin-agency .admin-card [class*="text-[#8a7584]"] *,
+.admin-agency .admin-card [class*="text-black/"],
+.admin-agency .admin-card [class*="text-[#6f5b6a]"] {
+  color: rgba(245,245,240,.55) !important;
+}
+
+.admin-agency .admin-card [class*="bg-white"],
+.admin-agency .admin-card [class*="bg-[#f"],
+.admin-agency .admin-card [class*="bg-emerald-"],
+.admin-agency .admin-card [class*="bg-amber-"],
+.admin-agency .admin-card [class*="bg-blue-"],
+.admin-agency .admin-card [class*="bg-orange-"],
+.admin-agency .admin-card [class*="bg-violet-"],
+.admin-agency .admin-card [class*="bg-rose-"] {
+  background: #141414 !important;
+  color: #f5f5f0 !important;
+}
+
+.admin-agency .admin-input,
+.admin-agency input,
+.admin-agency textarea,
+.admin-agency select {
+  background: #141414 !important;
+  color: #f5f5f0 !important;
+  border: 1px solid rgba(245,245,240,.15) !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  outline: none;
+}
+
+.admin-agency textarea {
+  border-radius: 1rem !important;
+}
+
+.admin-agency input::placeholder,
+.admin-agency textarea::placeholder {
+  color: rgba(245,245,240,.40) !important;
+}
+
+.admin-agency .admin-input:focus,
+.admin-agency input:focus,
+.admin-agency textarea:focus,
+.admin-agency select:focus {
+  background: #141414 !important;
+  border-color: #c4ff00 !important;
+  box-shadow: 0 0 0 3px rgba(196,255,0,.12) !important;
+}
+
+.admin-agency button,
+.admin-agency a {
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.admin-agency .admin-card button[class*="bg-[#1a0f1e]"],
+.admin-agency button[class*="bg-emerald-"],
+.admin-agency button[class*="bg-amber-"],
+.admin-agency button[class*="bg-rose-"],
+.admin-agency button[class*="bg-blue-"],
+.admin-agency button[class*="bg-orange-"],
+.admin-agency button[class*="bg-violet-"] {
+  background: #c4ff00 !important;
+  color: #0c0c0c !important;
+  border-color: #c4ff00 !important;
+  border-radius: 9999px !important;
+}
+
+.admin-agency button[class*="border"]:hover,
+.admin-agency a[class*="border"]:hover {
+  border-color: #c4ff00 !important;
+  color: #c4ff00 !important;
+}
+
+.admin-agency .admin-th {
+  color: rgba(245,245,240,.55) !important;
+  background: #141414;
+}
+
+.admin-agency .admin-td {
+  border-top-color: rgba(245,245,240,.08) !important;
+  color: #f5f5f0 !important;
+}
+
+.admin-agency table tr:hover,
+.admin-agency tbody tr:hover {
+  background: rgba(196,255,0,.055) !important;
+}
+
+.admin-agency .status-pill {
+  background: #141414 !important;
+  color: #c4ff00 !important;
+  border: 1px solid rgba(196,255,0,.30) !important;
+  border-radius: 9999px !important;
+}
+
+.admin-agency .admin-editorial-accent {
+  background: #c4ff00 !important;
+}
+
+.admin-agency .admin-editorial-stat-icon {
+  background: #c4ff00 !important;
+  color: #0c0c0c !important;
+  border: 1px solid #c4ff00 !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+}
+
+.admin-agency svg text {
+  fill: rgba(245,245,240,.55);
+}
+
+.admin-agency svg line {
+  stroke: rgba(245,245,240,.10);
+}
+
+.admin-agency svg circle {
+  stroke: rgba(245,245,240,.10);
+}
+
+.admin-agency :focus-visible {
+  outline: 2px solid #c4ff00 !important;
+  outline-offset: 3px;
+}
+
+/* Booking table: preserve readable text and neutralize all legacy fade/gradient
+   styles inside this view. These selectors are scoped to .admin-agency only. */
+.admin-agency [class*="bookings"],
+.admin-agency .admin-main table,
+.admin-agency .admin-main thead,
+.admin-agency .admin-main tbody,
+.admin-agency .admin-main tr,
+.admin-agency .admin-main td,
+.admin-agency .admin-main th {
+  opacity: 1 !important;
+}
+
+.admin-agency .admin-main table {
+  background: #1c1c1c !important;
+  color: #f5f5f0 !important;
+}
+
+.admin-agency .admin-main thead,
+.admin-agency .admin-main thead tr,
+.admin-agency .admin-main thead th {
+  background: #141414 !important;
+  background-image: none !important;
+  color: rgba(245,245,240,.72) !important;
+  border-bottom: 1px solid rgba(245,245,240,.10) !important;
+}
+
+.admin-agency .admin-main tbody tr,
+.admin-agency .admin-main tbody tr:nth-child(odd),
+.admin-agency .admin-main tbody tr:nth-child(even) {
+  background: #1c1c1c !important;
+  color: #f5f5f0 !important;
+  border-top: 1px solid rgba(245,245,240,.08) !important;
+}
+
+.admin-agency .admin-main tbody tr:hover {
+  background: #242424 !important;
+  background-image: none !important;
+}
+
+.admin-agency .admin-main td,
+.admin-agency .admin-main td b,
+.admin-agency .admin-main td span,
+.admin-agency .admin-main td a,
+.admin-agency .admin-main td summary,
+.admin-agency .admin-main td li {
+  color: #f5f5f0 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+
+.admin-agency .admin-main td [class*="text-[#8a7584]"],
+.admin-agency .admin-main td [class*="text-[#3d2b36]"],
+.admin-agency .admin-main td [class*="text-[#4d0f1f]"] {
+  color: rgba(245,245,240,.60) !important;
+}
+
+.admin-agency .admin-main td [class*="text-emerald-"],
+.admin-agency .admin-main td [class*="text-emerald-"] * {
+  color: #c4ff00 !important;
+}
+
+.admin-agency .admin-main td [class*="text-blue-"] {
+  color: #d8d8d1 !important;
+}
+
+.admin-agency .admin-main td [class*="text-rose-"] {
+  color: #ffb4b4 !important;
+}
+
+.admin-agency .admin-main td [class*="bg-white"],
+.admin-agency .admin-main td [class*="bg-[#fff"],
+.admin-agency .admin-main td [class*="bg-emerald-"],
+.admin-agency .admin-main td [class*="bg-blue-"],
+.admin-agency .admin-main td [class*="bg-amber-"],
+.admin-agency .admin-main td [class*="bg-orange-"],
+.admin-agency .admin-main td [class*="bg-violet-"],
+.admin-agency .admin-main td [class*="bg-rose-"] {
+  background: #242424 !important;
+  background-image: none !important;
+  color: #f5f5f0 !important;
+  border-color: rgba(245,245,240,.14) !important;
+}
+
+.admin-agency .admin-main td button[class*="bg-gradient"],
+.admin-agency .admin-main td button[class*="bg-[#2b141b]"],
+.admin-agency .admin-main td button[class*="bg-[#1c0d12]"],
+.admin-agency .admin-main td button[class*="bg-emerald-"],
+.admin-agency .admin-main td button[class*="bg-rose-"] {
+  background: #c4ff00 !important;
+  background-image: none !important;
+  color: #0c0c0c !important;
+  border-color: #c4ff00 !important;
+  box-shadow: none !important;
+}
+
+.admin-agency .admin-main td input,
+.admin-agency .admin-main td select,
+.admin-agency .admin-main td textarea {
+  background: #141414 !important;
+  color: #f5f5f0 !important;
+  border: 1px solid rgba(245,245,240,.15) !important;
+  opacity: 1 !important;
+}
+
+.admin-agency .admin-main .admin-card {
+  background: #1c1c1c !important;
+  background-image: none !important;
+  border: 1px solid rgba(245,245,240,.10) !important;
+  box-shadow: none !important;
+  ring: 0 !important;
+}
+
+.admin-agency .admin-main .admin-card > [aria-hidden="true"] {
+  display: none !important;
+}
+
+.admin-agency .status-pill {
+  background: #141414 !important;
+  background-image: none !important;
+  color: #c4ff00 !important;
+  border: 1px solid rgba(196,255,0,.35) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+
+/* Booking status filter chips (New · 0, Confirmed · 0, etc.) */
+.admin-agency .admin-bookings-view > div:nth-of-type(3) button,
+.admin-agency .admin-bookings-view button.capitalize {
+  background: #141414 !important;
+  background-image: none !important;
+  color: #f5f5f0 !important;
+  border: 1px solid rgba(245,245,240,.16) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+.admin-agency .admin-bookings-view > div:nth-of-type(3) button[class*="bg-gradient"],
+.admin-agency .admin-bookings-view button.capitalize[class*="bg-gradient"],
+.admin-agency .admin-bookings-view button.capitalize[aria-pressed="true"] {
+  background: #c4ff00 !important;
+  color: #0c0c0c !important;
+  border-color: #c4ff00 !important;
+  opacity: 1 !important;
+}
+
+/* Admin-wide solid chips/pills: neutralizes every legacy white/gray filter chip
+   and prevents text fading across overview, products, categories, bookings,
+   customers, reports, deliveries, and settings. */
+.admin-agency button.rounded-full,
+.admin-agency a.rounded-full,
+.admin-agency .status-pill,
+.admin-agency [class*="rounded-full"][class*="px-"] {
+  text-shadow: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+.admin-agency .admin-main button.rounded-full,
+.admin-agency .admin-main a.rounded-full,
+.admin-agency .admin-mobile-nav button,
+.admin-agency .admin-main [role="tab"],
+.admin-agency .admin-main [data-state] {
+  background: #141414 !important;
+  background-image: none !important;
+  color: #f5f5f0 !important;
+  border: 1px solid rgba(245,245,240,.16) !important;
+  box-shadow: none !important;
+}
+
+.admin-agency .admin-main button.rounded-full[class*="bg-[#1a0f1e]"],
+.admin-agency .admin-main button.rounded-full[class*="bg-gradient"],
+.admin-agency .admin-main button.rounded-full.bg-emerald-600,
+.admin-agency .admin-main button.rounded-full[aria-current="true"],
+.admin-agency .admin-main button.rounded-full[aria-selected="true"],
+.admin-agency .admin-main [role="tab"][data-state="active"],
+.admin-agency .admin-main [role="tab"][aria-selected="true"] {
+  background: #c4ff00 !important;
+  background-image: none !important;
+  color: #0c0c0c !important;
+  border-color: #c4ff00 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
