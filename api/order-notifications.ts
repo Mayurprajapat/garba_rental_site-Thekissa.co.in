@@ -1,5 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
-import { generateInvoicePDF } from '../src/lib/invoice';
+import { generateInvoicePDF } from '../src/lib/invoice.js';
 
 type Channel = 'admin_whatsapp' | 'customer_whatsapp' | 'customer_email';
 type StoreSettings = { brand: string; phone: string; email: string; address: string };
