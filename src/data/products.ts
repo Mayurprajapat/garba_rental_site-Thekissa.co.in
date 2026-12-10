@@ -66,6 +66,20 @@ export interface Product {
   tags?: string[];
 }
 
+export type RentalDays = 1 | 3 | 9;
+
+export function rentalPrice(product: Pick<Product, 'rent1' | 'rent3' | 'rent9'>, days: RentalDays): number {
+  if (days === 1) return product.rent1;
+  if (days === 3) return product.rent3;
+  return product.rent9;
+}
+
+export function rentalPlan(days: RentalDays): '1day' | '3day' | '9day' {
+  if (days === 1) return '1day';
+  if (days === 3) return '3day';
+  return '9day';
+}
+
 // NOTE: Demo catalog — 11 ladies demo products, har category tile ke liye alag stock.
 // Admin panel se inhe real photos/price/stock se replace karna hai.
 export const PRODUCTS: Product[] = [

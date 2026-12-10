@@ -1,5 +1,6 @@
-import { addLocalBooking, getLocalBookings } from './localAdmin';
+import { addLocalBooking } from './localAdmin';
 import { getMyOrders, mergeMyOrders, type MyOrder } from './myOrders';
+import { isSecureOrderId } from './order';
 import { isSupabaseConfigured, supabase } from './supabase';
 
 /** Cloud lookup health — RPC functions (SETUP_ONCE) missing hon to 'missing'. */
@@ -182,63 +183,6 @@ function bookingRowToMyOrder(r: any): MyOrder | null {
   } catch { return null; }
 }
 
-/**
- * Find orders by mobile number — first this device (local), then cloud (Supabase).
- * Uses the new secure RPC in the cloud when available (never opens the whole table);
- * falls back to a direct select on older setups, returning just the local result if RLS blocks.
- * Cloud orders found are also merged locally so they show offline next time.
- */
-export async function fetchOrdersByPhone(phone: string): Promise<{ orders: MyOrder[]; source: 'local' | 'cloud' | 'both' }> {
-  const digits = String(phone || '').replace(/\D/g, '').slice(-10);
-  if (digits.length < 10) return { orders: [], source: 'local' };
-
-  const localByPhone = getMyOrders().filter((o) =>
-    String(o.phone || '').replace(/\D/g, '').slice(-10) === digits
-  );
-  // May also exist in admin-bookings on the same device (local mode)
-  try {
-    for (const b of getLocalBookings()) {
-      if (String(b.phone || '').replace(/\D/g, '').slice(-10) !== digits) continue;
-      const converted = bookingRowToMyOrder({ ...b, admin_note: (b as any).admin_note, ready_date: (b as any).ready_date });
-      if (converted && !localByPhone.some((o) => o.id === converted.id)) localByPhone.push(converted);
-    }
-  } catch { /* ignore */ }
-
-  if (!isSupabaseConfigured || !supabase) return { orders: localByPhone, source: 'local' };
-
-  try {
-    // 1) Secure function (migration_customer_orders_lookup.sql) — only this number's orders
-    const rpc = await supabase.rpc('get_my_orders_by_phone', { p_phone: digits });
-    if (!rpc.error && Array.isArray(rpc.data)) {
-      lookupDiag = 'ok';
-      const cloud = (rpc.data as any[]).map(bookingRowToMyOrder).filter((x): x is MyOrder => !!x);
-      if (cloud.length) {
-        mergeMyOrders(cloud);
-        const merged = new Map<string, MyOrder>();
-        [...localByPhone, ...cloud].forEach((o) => { if (!merged.has(o.id)) merged.set(o.id, o); });
-        return { orders: [...merged.values()], source: 'both' };
-      }
-      return { orders: localByPhone, source: localByPhone.length ? 'local' : 'cloud' };
-    }
-    if (rpc.error) noteRpcError(rpc.error);
-    // 2) Fallback — old setup (works only if RLS allows)
-    const { data, error } = await supabase.from('bookings').select('*').order('created_at', { ascending: false }).limit(100);
-    if (!error && Array.isArray(data)) {
-      const mine = (data as any[])
-        .filter((r) => String(r.phone || '').replace(/\D/g, '').slice(-10) === digits)
-        .map(bookingRowToMyOrder)
-        .filter((x): x is MyOrder => !!x);
-      if (mine.length) {
-        mergeMyOrders(mine);
-        const merged = new Map<string, MyOrder>();
-        [...localByPhone, ...mine].forEach((o) => { if (!merged.has(o.id)) merged.set(o.id, o); });
-        return { orders: [...merged.values()], source: 'both' };
-      }
-    }
-  } catch { /* network/RLS — local is fine */ }
-  return { orders: localByPhone, source: 'local' };
-}
-
 /** Whether a UTR was already used on another order (secure RPC — only true/false, no data leak).
  *  Returns false when the RPC/column is missing (a genuine order is never blocked). */
 export async function isUtrUsed(utr: string): Promise<boolean> {
@@ -256,27 +200,16 @@ export async function isUtrUsed(utr: string): Promise<boolean> {
   }
 }
 
-/** How many orders were sent from this mobile number today (spam guard). Fail-open. */
-export async function todayOrderCount(phone: string): Promise<number> {
-  const digits = String(phone || '').replace(/\D/g, '').slice(-10);
-  if (digits.length < 10) return 0;
-  try {
-    const { orders } = await fetchOrdersByPhone(digits);
-    const today = new Date().toISOString().slice(0, 10);
-    return orders.filter((o) => String(o.date || '').slice(0, 10) === today).length;
-  } catch {
-    return 0;
-  }
-}
 /** Find one order by order ID (local + cloud).
  *  With refresh:true, fetch the fresh status from cloud even when found locally (for sync). */
 export async function fetchOrderById(orderId: string, opts?: { refresh?: boolean }): Promise<MyOrder | null> {
   const needle = String(orderId || '').trim().toUpperCase();
   if (!needle) return null;
+  const local = getMyOrders().find((o) => String(o.id || '').toUpperCase() === needle) ?? null;
   if (!opts?.refresh) {
-    const local = getMyOrders().find((o) => String(o.id || '').toUpperCase() === needle);
     if (local) return local;
   }
+  if (!isSecureOrderId(needle)) return local;
   if (!isSupabaseConfigured || !supabase) return null;
   try {
     const rpc = await supabase.rpc('get_my_order_by_id', { p_order_id: needle });

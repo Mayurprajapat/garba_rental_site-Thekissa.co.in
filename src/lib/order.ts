@@ -1,13 +1,21 @@
-// Order helpers — professional booking flow ke liye
-// Order ID format: RL-2026-XXXX (human readable + invoice friendly)
+import { getSiteContent } from './siteContent';
+
+// Order helpers — secure, unguessable order references for customer lookups.
+const SECURE_ORDER_ID_PATTERN = /^RL-\d{4}-[A-F0-9]{32}$/;
 
 export function makeOrderId(): string {
-  const rand = Math.floor(1000 + Math.random() * 9000);
+  if (typeof globalThis.crypto?.getRandomValues !== 'function') {
+    throw new Error('Secure order ID generation is unavailable. Open the website over HTTPS and try again.');
+  }
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const rand = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
   const year = new Date().getFullYear();
   return `RL-${year}-${rand}`;
 }
 
-import { getSiteContent } from './siteContent';
+export function isSecureOrderId(id: string): boolean {
+  return SECURE_ORDER_ID_PATTERN.test(String(id || '').trim().toUpperCase());
+}
 
 // Refundable extra percentage — read from Admin → Website → Store settings.
 // Falls back to 30 if not set (legacy installations).

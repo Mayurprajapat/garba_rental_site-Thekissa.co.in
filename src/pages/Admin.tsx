@@ -1573,12 +1573,21 @@ export default function Admin() {
                 <p className="text-[11.5px] text-[#8a7584] mt-1.5">Kuch tick nahi = naam/description se auto (jaise abhi) · Tick kiya = SIRF wahi tiles me dikhega, keyword ignore. Accessories bhi parent product ke tick se us tile me aayenge.</p>
               </div>
               <label className="label-pro block">Tagline<input value={editing.hindi} onChange={(e) => setEditing({ ...editing, hindi: e.target.value })} className="admin-input mt-1.5" /></label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {([['buy', 'Retail price ₹ — website purchase button']] as const).map(([k, l]) => (
-                  <label key={k} className="label-pro">{l}<input type="number" min={0} value={(editing as any)[k]} onChange={(e) => setEditing({ ...editing, [k]: Number(e.target.value) } as any)} className="admin-input mt-1.5" /></label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {([
+                  ['rent1', 'Rent · 1 day (₹)'],
+                  ['rent3', 'Rent · 3 days (₹)'],
+                  ['rent9', 'Rent · 9 days (₹)'],
+                  ['buy', 'Buy · one-time (₹)'],
+                ] as const).map(([key, label]) => (
+                  <label key={key} className="label-pro">{label}<input type="number" min={0} step={1} value={editing[key] ?? 0} onChange={(e) => setEditing({ ...editing, [key]: Math.max(0, Number(e.target.value) || 0) })} className="admin-input mt-1.5" /></label>
                 ))}
               </div>
-              <p className="text-[11.5px] text-[#8a7584]">Update the retail price, then save to publish it on the website.</p>
+              <p className="text-[11.5px] text-[#8a7584]">These exact rental prices power the customer’s 1 / 3 / 9-day selector. Save product to publish all prices.</p>
+              <label className="label-pro block">Colors (comma-separated)
+                <input value={(editing.colors ?? []).join(', ')} onChange={(e) => setEditing({ ...editing, colors: [...new Set(e.target.value.split(',').map((color) => color.trim()).filter(Boolean))] })} className="admin-input mt-1.5" placeholder="Red, Gold, Multicolor" />
+                <span className="mt-1 block text-[11.5px] font-normal text-[#8a7584]">Updates the product color labels and customer color filters.</span>
+              </label>
               <div className="grid sm:grid-cols-2 gap-3">
                 <div>
                   <p className="label-pro">Sizes — customers will see these on the website ({normalizeSizes(editing.sizes).length} selected)</p>

@@ -1,10 +1,10 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Category } from '../data/products';
+import type { Category, RentalDays } from '../data/products';
 import type { OutfitCollectionId } from '../lib/categories';
 import { getSiteContent } from '../lib/siteContent';
 
-export type Plan = '1day' | 'buy';
+export type Plan = '1day' | '3day' | '9day' | 'buy';
 
 export interface CartItem {
   id: string;
@@ -45,6 +45,7 @@ interface Store {
   outfitCollection: OutfitCollectionId;
   quickView: string | null;
   quickViewMode: 'rent' | 'buy';
+  quickViewDays: RentalDays;
   cartOpen: boolean;
   activeCat: ActiveCat | null;
   setActiveCat: (c: ActiveCat | null) => void;
@@ -63,7 +64,7 @@ interface Store {
   setStockOnly: (b: boolean) => void;
   setGender: (g: 'women' | 'men') => void;
   setOutfitCollection: (collection: OutfitCollectionId) => void;
-  setQuickView: (id: string | null, mode?: 'rent' | 'buy') => void;
+  setQuickView: (id: string | null, mode?: 'rent' | 'buy', days?: RentalDays) => void;
   setCartOpen: (b: boolean) => void;
   setPromo: (p: string) => void;
   addToCart: (id: string, size: string, plan: Plan, addons?: string[], single?: { name: string; price: number; img?: string }, qty?: number) => void;
@@ -96,6 +97,7 @@ export const useStore = create<Store>()(
       outfitCollection: 'all',
       quickView: null,
       quickViewMode: 'buy',
+      quickViewDays: 1,
       cartOpen: false,
       activeCat: null,
       setActiveCat: (activeCat) => set({ activeCat }),
@@ -114,12 +116,16 @@ export const useStore = create<Store>()(
       setStockOnly: (stockOnly) => set({ stockOnly }),
       setGender: (gender) => set({ gender }),
       setOutfitCollection: (outfitCollection) => set({ outfitCollection }),
-      setQuickView: (quickView, mode) => set(() => ({ quickView, quickViewMode: mode ?? 'buy' })),
+      setQuickView: (quickView, mode, days) => set((state) => ({
+        quickView,
+        quickViewMode: mode ?? 'buy',
+        quickViewDays: quickView ? (days ?? state.quickViewDays) : 1,
+      })),
       setCartOpen: (cartOpen) => set({ cartOpen }),
       setPromo: (promo) => set({ promo }),
-      addToCart: (id, size, _plan, addons, single, qty = 1) => {
+      addToCart: (id, size, requestedPlan, addons, single, qty = 1) => {
         const { cart } = get();
-        const plan: Plan = 'buy';
+        const plan: Plan = single ? 'buy' : requestedPlan;
         const key = (addons ?? []).join('|');
         const sName = single?.name ?? '';
         const dedupeKey = `${id}|${size}|${plan}|${key}|${sName}`;

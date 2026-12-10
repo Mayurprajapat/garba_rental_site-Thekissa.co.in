@@ -169,7 +169,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     hoursShort: 'Online store',
     upi: 'thekissa.co@ptaxis',
   },
-  announcement: { show: true, badge: 'THEKISSA EDIT', msg: 'Discover clothing and accessories, thoughtfully chosen.' },
+  announcement: { show: true, badge: 'THEKISSA EDIT', msg: '60 MINUTES BETWEEN YOUR WISHLIST AND YOUR WARDROBE.' },
   hero: {
     titleA: 'Room to',
     titleB: 'Move.',
@@ -297,7 +297,10 @@ function normalize(c: SiteContent): SiteContent {
     ? (c as any).features.map((t: unknown, i: number) => cleanCopy(t, DEFAULT_CONTENT.features[i % DEFAULT_CONTENT.features.length]))
     : [...DEFAULT_CONTENT.features];
   const annBadge = cleanCopy(savedAnnouncement.badge, DEFAULT_CONTENT.announcement.badge);
-  const annMsg = cleanCopy(savedAnnouncement.msg, DEFAULT_CONTENT.announcement.msg);
+  const savedAnnMsg = savedAnnouncement.msg === 'Discover clothing and accessories, thoughtfully chosen.'
+    ? DEFAULT_CONTENT.announcement.msg
+    : savedAnnouncement.msg;
+  const annMsg = cleanCopy(savedAnnMsg, DEFAULT_CONTENT.announcement.msg);
   const savedMinPrice = (c as any).hero?.minPrice;
   const minPrice = savedMinPrice === '₹799' ? DEFAULT_CONTENT.hero.minPrice : (savedMinPrice ?? DEFAULT_CONTENT.hero.minPrice);
   // Hero photos — purane saved content me imgs nahi honge to defaults do. Max 3 rakho.

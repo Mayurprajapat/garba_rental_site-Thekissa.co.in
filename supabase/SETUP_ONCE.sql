@@ -214,55 +214,49 @@ revoke all on function public.update_delivery_position(text, double precision, d
 grant execute on function public.get_delivery_by_code(text) to anon, authenticated;
 grant execute on function public.update_delivery_position(text, double precision, double precision, text) to anon, authenticated;
 
--- ============ 5. Customer self-lookup (My Orders: dusre phone se bhi) ============
--- 2 SECURITY DEFINER functions — sirf matching phone / order_id wali rows dete hain,
--- poori bookings table kabhi public nahi khulti. Website ka "Find my orders" box inhi ko call karta hai.
-create or replace function public.get_my_orders_by_phone(p_phone text)
-returns setof public.bookings
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  digits text;
-begin
-  digits := right(regexp_replace(coalesce(p_phone, ''), '\D', '', 'g'), 10);
-  if char_length(digits) < 10 then
-    return;
-  end if;
-  return query
-  select *
-  from public.bookings b
-  where right(regexp_replace(coalesce(b.phone, ''), '\D', '', 'g'), 10) = digits
-  order by b.created_at desc
-  limit 20;
-end;
-$$;
+-- ============ 5. Customer order lookup (unguessable ID + minimal fields) ============
+-- Remove legacy phone search and short-ID lookup, including existing anonymous grants.
+drop function if exists public.get_my_orders_by_phone(text);
+drop function if exists public.get_my_order_by_id(text);
 
-create or replace function public.get_my_order_by_id(p_order_id text)
-returns setof public.bookings
+create function public.get_my_order_by_id(p_order_id text)
+returns table (
+  order_id text,
+  created_at timestamptz,
+  event_date date,
+  items jsonb,
+  subtotal int,
+  total int,
+  deposit int,
+  token_amount int,
+  payment_mode text,
+  payment_status text,
+  status text,
+  ready_date date,
+  admin_note text
+)
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 as $$
 declare
   needle text;
 begin
   needle := upper(trim(coalesce(p_order_id, '')));
-  if needle = '' then
+  if needle !~ '^RL-[0-9]{4}-[A-F0-9]{32}$' then
     return;
   end if;
   return query
-  select *
+  select b.order_id, b.created_at, b.event_date, b.items, b.subtotal, b.total,
+         b.deposit, b.token_amount, b.payment_mode, b.payment_status, b.status,
+         b.ready_date, b.admin_note
   from public.bookings b
   where upper(trim(coalesce(b.order_id, ''))) = needle
-  limit 5;
+  limit 1;
 end;
 $$;
 
-revoke all on function public.get_my_orders_by_phone(text) from public;
 revoke all on function public.get_my_order_by_id(text) from public;
-grant execute on function public.get_my_orders_by_phone(text) to anon, authenticated;
 grant execute on function public.get_my_order_by_id(text) to anon, authenticated;
 
 -- ============ 5b. Slot availability (sirf aggregates, koi PII public nahi) ============

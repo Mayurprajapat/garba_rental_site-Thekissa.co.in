@@ -1,11 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { BadgeCheck, Check, CheckCircle2, CreditCard, Download, Heart, Mail, MapPin, MessageCircle, Minus, Plus, ReceiptText, ShieldCheck, ShoppingBasket, Sparkles, Star, Trash2, Truck, X } from 'lucide-react';
+import { BadgeCheck, CalendarDays, Check, CheckCircle2, CreditCard, Download, Heart, Mail, MapPin, MessageCircle, Minus, Plus, ReceiptText, ShieldCheck, ShoppingBag, ShoppingBasket, Sparkles, Star, Trash2, Truck, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { addonTotal, lookFor, normalizeSizes, photosFor, spinFramesFor, STORE, waLink, type Accessory, type Category } from '../data/products';
+import { addonTotal, lookFor, normalizeSizes, photosFor, rentalPlan, rentalPrice, spinFramesFor, STORE, waLink, type Accessory, type Category, type RentalDays } from '../data/products';
 import { itemImgFor } from '../lib/items';
-import { fetchOrderById, fetchOrdersByPhone, cloudLookupDiag, isUtrUsed, saveBooking } from '../lib/db';
+import { getLocalBookings } from '../lib/localAdmin';
+import { fetchOrderById, cloudLookupDiag, isUtrUsed, saveBooking } from '../lib/db';
 import { looksFakeUtr } from '../lib/utr';
-import { formatINR, isValidIndianPhone, makeOrderId } from '../lib/order';
+import { formatINR, isSecureOrderId, isValidIndianPhone, makeOrderId } from '../lib/order';
 import { useProducts } from '../lib/ProductsContext';
 import { QRCodeSVG } from 'qrcode.react';
 import { getSiteContent, useSiteVersion } from '../lib/siteContent';
@@ -15,8 +16,7 @@ import { validReview } from '../lib/reviewForm';
 import { OPEN_ORDERS_EVENT, clearMyOrdersFully, getMyOrders, saveMyOrder, subscribeMyOrders, type MyOrder, type MyOrderItem } from '../lib/myOrders';
 import { dataUrlToBlob, fileToCompressedDataUrl } from '../lib/proof';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import { promoDiscount } from '../store/useStore';
-import { getLocalBookings } from '../lib/localAdmin';
+import { promoDiscount, type Plan } from '../store/useStore';
 import { useStore } from '../store/useStore';
 import SpinViewer from './SpinViewer';
 import ManagedImage from './ManagedImage';
@@ -25,6 +25,8 @@ export function QuickView() {
   const { products } = useProducts();
   const siteV = useSiteVersion();
   const id = useStore((s) => s.quickView);
+  const mode = useStore((s) => s.quickViewMode);
+  const rentDays = useStore((s) => s.quickViewDays);
   const setQuickView = useStore((s) => s.setQuickView);
   const addToCart = useStore((s) => s.addToCart);
   const toggleWish = useStore((s) => s.toggleWish);
@@ -57,13 +59,13 @@ export function QuickView() {
   const paidAddons = look.filter((a) => a.tag === 'addon');
   const pickedTotal = p ? addonTotal(p, picked) : 0;
   const soldOut = (p?.stock ?? 1) <= 0;
-  const basePrice = p?.buy ?? 0;
+  const basePrice = p ? (mode === 'rent' ? rentalPrice(p, rentDays) : p.buy) : 0;
   const lineTotal = basePrice + pickedTotal;
   const togglePick = (name: string) =>
     setPicked((prev) => (prev.includes(name) ? prev.filter((x) => x !== name) : [...prev, name]));
   const addDress = () => {
     if (!p || soldOut) return;
-    addToCart(p.id, selSize, 'buy', picked.length ? picked : undefined, undefined, qty);
+    addToCart(p.id, selSize, mode === 'rent' ? rentalPlan(rentDays) : 'buy', picked.length ? picked : undefined, undefined, qty);
     setQuickView(null);
   };
   return (
@@ -154,11 +156,36 @@ export function QuickView() {
                   )}
                 </div>
               )}
+              <div className="mt-4 grid grid-cols-2 gap-1 rounded-2xl border border-[#e8dfcd] bg-[#f8f5ed] p-1" role="group" aria-label="Choose rent or buy">
+                <button type="button" aria-pressed={mode === 'rent'} onClick={() => setQuickView(p.id, 'rent', rentDays)}
+                  className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-[12px] font-bold transition-all duration-200 ${mode === 'rent' ? 'bg-gradient-to-br from-[#c9a44a] to-[#e8c66a] text-[#1e1c1a] shadow-[0_4px_12px_-5px_rgba(80,57,15,.55)]' : 'text-black/55 hover:bg-white/70 hover:text-black'}`}>
+                  <CalendarDays size={15} /> Rent
+                </button>
+                <button type="button" aria-pressed={mode === 'buy'} onClick={() => setQuickView(p.id, 'buy', rentDays)}
+                  className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-[12px] font-bold transition-all duration-200 ${mode === 'buy' ? 'bg-gradient-to-br from-[#c9a44a] to-[#e8c66a] text-[#1e1c1a] shadow-[0_4px_12px_-5px_rgba(80,57,15,.55)]' : 'text-black/55 hover:bg-white/70 hover:text-black'}`}>
+                  <ShoppingBag size={15} /> Buy
+                </button>
+              </div>
+              {mode === 'rent' && (
+                <div className="mt-3 rounded-2xl border border-[#e8dfcd] bg-[#fbf8f1] p-3">
+                  <p className="label-pro">Choose rental duration</p>
+                  <div className="mt-2 grid grid-cols-3 gap-2" role="group" aria-label={`${p.name} rental duration`}>
+                    {([1, 3, 9] as const).map((option) => (
+                      <button key={option} type="button" aria-pressed={rentDays === option}
+                        onClick={() => setQuickView(p.id, 'rent', option)}
+                        className={`rounded-xl border px-2 py-2 transition ${rentDays === option ? 'border-[#b58a46] bg-[#fff4d8] text-[#654817] ring-1 ring-[#c9a44a]/35 shadow-sm' : 'border-[#e8dfcd] bg-white text-[#66645f] hover:border-[#c9a44a]/60'}`}>
+                        <span className="block text-[12px] font-bold">{option} {option === 1 ? 'day' : 'days'}</span>
+                        <span className="mt-0.5 block text-[11px] font-semibold">₹{rentalPrice(p, option as RentalDays).toLocaleString('en-IN')}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="mt-4 rounded-2xl border border-[#c9a44a]/45 bg-[#fffaf0] p-3.5">
-                <p className="label-pro">Purchase price</p>
+                <p className="label-pro">{mode === 'rent' ? `${rentDays}-day rental price` : 'Purchase price'}</p>
                 <div className="flex items-baseline gap-2 mt-1">
-                  <b className="text-[18px]">₹{p.buy.toLocaleString('en-IN')}</b>
-                  <span className="text-[11px] font-black text-[#1E1C1A] bg-[#FAFAF9] rounded-full px-2 py-0.5">ONE-TIME PURCHASE</span>
+                  <b className="text-[18px]">₹{basePrice.toLocaleString('en-IN')}</b>
+                  <span className="text-[11px] font-black text-[#1E1C1A] bg-[#FAFAF9] rounded-full px-2 py-0.5">{mode === 'rent' ? `${rentDays}-DAY RENTAL` : 'ONE-TIME PURCHASE'}</span>
                 </div>
               </div>
               <div className="mt-3">
@@ -173,8 +200,8 @@ export function QuickView() {
                   ))}
                 </div>
               </div>
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mt-3"><b className="font-display text-[22px]">₹{(lineTotal * qty).toLocaleString('en-IN')}</b><span className="text-[11px] font-black text-[#1E1C1A] rounded-full bg-[#FAFAF9] px-2 py-0.5">PURCHASE</span></div>
-              <p className="text-[11.5px] text-black/55 font-medium mt-0.5">One-time purchase price.</p>
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mt-3"><b className="font-display text-[22px]">₹{(lineTotal * qty).toLocaleString('en-IN')}</b><span className="text-[11px] font-black text-[#1E1C1A] rounded-full bg-[#FAFAF9] px-2 py-0.5">{mode === 'rent' ? 'RENTAL' : 'PURCHASE'}</span></div>
+              <p className="text-[11.5px] text-black/55 font-medium mt-0.5">{mode === 'rent' ? `Price shown is for a ${rentDays}-day rental.` : 'One-time purchase price.'}</p>
               <div className="flex items-center justify-between mt-4 border border-black/10 rounded-2xl px-3.5 py-2.5">
                 <span className="text-[12.5px] font-bold">Quantity <span className="block text-[11px] font-normal text-black/50">How many would you like?</span></span>
                 <span className="flex items-center gap-2">
@@ -184,14 +211,14 @@ export function QuickView() {
                 </span>
               </div>
               <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 mt-3">
-                <button onClick={addDress} disabled={soldOut} className="btn-primary !py-3 !text-[13px] disabled:opacity-40"><ShoppingBasket size={15} /> {soldOut ? 'Out of stock' : <>Buy now{qty > 1 ? ` · ${qty}` : ''}{pickedTotal ? ` +₹${pickedTotal.toLocaleString('en-IN')}` : ''}</>}</button>
+                <button onClick={addDress} disabled={soldOut} className="btn-primary !py-3 !text-[13px] disabled:opacity-40"><ShoppingBasket size={15} /> {soldOut ? 'Out of stock' : <>{mode === 'rent' ? `Rent for ${rentDays} ${rentDays === 1 ? 'day' : 'days'}` : 'Buy now'}{qty > 1 ? ` · ${qty}` : ''}{pickedTotal ? ` +₹${pickedTotal.toLocaleString('en-IN')}` : ''}</>}</button>
                 <button onClick={() => toggleWish(p.id)} className="btn-outline-dark !py-3 !text-[13px]"><Heart size={15} className={wishlist.includes(p.id) ? 'fill-[#c9a44a] text-[#c9a44a]' : ''} /> Wishlist</button>
               </div>
               {soldOut && <p className="text-[12px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-2 text-center">This item is currently out of stock. Please check back soon or ask on WhatsApp.</p>}
-              <a href={waLink(`Hi TheKissa.co! I’m interested in ${p.name} (${p.id}), size ${selSize}, priced at ₹${p.buy}. Is it available?`)} target="_blank" className="mt-2 w-full inline-flex items-center justify-center gap-1.5 border border-[#c9a44a]/35 rounded-full py-3 text-[13px] font-semibold hover:border-[#c9a44a] transition"><MessageCircle size={15} /> Ask on WhatsApp</a>
+              <a href={waLink(`Hi TheKissa.co! I’m interested in ${p.name} (${p.id}), size ${selSize}, ${mode === 'rent' ? `${rentDays}-day rental` : 'purchase'} price ₹${basePrice}. Is it available?`)} target="_blank" className="mt-2 w-full inline-flex items-center justify-center gap-1.5 border border-[#c9a44a]/35 rounded-full py-3 text-[13px] font-semibold hover:border-[#c9a44a] transition"><MessageCircle size={15} /> Ask on WhatsApp</a>
               <ProductReviews productId={p.id} productName={p.name} />
               <div className="grid grid-cols-3 gap-2 mt-5 text-[11px] font-medium text-[#6f5b6a] border-t border-[#c9a44a]/20 pt-4">
-                <span className="flex items-center gap-1.5"><ShieldCheck size={13} className="text-emerald-600" /> One-time purchase</span>
+                <span className="flex items-center gap-1.5"><ShieldCheck size={13} className="text-emerald-600" /> {mode === 'rent' ? `${rentDays}-day rental` : 'One-time purchase'}</span>
                 <span className="flex items-center gap-1.5"><Truck size={13} className="text-emerald-600" /> Order updates</span>
                 <span className="flex items-center gap-1.5"><BadgeCheck size={13} className="text-emerald-600" /> Quality checked</span>
               </div>
@@ -340,11 +367,11 @@ export function CartDrawer() {
   const [deliveryNotice, setDeliveryNotice] = useState('');
   const [tab, setTab] = useState<'list' | 'orders'>('list');
   const [orders, setOrders] = useState<MyOrder[]>([]);
-  // To restore orders from another phone/browser (mobile number / Order ID)
-  const [lookupPhone, setLookupPhone] = useState('');
+  // Cloud order lookup uses the unguessable reference shown in the confirmation.
   const [lookupId, setLookupId] = useState('');
   const [lookupBusy, setLookupBusy] = useState(false);
   const [lookupMsg, setLookupMsg] = useState('');
+  const [pendingOrderId, setPendingOrderId] = useState('');
   const [order, setOrder] = useState<{ id: string; paymentId: string; mode: string; token: number; total: number; deposit: number; lines: string[]; items: MyOrder['items'] } | null>(null);
   const [promo, setPromo] = useState('');
   // Full-view (lightbox) for order photos in the cart
@@ -407,8 +434,10 @@ export function CartDrawer() {
     return () => window.removeEventListener(OPEN_ORDERS_EVENT, openOrders);
   }, [setOpen]);
 
-  const rowPrice = (r: { p: { buy: number; category: Category; desc: string; accessories?: Accessory[] }; plan: '1day' | 'buy'; addons?: string[]; single?: { price: number } }) =>
-    r.single ? r.single.price : (r.p.buy + addonTotal(r.p, r.addons));
+  const rowPrice = (r: { p: { buy: number; rent1: number; rent3: number; rent9: number; category: Category; desc: string; accessories?: Accessory[] }; plan: Plan; addons?: string[]; single?: { price: number } }) => {
+    const days: RentalDays | null = r.plan === '1day' ? 1 : r.plan === '3day' ? 3 : r.plan === '9day' ? 9 : null;
+    return r.single ? r.single.price : ((days ? rentalPrice(r.p, days) : r.p.buy) + addonTotal(r.p, r.addons));
+  };
 
   // Lock the background page when the drawer is open + close on Escape
   useEffect(() => {
@@ -501,19 +530,13 @@ export function CartDrawer() {
     else setLookupMsg('✓ Already up to date — no new update from the store.');
     setTab('orders');
   };
-  // Fetch the admin decision (confirm/onway/delivered/returned/cancelled/note/ready-date)
-  // instantly — all orders in one lightweight phone-RPC call. Returns the changed orders.
-  const fastSyncPhones = async (): Promise<MyOrder[]> => {
+  // Refresh only orders already saved on this device, using each unguessable order reference.
+  const fastSyncOrders = async (): Promise<MyOrder[]> => {
     try {
       const mine = getMyOrders();
       if (!mine.length) return [];
       const before = new Map(mine.map((o) => [o.id, `${o.status || ''}|${o.note || ''}|${o.readyDate || ''}|${o.payStatus || ''}`]));
-      const phones = [...new Set(mine.map((o) => String(o.phone || '').replace(/\D/g, '').slice(-10)).filter((d) => d.length >= 10))].slice(0, 3);
-      if (phones.length) {
-        await Promise.allSettled(phones.map((p) => fetchOrdersByPhone(p)));
-      } else {
-        await syncCloudStatuses(true);
-      }
+      await syncCloudStatuses(true);
       return getMyOrders().filter((o) => {
         const p = before.get(o.id);
         return p !== undefined && p !== `${o.status || ''}|${o.note || ''}|${o.readyDate || ''}|${o.payStatus || ''}`;
@@ -523,15 +546,15 @@ export function CartDrawer() {
   useEffect(() => {
     if (open) {
       try {
-        if (getMyOrders().length > 0) { syncCloudStatuses(true); fastSyncPhones(); }
+        if (getMyOrders().length > 0) syncCloudStatuses(true);
       } catch { /* ignore */ }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, tab]);
 
   // Fast live status — as soon as the admin panel changes (max ~10s), the customer gets a
-  // PARTICULAR status + toast in My Orders. One lightweight call per tick (all orders by
-  // phone at once), only when the tab is visible. The same browser already updates
+  // PARTICULAR status + toast in My Orders. Only saved order references are queried;
+  // the same browser already updates
   // same-second via events.
   const pushToast = useStore((s) => s.pushToast);
   useEffect(() => {
@@ -546,7 +569,7 @@ export function CartDrawer() {
       try {
         if (stop || document.visibilityState === 'hidden') return;
         if (!getMyOrders().length) return;
-        const changed = await fastSyncPhones();
+        const changed = await fastSyncOrders();
         if (changed.length && !stop) {
           changed.slice(0, 2).forEach((o) => pushToast(`Order ${o.id}: ${statusText(o.status)}`));
         }
@@ -575,30 +598,9 @@ export function CartDrawer() {
   const total = subtotal - disc;
   const payAmount = total;
 
-  // Restore orders after another phone / cache-clear (via the same mobile number or Order ID)
-  const runLookupByPhone = async () => {
-    const digits = lookupPhone.replace(/\D/g, '').slice(-10);
-    if (digits.length < 10) { setLookupMsg('Please enter your 10-digit mobile number.'); return; }
-    setLookupBusy(true);
-    setLookupMsg('');
-    try {
-      const { orders: found } = await fetchOrdersByPhone(digits);
-      if (found.length) {
-        setLookupMsg(`✓ ${found.length} order${found.length === 1 ? '' : 's'} found — shown below.`);
-        setTab('orders');
-      } else {
-        setLookupMsg('No order found for this number on this device yet. Check the mobile number used for the order, or try the Order ID.');
-      }
-    } catch {
-      setLookupMsg('Could not search right now — please try again.');
-    } finally {
-      setLookupBusy(false);
-    }
-  };
-
   const runLookupById = async () => {
     const needle = lookupId.trim().toUpperCase();
-    if (!needle) { setLookupMsg('Please enter your Order ID (e.g. RL-2026-1234).'); return; }
+    if (!needle) { setLookupMsg('Please enter the complete Order ID from your order confirmation.'); return; }
     setLookupBusy(true);
     setLookupMsg('');
     try {
@@ -607,7 +609,7 @@ export function CartDrawer() {
         setLookupMsg(`✓ Order ${found.id} found — shown below.`);
         setTab('orders');
       } else {
-        setLookupMsg('Order ID not found on this device. Check the spelling (e.g. RL-2026-1234).');
+        setLookupMsg('Order not found. Enter the complete Order ID from your confirmation. Older orders may only be available on the original device.');
       }
     } catch {
       setLookupMsg('Could not search right now — please try again.');
@@ -643,8 +645,9 @@ export function CartDrawer() {
     return '';
   };
 
-  const rowLabel = (r: { plan: '1day' | 'buy'; size: string; qty: number; addons?: string[] }) => {
-    const base = `Purchase · ${r.size} x${r.qty}`;
+  const rowLabel = (r: { plan: Plan; size: string; qty: number; addons?: string[] }) => {
+    const days = r.plan === '1day' ? 1 : r.plan === '3day' ? 3 : r.plan === '9day' ? 9 : null;
+    const base = `${days ? `${days}-day rental` : 'Purchase'} · ${r.size} x${r.qty}`;
     return r.addons?.length ? `${base} + ${r.addons.join(', ')}` : base;
   };
 
@@ -693,6 +696,12 @@ export function CartDrawer() {
       setErr('Amount is below ₹1 — please contact store on WhatsApp.');
       return;
     }
+    try {
+      setPendingOrderId(makeOrderId());
+    } catch (error) {
+      setErr(error instanceof Error ? error.message : 'Secure order reference could not be generated. Please try again.');
+      return;
+    }
     setStep('qr');
   };
 
@@ -719,6 +728,7 @@ export function CartDrawer() {
     if (!/^\d{12}$/.test(utr.trim())) { setErr('Please enter the 12-digit UTR from your UPI app after payment — it is required.'); return; }
     if (looksFakeUtr(utr.trim())) { setErr('This UTR looks invalid (repeated or sequential digits). Please copy the exact 12-digit UTR from your UPI app.'); return; }
     if (!shot) { setErr('Please attach your payment screenshot — it is required to place the order.'); return; }
+    if (!isSecureOrderId(pendingOrderId)) { setErr('Secure order reference is missing. Return to checkout and try again.'); return; }
     setErr('');
     // One UTR per order only — reuse is blocked instantly (genuine check, fail-open).
     // No limit on order count — every paid order is saved as 'new'; the admin confirms/cancels.
@@ -729,12 +739,7 @@ export function CartDrawer() {
     const amt = total;
     const mode = 'upi-qr-full';
     try {
-      let orderId = makeOrderId();
-      try {
-        const taken = new Set([...getMyOrders().map((o) => o.id), ...getLocalBookings().map((b) => b.order_id)]);
-        let guard = 0;
-        while (taken.has(orderId) && guard++ < 5) orderId = makeOrderId();
-      } catch { /* ignore */ }
+      const orderId = pendingOrderId;
       const ref = utr.trim();
       // Cloud uploads keep only the private storage path; the compressed copy stays local.
       let proof: string | null = shot;
@@ -757,7 +762,9 @@ export function CartDrawer() {
         category: 'cart',
         size: '',
         event_date: null,
-        plan: 'buy',
+        plan: rows.some((r2) => r2.plan !== 'buy')
+          ? (rows.every((r2) => r2.plan === rows[0]?.plan) ? rows[0]?.plan ?? 'mixed' : 'mixed')
+          : 'buy',
         honeypot: company,
         address: address.trim() || null,
         note: rows.map((r2) => r2.single ? `${r2.p.id} SINGLE:${r2.single.name} x${r2.qty}` : `${r2.p.id} ${r2.size} ${r2.plan} x${r2.qty}${r2.addons?.length ? ` +${r2.addons.join('+')}` : ''}`).join(' | ').slice(0, 500),
@@ -787,6 +794,7 @@ export function CartDrawer() {
       setOrder({ id: orderId, paymentId: ref, mode, token: amt, total, deposit, lines: orderLines(), items: rows.map((r) => ({ name: r.single ? r.single.name : r.p.name, detail: r.single ? `${r.p.id} collection item` : rowLabel(r), qty: r.qty, price: rowPrice(r) * r.qty, img: r.single?.img ?? r.p.img, pid: r.p.id })) });
       setStep('done');
       snapOrder(orderId, amt, mode, proof || undefined);
+      setPendingOrderId('');
       clear();
     } catch (e: any) {
       setErr(e?.message || 'Could not confirm order');
@@ -938,13 +946,9 @@ export function CartDrawer() {
                   {/* Order wapas lao — dusra phone / cache clear ke baad */}
                   <div className="bg-white rounded-2xl p-3.5 border border-[#c9a44a]/50">
                     <b className="text-[13px]">Can&apos;t see your order?</b>
-                    <p className="text-[11.5px] text-black/55 mt-0.5">Find it with your order mobile number or Order ID:</p>
+                    <p className="text-[11.5px] text-black/55 mt-0.5">For privacy, use the complete secure Order ID from your confirmation:</p>
                     <div className="flex gap-2 mt-2">
-                      <input value={lookupPhone} onChange={(e) => setLookupPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10-digit mobile" inputMode="numeric" className="flex-1 min-w-0 border border-black/15 rounded-xl px-3 py-2 text-[13px] outline-none focus:border-black" />
-                      <button onClick={runLookupByPhone} disabled={lookupBusy} className="shrink-0 bg-[#c9a44a] text-[#11100e] text-[12.5px] font-bold rounded-xl px-4 py-2 disabled:opacity-50">{lookupBusy ? '…' : 'Find'}</button>
-                    </div>
-                    <div className="flex gap-2 mt-2">
-                      <input value={lookupId} onChange={(e) => setLookupId(e.target.value.toUpperCase())} placeholder="Order ID e.g. RL-2026-1234" className="flex-1 min-w-0 border border-black/15 rounded-xl px-3 py-2 text-[13px] outline-none focus:border-black uppercase" />
+                      <input value={lookupId} onChange={(e) => setLookupId(e.target.value.toUpperCase())} placeholder="Complete secure Order ID" className="flex-1 min-w-0 border border-black/15 rounded-xl px-3 py-2 text-[13px] outline-none focus:border-black uppercase" />
                       <button onClick={runLookupById} disabled={lookupBusy} className="shrink-0 border border-black/15 text-[12.5px] font-bold rounded-xl px-4 py-2 hover:bg-black hover:text-white transition disabled:opacity-50">{lookupBusy ? '…' : 'Get'}</button>
                     </div>
                     {lookupMsg && <p className="text-[12px] mt-2 bg-[#faf7ef] border border-[#c9a44a]/40 rounded-xl px-3 py-2">{lookupMsg}</p>}
@@ -1045,7 +1049,7 @@ export function CartDrawer() {
                           </>
                         ) : (
                           <>
-                            <span className="inline-block text-[10px] font-bold tracking-wide rounded-full px-2 py-0.5 border bg-[#c9a44a] text-[#11100e] border-[#c9a44a]">PURCHASE</span>
+                            <span className={`inline-block text-[10px] font-bold tracking-wide rounded-full px-2 py-0.5 border ${r.plan !== 'buy' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-[#c9a44a] text-[#11100e] border-[#c9a44a]'}`}>{r.plan === 'buy' ? 'PURCHASE' : `${r.plan.slice(0, -3)}-DAY RENTAL`}</span>
                             <b className="text-[13px] leading-tight block mt-1">{r.p.name}</b>
                             <p className="text-[11px] text-black/55">Size {r.size} • x{r.qty}</p>
                           </>

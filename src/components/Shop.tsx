@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Gem, Heart, Search, SearchX, ShoppingBag, SlidersHorizontal, Star, X } from 'lucide-react';
+import { CalendarDays, Gem, Heart, Search, SearchX, ShoppingBag, SlidersHorizontal, Star, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { ALL_SIZES, lookFor, spinFramesFor, type Product } from '../data/products';
+import { ALL_SIZES, lookFor, rentalPlan, rentalPrice, spinFramesFor, type Product, type RentalDays } from '../data/products';
 import type { LiveProduct } from '../lib/ProductsContext';
 import { categoriesEvent, dressInTile, getCategories, isOutfit, itemInTile, matchesOutfitCollection, OUTFIT_COLLECTIONS, type OutfitCollectionId, type ShopCategory } from '../lib/categories';
 import { colorHex, swatchesFor } from '../lib/colors';
@@ -40,12 +40,14 @@ function TileImg({ src, alt }: { src: string; alt: string }) {
 
 function ProductCard({ p, index }: { p: LiveProduct; index: number }) {
   useSiteVersion();
+  const [mode, setMode] = useState<'rent' | 'buy'>('buy');
+  const [days, setDays] = useState<RentalDays>(1);
   const toggleWish = useStore((s) => s.toggleWish);
   const addToCart = useStore((s) => s.addToCart);
   const wishlist = useStore((s) => s.wishlist);
   const setQuickView = useStore((s) => s.setQuickView);
   const wished = wishlist.includes(p.id);
-  const price = p.buy;
+  const price = mode === 'rent' ? rentalPrice(p, days) : p.buy;
   const rank = index < 3 ? `N°0${index + 1}` : null;
   const freeDandiya = lookFor(p).some((a) => a.tag === 'free' && /dandiya/i.test(a.name));
   const frames = spinFramesFor(p);
@@ -54,7 +56,7 @@ function ProductCard({ p, index }: { p: LiveProduct; index: number }) {
   const colors = (p.colors ?? []).slice(0, 3);
 
   return (
-    <div className="product-card luxury-product editorial-story-card group relative" style={{ animationDelay: `${Math.min(index, 7) * 55}ms` }} onClick={() => setQuickView(p.id, 'buy')}>
+    <div className="product-card luxury-product editorial-story-card group relative" style={{ animationDelay: `${Math.min(index, 7) * 55}ms` }} onClick={() => setQuickView(p.id, mode, days)}>
       <div className="relative aspect-[4/5] overflow-hidden bg-[#f3f1e7]">
         <ManagedImage src={p.img} alt={p.name} fit="contain" className="product-card-img w-full h-full transition duration-700" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
@@ -84,22 +86,43 @@ function ProductCard({ p, index }: { p: LiveProduct; index: number }) {
         <p className="product-card-description mt-2 line-clamp-2 text-[11.5px] leading-snug text-[#78806f] sm:text-[12px]">{p.desc}</p>
         {freeDandiya && <p className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-black text-emerald-700">✓ FREE Dandiya</p>}
         <div className="mt-auto pt-3">
+          <div className="mb-2 grid grid-cols-2 gap-1 rounded-2xl border border-[#e8dfcd] bg-[#f8f5ed] p-1" role="group" aria-label={`${p.name} purchase option`}>
+            <button type="button" aria-pressed={mode === 'rent'} onClick={(e) => { e.stopPropagation(); setMode('rent'); }}
+              className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-[11px] font-bold transition-all duration-200 ${mode === 'rent' ? 'bg-gradient-to-br from-[#c9a44a] to-[#e8c66a] text-[#1e1c1a] shadow-[0_3px_10px_-4px_rgba(80,57,15,.55)]' : 'text-[#6d7368] hover:bg-white/70 hover:text-[#22302a]'}`}>
+              <CalendarDays size={13} /> Rent
+            </button>
+            <button type="button" aria-pressed={mode === 'buy'} onClick={(e) => { e.stopPropagation(); setMode('buy'); }}
+              className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-[11px] font-bold transition-all duration-200 ${mode === 'buy' ? 'bg-gradient-to-br from-[#c9a44a] to-[#e8c66a] text-[#1e1c1a] shadow-[0_3px_10px_-4px_rgba(80,57,15,.55)]' : 'text-[#6d7368] hover:bg-white/70 hover:text-[#22302a]'}`}>
+              <ShoppingBag size={13} /> Buy
+            </button>
+          </div>
+          {mode === 'rent' && (
+            <div className="mb-3 grid grid-cols-3 gap-1.5" role="group" aria-label={`${p.name} rental duration`}>
+              {([1, 3, 9] as const).map((option) => (
+                <button key={option} type="button" aria-pressed={days === option}
+                  onClick={(e) => { e.stopPropagation(); setDays(option); }}
+                  className={`rounded-xl border px-1 py-1.5 text-[10px] font-bold transition ${days === option ? 'border-[#b58a46] bg-[#fff9e9] text-[#6e501b] ring-1 ring-[#c9a44a]/35' : 'border-[#e8dfcd] bg-white/70 text-[#79766f] hover:border-[#c9a44a]/60'}`}>
+                  {option} {option === 1 ? 'day' : 'days'}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="mb-2 flex items-end justify-between gap-2">
             <div>
-              <span className="block text-[8px] font-bold uppercase tracking-[0.16em] text-[#8a9184]">Price</span>
+              <span className="block text-[8px] font-bold uppercase tracking-[0.16em] text-[#8a9184]">{mode === 'rent' ? `${days}-day rental` : 'Price'}</span>
               <b className="block font-display text-[19px] leading-none text-[#22302a] tabular-nums sm:text-[21px]">₹{price.toLocaleString('en-IN')}</b>
             </div>
-            <span className="text-[10px] text-[#8a9184]">One-time</span>
+            <span className="text-[10px] text-[#8a9184]">{mode === 'rent' ? `${days} ${days === 1 ? 'day' : 'days'}` : 'One-time'}</span>
           </div>
           <button
             onClick={(e) => {
               e.stopPropagation();
-              if (!soldOut) addToCart(p.id, p.sizes?.[0] || 'M', 'buy');
+              if (!soldOut) addToCart(p.id, p.sizes?.[0] || 'M', mode === 'rent' ? rentalPlan(days) : 'buy');
             }}
             disabled={soldOut}
             className="sf-buy-btn"
           >
-            {soldOut ? 'Stock out' : <><ShoppingBag size={14} /> Add to cart <span className="ml-1 opacity-70">→</span></>}
+            {soldOut ? 'Stock out' : <><ShoppingBag size={14} /> {mode === 'rent' ? `Rent for ${days} ${days === 1 ? 'day' : 'days'}` : 'Buy now'} <span className="ml-1 opacity-70">→</span></>}
           </button>
         </div>
       </div>
