@@ -2,18 +2,16 @@ import AiAssistant from '../components/AiAssistant';
 import Hero from '../components/Hero';
 import Navbar from '../components/Navbar';
 import { CartDrawer, QuickView, Toasts, TrackFloat } from '../components/Overlays';
-import { AnnouncementBar, EditorialStory, Faq, FeatureBanner, Footer, Looks, MobileBar, Process } from '../components/Sections';
+import { Faq, FeatureBanner, Footer, Looks, MobileBar, Process } from '../components/Sections';
 import Shop from '../components/Shop';
 
 export default function Home() {
   return (
     <div className="luxury-storefront min-h-screen">
-      <AnnouncementBar />
       <Navbar />
       <Hero />
       <FeatureBanner />
       <Shop />
-      <EditorialStory />
       <Process />
       <Looks />
       <Faq />

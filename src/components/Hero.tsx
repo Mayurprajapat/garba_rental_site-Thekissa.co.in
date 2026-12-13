@@ -16,6 +16,11 @@ export default function Hero() {
   useSiteVersion();
 
   const hero = getSiteContent().hero;
+  const announcement = getSiteContent().announcement;
+  const promiseMessage = announcement?.msg || '60 MINUTES BETWEEN YOUR WISHLIST AND YOUR WARDROBE.';
+  const promiseMatch = promiseMessage.match(/^(\d+\s+MINUTES)\s*(.*)$/i);
+  const promiseNumber = promiseMatch?.[1]?.toUpperCase() || '60 MINUTES';
+  const promiseCopy = promiseMatch?.[2]?.replace(/^[\s—:.-]+/, '').toUpperCase() || 'BETWEEN YOUR WISHLIST AND YOUR WARDROBE.';
   const heroImgs = hero.imgs?.length ? hero.imgs : DEFAULT_CONTENT.hero.imgs;
   const gallery = [
     heroImgs[0] || DEFAULT_CONTENT.hero.imgs[0],
@@ -67,6 +72,13 @@ export default function Hero() {
             <p className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[.24em] text-[#88847F]">
               <span className="h-px w-8 bg-[#1E1C1A]" /> TheKissa.co · Indore
             </p>
+
+            {announcement?.show && (
+              <div className="luxury-hero-promise" role="note">
+                <span className="luxury-hero-promise-number">{promiseNumber}</span>
+                <span className="luxury-hero-promise-copy">{promiseCopy}</span>
+              </div>
+            )}
 
             <h1 className="editorial-hero-title mt-5 max-w-[680px] font-display text-[clamp(2.8rem,5.8vw,5.8rem)] font-medium leading-[.94] tracking-[-.055em] text-[#1E1C1A]">
               {hero.titleA}
