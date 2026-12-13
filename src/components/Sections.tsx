@@ -135,11 +135,24 @@ export function AnnouncementBar() {
   useSiteVersion();
   const a = getSiteContent().announcement;
   if (!a?.show) return null;
+  const message = a.msg || '60 MINUTES BETWEEN YOUR WISHLIST AND YOUR WARDROBE.';
+  const highlighted = /^60\s+MINUTES\b/i.test(message);
+  const messageParts = highlighted
+    ? message.split(/^60\s+MINUTES\b/i)
+    : [message];
+
   return (
     <div className="sf-announce">
       <div className="container-x flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2 text-center">
         <span className="sf-announce-badge">{a.badge || 'THEKISSA EDIT'}</span>
-        <span className="sf-announce-msg">{a.msg}</span>
+        <span className="sf-announce-msg">
+          {highlighted ? (
+            <>
+              <strong>60 MINUTES</strong>
+              {messageParts[1]}
+            </>
+          ) : message}
+        </span>
         <a href="#shop" className="sf-announce-link">Shop the edit →</a>
       </div>
     </div>
