@@ -273,8 +273,8 @@ export default function Shop() {
       <div className="container-x">
         <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
           <div>
-            <p className="editorial-section-kicker text-[10px] font-medium tracking-wide text-[#88847F] mb-1">{loading ? 'Updating collection&hellip;' : live ? 'In stock · ready to ship' : 'The collection'}</p>
-            <h2 className="editorial-section-title font-display font-medium text-3xl sm:text-[42px] mt-1 tracking-tight">Shop <span>Collection</span></h2>
+            <p className="editorial-section-kicker text-[10px] font-medium tracking-wide text-[#88847F] mb-1">{loading ? 'Updating collection&hellip;' : live ? 'In stock · ready to ship' : 'Explore the edit'}</p>
+            <h2 className="editorial-section-title font-display font-medium text-3xl sm:text-[42px] mt-1 tracking-tight">New Arrivals</h2>
           </div>
         </div>
 
