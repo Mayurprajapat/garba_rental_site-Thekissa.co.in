@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { supabase } from "../../lib/supabase";
+import { useNavigate } from "react-router-dom";
 
 interface Product {
   id: string;
@@ -115,9 +116,10 @@ export default function RentManagement() {
               {products.map((product) => (
                 <div
                   key={product.id}
-                  className={`bg-white rounded-2xl shadow-sm overflow-hidden hover:shadow-lg transition-shadow duration-300 border-t-4 ${
-                    product.rent3 === 0 ? "border-red-500" : "border-indigo-500"
-                  }`}
+                  className={(
+                    "bg-white rounded-2xl shadow-sm overflow-hidden hover:shadow-lg transition-shadow duration-300 border-t-4 " +
+                    (product.rent3 === 0 ? "border-red-500" : "border-indigo-500")
+                  )}
                 >
                   <div className="relative h-48 w-full">
                     <img
