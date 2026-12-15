@@ -146,13 +146,6 @@ export default function RentManagement() {
                     <p className="text-sm text-gray-500">{product.category}</p>
                     <div className="mt-2 flex items-baseline justify-between">
                       <span className="text-lg font-bold text-indigo-600">{product.price}₹</span>
-                      <button
-                        onClick={() => handleRentToggle(product.id, product.rent3)}
-                        className="text-indigo-600 text-sm hover:underline"
-                        aria-label={product.rent3 === 0 ? "Add to rent" : "Remove from rent"}
-                      >
-                        {product.rent3 === 0 ? "Add to Rent" : "Remove from Rent"}
-                      </button>
                     </div>
                   </div>
                 </div>
