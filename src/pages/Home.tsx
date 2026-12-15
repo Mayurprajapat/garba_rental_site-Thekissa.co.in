@@ -36,6 +36,11 @@ export default function Home() {
         <Shop />
         <SizeChart />
         <FeaturedRentSection />
+        <div className="mt-8">
+          <Link to="/rent-customer" className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-500 transition-colors">
+            Rent Dresses
+          </Link>
+        </div>
       </main>
       <Footer />
       <div className="h-24 sm:hidden" />

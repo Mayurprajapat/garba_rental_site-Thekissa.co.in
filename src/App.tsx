@@ -22,6 +22,7 @@ const TryOnPage = lazy(() => import('./pages/TryOn'));
 const WardrobePage = lazy(() => import('./pages/Wardrobe'));
 const LoginPage = lazy(() => import('./pages/Login'));
 const RentPage = lazy(() => import('./pages/Rent'));
+const RentCustomerPage = lazy(() => import('./pages/RentCustomer'));
 
 function PageLoader() {
   return (
@@ -62,6 +63,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/rent" element={<RentPage />} />
+            <Route path="/rent-customer" element={<RentCustomerPage />} />
             {/* Admin only on the secret path — opening /admin shows a 404 */}
             {__VERCEL_ENV__ !== 'preview' && <Route path={`/${ADMIN_PATH}`} element={<Admin />} />}
             <Route path="/d/:code" element={<AgentDeliver />} />
