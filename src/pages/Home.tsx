@@ -8,6 +8,7 @@ import { Footer, MobileBar } from '../components/Sections';
 import Shop from '../components/Shop';
 import SizeChart from '../components/SizeChart';
 import RentSection from '../components/RentSection';
+import FeaturedRentSection from '../components/FeaturedRentSection';
 import { STORE } from '../data/store';
 import { OPEN_ORDERS_EVENT } from '../lib/myOrders';
 
@@ -36,6 +37,7 @@ export default function Home() {
         <Shop />
         <SizeChart />
         <RentSection />
+        <FeaturedRentSection />
       </main>
       <Footer />
       <div className="h-24 sm:hidden" />
