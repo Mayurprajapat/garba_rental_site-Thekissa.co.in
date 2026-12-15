@@ -7,7 +7,6 @@ import { CartDrawer, QuickView, Toasts, TrackFloat } from '../components/Overlay
 import { Footer, MobileBar } from '../components/Sections';
 import Shop from '../components/Shop';
 import SizeChart from '../components/SizeChart';
-import FeaturedRentSection from '../components/FeaturedRentSection';
 import { STORE } from '../data/store';
 import { OPEN_ORDERS_EVENT } from '../lib/myOrders';
 
@@ -35,12 +34,6 @@ export default function Home() {
       <main>
         <Shop />
         <SizeChart />
-        <FeaturedRentSection />
-        <div className="mt-8">
-          <Link to="/rent-customer" className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-md text-sm font-medium hover:bg-indigo-500 transition-colors">
-            Rent Dresses
-          </Link>
-        </div>
       </main>
       <Footer />
       <div className="h-24 sm:hidden" />

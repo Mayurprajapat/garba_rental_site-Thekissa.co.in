@@ -205,6 +205,13 @@ export default function Navbar() {
             className="grid h-8 w-8 place-items-center rounded-full border border-[#E8E8E7] bg-[#FAFAF9] text-[#88847F] transition hover:border-[#1E1C1A] hover:text-[#1E1C1A]" title="Search collection" aria-label="Search collection">
             <Search size={15} className="shrink-0"/>
           </button>
+
+          {/* Rent */} 
+          <button onClick={() => navigate('/rent-customer')} className="grid h-8 w-8 place-items-center rounded-full border border-indigo-600 bg-indigo-100 text-indigo-600 transition hover:border-indigo-500 hover:bg-indigo-50 px-2">
+            <Link to="/rent-customer" className="text-indigo-600 text-xs font-medium">
+              Rent
+            </Link>
+          </button>
         </div>
       </div>
 
