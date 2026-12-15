@@ -23,21 +23,51 @@ function getRentStatus(product: Product) {
   return "For Rent";
 }
 
+// Category mapping: category name -> filter key
+const CATEGORY_FILTERS: Record<string, string> = {
+  "top-wear": "top",
+  "bottom-wear": "bottom",
+  "party-wear": "party",
+};
+
+function matchesCategory(product: Product, filterKey: string): boolean {
+  if (filterKey === "all") return true;
+  const categoryLower = product.category.toLowerCase();
+  if (filterKey === "top") return categoryLower.includes("top") || categoryLower.includes("blouse");
+  if (filterKey === "bottom") return categoryLower.includes("bottom") || categoryLower.includes("skirt") || categoryLower.includes("palazzo");
+  if (filterKey === "party") return categoryLower.includes("party") || categoryLower.includes("festival") || categoryLower.includes("celebration");
+  return true;
+}
+
 export default function FeaturedRentSection({
   products: propsProducts,
 }: FeaturedRentSectionProps) {
   const products = propsProducts || [];
   const [showNewOnly, setShowNewOnly] = useState(true);
+  const [selectedFilter, setSelectedFilter] = useState("all");
+
+  // Available filters: all, top, bottom, party
+  const filterNames: Record<string, string> = {
+    all: "All Available",
+    top: "Top Wear",
+    bottom: "Bottom Wear",
+    party: "Party Wear",
+  };
 
   function getFilteredProducts() {
     const availableProducts = products.filter(
       (p) => p.rent3 === 999
     );
 
+    // Apply category filter
+    let filtered = availableProducts.filter((p) => matchesCategory(p, selectedFilter));
+
+    // Apply new-only filter if needed
     if (showNewOnly) {
-      return availableProducts.filter((p) => p.isNew);
+      filtered = filtered.filter((p) => p.isNew);
     }
-    return availableProducts;
+
+    return filtered;
   }
 
   const filteredProducts = getFilteredProducts();
@@ -57,6 +87,31 @@ export default function FeaturedRentSection({
     return { status, bg, color };
   }
 
+  // Render category filter buttons
+  function renderCategoryFilters() {
+    const filterKeys = ["all", "top", "bottom", "party"];
+    return (
+      <div className="grid grid-cols-4 gap-2 mb-8">
+        {filterKeys.map((key) => {
+          const isSelected = selectedFilter === key;
+          const displayName = filterNames[key];
+          const baseClasses = "px-3 py-1.5 rounded-md text-xs font-medium transition-colors";
+          const textClass = isSelected ? "bg-indigo-600 text-white" : "text-gray-500 hover:bg-gray-100";
+
+          return React.createElement(
+            "button",
+            {
+              key: key,
+              onClick: () => setSelectedFilter(key),
+              className: `${baseClasses} ${textClass}`,
+            },
+            displayName
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
     <section className="py-24 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4">
@@ -69,31 +124,8 @@ export default function FeaturedRentSection({
           </p>
         </div>
 
-        {/* Filter toggle */}
-        <div className="grid grid-cols-2 gap-4 mb-8">
-          <button
-            onClick={() => setShowNewOnly(true)}
-            className={
-              "px-4 py-2 rounded-md text-sm font-medium " +
-              (showNewOnly ? "bg-indigo-600 text-white" : "text-gray-600 hover:bg-gray-100") +
-              " transition-colors " +
-              (!showNewOnly ? "hidden" : "")
-            }
-          >
-            Fresh Collection
-          </button>
-          <button
-            onClick={() => setShowNewOnly(false)}
-            className={
-              "px-4 py-2 rounded-md text-sm font-medium " +
-              (showNewOnly ? "text-gray-600 hover:bg-gray-100" : "bg-indigo-600 text-white") +
-              " transition-colors " +
-              (showNewOnly ? "hidden" : "")
-            }
-          >
-            All Available
-          </button>
-        </div>
+        {/* Category filters */}
+        {renderCategoryFilters()}
 
         {/* Products grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

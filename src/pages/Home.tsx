@@ -7,7 +7,6 @@ import { CartDrawer, QuickView, Toasts, TrackFloat } from '../components/Overlay
 import { Footer, MobileBar } from '../components/Sections';
 import Shop from '../components/Shop';
 import SizeChart from '../components/SizeChart';
-import RentSection from '../components/RentSection';
 import FeaturedRentSection from '../components/FeaturedRentSection';
 import { STORE } from '../data/store';
 import { OPEN_ORDERS_EVENT } from '../lib/myOrders';
@@ -36,7 +35,6 @@ export default function Home() {
       <main>
         <Shop />
         <SizeChart />
-        <RentSection />
         <FeaturedRentSection />
       </main>
       <Footer />
