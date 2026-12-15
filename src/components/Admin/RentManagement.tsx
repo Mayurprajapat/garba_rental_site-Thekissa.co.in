@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { supabase } from "@/lib/supabase";
-import { useNavigate } from "react-router-dom";
+import { supabase } from "../../lib/supabase";
 
 interface Product {
   id: string;
@@ -18,33 +17,45 @@ interface Product {
 export default function RentManagement() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchProducts() {
+      if (!supabase) {
+        setErrorMessage("Supabase is not configured.");
+        setLoading(false);
+        return;
+      }
+
       const { data, error } = await supabase
         .from("products")
         .select("*")
         .order("name", { ascending: true });
 
       if (error) {
-        console.error("Error fetching products:", error);
+        setErrorMessage(error.message);
+        setLoading(false);
         return;
       }
       setProducts(data as Product[]);
       setLoading(false);
     }
     fetchProducts();
-  }, [navigate]);
+  }, []);
 
   const handleRentToggle = async (productId: string, currentRent3: number) => {
+    if (!supabase) {
+      setErrorMessage("Supabase is not configured.");
+      return;
+    }
+
     const { error } = await supabase
       .from("products")
       .update({ rent3: currentRent3 === 0 ? 999 : 0 }) // 0 means not for rent, 999 means available for rent
       .eq("id", productId);
 
     if (error) {
-      console.error("Error updating rent status:", error);
+      setErrorMessage(error.message);
       return;
     }
 
@@ -54,8 +65,11 @@ export default function RentManagement() {
       .select("*")
       .order("name", { ascending: true });
 
-    if (refreshError) console.error(refreshError);
-    else setProducts(updatedProducts as Product[]);
+    if (refreshError) setErrorMessage(refreshError.message);
+    else {
+      setProducts(updatedProducts as Product[]);
+      setErrorMessage(null);
+    }
   };
 
   if (loading) {
@@ -85,6 +99,10 @@ export default function RentManagement() {
       <main className="max-w-7xl mx-auto p-4">
         {loading ? (
           <div className="min-h-screen flex items-center justify-center">Loading products...</div>
+        ) : errorMessage ? (
+          <div className="min-h-screen flex items-center justify-center">
+            <p role="alert" className="text-red-600">{errorMessage}</p>
+          </div>
         ) : products.length === 0 ? (
           <div className="min-h-screen flex items-center justify-center">
             <p className="text-gray-500">No products found.</p>
@@ -97,16 +115,16 @@ export default function RentManagement() {
               {products.map((product) => (
                 <div
                   key={product.id}
-                  className="bg-white rounded-2xl shadow-sm overflow-hidden hover:shadow-lg transition-shadow duration-300 border-t-4 ${
+                  className={`bg-white rounded-2xl shadow-sm overflow-hidden hover:shadow-lg transition-shadow duration-300 border-t-4 ${
                     product.rent3 === 0 ? "border-red-500" : "border-indigo-500"
-                  }"
+                  }`}
                 >
                   <div className="relative h-48 w-full">
                     <img
                       src={product.img}
                       alt={product.name}
                       className="w-full h-full object-cover"
-                    )
+                    />
                     {product.rent3 === 0 ? (
                       <span
                         className="absolute top-3 left-3 bg-red-500 text-white text-xs rounded px-2 py-1"

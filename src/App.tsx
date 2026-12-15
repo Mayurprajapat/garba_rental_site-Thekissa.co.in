@@ -21,6 +21,7 @@ const TrackPage = lazy(() => import('./pages/Legal').then((m) => ({ default: m.T
 const TryOnPage = lazy(() => import('./pages/TryOn'));
 const WardrobePage = lazy(() => import('./pages/Wardrobe'));
 const LoginPage = lazy(() => import('./pages/Login'));
+const RentPage = lazy(() => import('./pages/Rent'));
 
 function PageLoader() {
   return (
@@ -59,6 +60,7 @@ export default function App() {
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/login" element={<LoginPage />} />
             <Route path="/rent" element={<RentPage />} />
             {/* Admin only on the secret path — opening /admin shows a 404 */}
             {__VERCEL_ENV__ !== 'preview' && <Route path={`/${ADMIN_PATH}`} element={<Admin />} />}
