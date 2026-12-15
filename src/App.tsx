@@ -59,7 +59,7 @@ export default function App() {
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/login" element={<LoginPage />} />
+            <Route path="/rent" element={<RentPage />} />
             {/* Admin only on the secret path — opening /admin shows a 404 */}
             {__VERCEL_ENV__ !== 'preview' && <Route path={`/${ADMIN_PATH}`} element={<Admin />} />}
             <Route path="/d/:code" element={<AgentDeliver />} />
