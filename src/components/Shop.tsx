@@ -86,17 +86,7 @@ function ProductCard({ p, index }: { p: LiveProduct; index: number }) {
         <p className="product-card-description mt-2 line-clamp-2 text-[11.5px] leading-snug text-[#78806f] sm:text-[12px]">{p.desc}</p>
         {freeDandiya && <p className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-black text-emerald-700">✓ FREE Dandiya</p>}
         <div className="mt-auto pt-3">
-          <div className="mb-2 grid grid-cols-2 gap-1 rounded-2xl border border-[#e8dfcd] bg-[#f8f5ed] p-1" role="group" aria-label={`${p.name} purchase option`}>
-            <button type="button" aria-pressed={mode === 'rent'} onClick={(e) => { e.stopPropagation(); setMode('rent'); }}
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-[11px] font-bold transition-all duration-200 ${mode === 'rent' ? 'bg-gradient-to-br from-[#c9a44a] to-[#e8c66a] text-[#1e1c1a] shadow-[0_3px_10px_-4px_rgba(80,57,15,.55)]' : 'text-[#6d7368] hover:bg-white/70 hover:text-[#22302a]'}`}>
-              <CalendarDays size={13} /> Rent
-            </button>
-            <button type="button" aria-pressed={mode === 'buy'} onClick={(e) => { e.stopPropagation(); setMode('buy'); }}
-              className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-[11px] font-bold transition-all duration-200 ${mode === 'buy' ? 'bg-gradient-to-br from-[#c9a44a] to-[#e8c66a] text-[#1e1c1a] shadow-[0_3px_10px_-4px_rgba(80,57,15,.55)]' : 'text-[#6d7368] hover:bg-white/70 hover:text-[#22302a]'}`}>
-              <ShoppingBag size={13} /> Buy
-            </button>
-          </div>
-          {mode === 'rent' && (
+            {mode === 'rent' && (
             <div className="mb-3 grid grid-cols-3 gap-1.5" role="group" aria-label={`${p.name} rental duration`}>
               {([1, 3, 9] as const).map((option) => (
                 <button key={option} type="button" aria-pressed={days === option}
