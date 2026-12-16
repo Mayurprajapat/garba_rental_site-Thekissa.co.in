@@ -5,34 +5,16 @@ import ProductCard from "./ProductCard";
 
 type Category = "men" | "women";
 
-const mockProducts: Array<{
-  id: string;
-  name: string;
-  price: number;
-  color: string;
-  image: string;
-}> = [
-  {
-    id: "1",
-    name: "Men's Formal Shirt",
-    price: 59,
-    color: "#e53935",
-    image: "https://placehold.co/400x600/fff/1e40af?text=Shirt",
-  },
-  {
-    id: "2",
-    name: "Women's Summer Dress",
-    price: 89,
-    color: "#81d4fa",
-    image: "https://placehold.co/400x600/fff/81d4fa?text=Dress",
-  },
-  // Add more mock products as needed
-];
+export interface ProductGridProps {
+  category: Category;
+  priceRange: { min: number; max: number };
+  products: any[];
+}
 
-export default function ProductGrid({ category, priceRange }: { category: Category; priceRange: { min: number; max: number } }) {
-  const filtered = mockProducts.filter((p) => {
-    const priceOk = p.price >= priceRange.min && p.price <= priceRange.max;
-    const catOk = category === "men" ? p.id.startsWith("1") || p.id.startsWith("3") : p.id.startsWith("2") || p.id.startsWith("4");
+export default function ProductGrid({ category, priceRange, products }: ProductGridProps) {
+  const filtered = products.filter((p) => {
+    const priceOk = (p.rent1 ?? p.price ?? 0) >= priceRange.min && (p.rent1 ?? p.price ?? 0) <= priceRange.max;
+    const catOk = category === "men" ? (p.category ?? '').toLowerCase().startsWith("men") : (p.category ?? '').toLowerCase().startsWith("women");
     return catOk && priceOk;
   });
 
