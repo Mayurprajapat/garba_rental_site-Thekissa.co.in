@@ -4,5 +4,113 @@
 
 /* Custom global styles */
 body {
-  @apply antialiased bg-gray-50 text-gray-900;
+  @apply antialiased bg-noir text-off font-sans overflow-x-hidden;
+}
+
+html {
+  @apply scroll-behavior-smooth;
+}
+
+/* Text opacity utilities */
+.text-off {
+  color: #f5f5f0;
+}
+
+.text-off-80 {
+  color: rgba(245, 245, 240, 0.8);
+}
+
+.text-off-70 {
+  color: rgba(245, 245, 240, 0.7);
+}
+
+.text-off-65 {
+  color: rgba(245, 245, 240, 0.65);
+}
+
+.text-off-60 {
+  color: rgba(245, 245, 240, 0.6);
+}
+
+.text-off-55 {
+  color: rgba(245, 245, 240, 0.55);
+}
+
+.text-off-50 {
+  color: rgba(245, 245, 240, 0.5);
+}
+
+.text-off-45 {
+  color: rgba(245, 245, 240, 0.45);
+}
+
+.text-off-40 {
+  color: rgba(245, 245, 240, 0.4);
+}
+
+.text-off-35 {
+  color: rgba(245, 245, 240, 0.35);
+}
+
+.text-off-30 {
+  color: rgba(245, 245, 240, 0.3);
+}
+
+/* Custom border utilities */
+.border-white-10 {
+  border-color: rgba(245, 245, 240, 0.1);
+}
+
+.border-white-15 {
+  border-color: rgba(245, 245, 240, 0.15);
+}
+
+.border-white-20 {
+  border-color: rgba(245, 245, 240, 0.2);
+}
+
+/* Pill button custom */
+.pill-button {
+  @apply bg-lime text-noir rounded-full px-4 py-2 font-medium transition-all hover:translate-y-[-2px] hover:shadow-lg;
+}
+
+/* Accent text */
+.text-lime {
+  color: #c4ff00;
+}
+
+/* Marquee separator */
+.marquee-separator {
+  color: #c4ff00;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  font-size: 0.75rem;
+}
+
+/* Work card arrow */
+.work-card-arrow {
+  @apply bg-lime text-noir rounded-full w-8 h-8 flex items-center justify-center;
+}
+
+/* Hover services row */
+.hover-services-row {
+  @apply transition-all duration-300;
+}
+
+/* Grain overlay */
+.grain::before {
+  content: "";
+  @apply absolute inset-0 pointer-events-none opacity-04;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 256 256'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E") 0 0;
+  pointer-events: none;
+}
+
+/* Hero radial glow */
+.hero-glow {
+  @apply absolute -right-40 top-10 h-[480px] w-[480px] rounded-full bg-lime/10 blur-[120px];
+}
+
+/* Selection */
+::selection {
+  @apply bg-lime text-noir;
 }

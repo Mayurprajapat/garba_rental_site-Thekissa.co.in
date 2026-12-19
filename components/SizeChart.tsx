@@ -1,12 +1,3 @@
-"use client";
-
-type SizeChart = {
-  label: string;
-  cm: string;
-  inches: string;
-  available: boolean;
-};
-
 const sizeChartData: SizeChart[] = [
   { label: "S", cm: "80", inches: "31", available: true },
   { label: "M", cm: "85", inches: "33", available: true },
@@ -17,8 +8,8 @@ const sizeChartData: SizeChart[] = [
 
 export default function SizeChartComponent() {
   return (
-    <div className="bg-white rounded-2xl shadow-lg max-w-md mx-auto">
-      <h3 className="text-xl font-bold text-gray-900 text-center pb-4 border-b border-gray-200">
+    <div className="bg-slate2 rounded-2xl border-white-10 p-8 max-w-md mx-auto">
+      <h3 className="text-xl font-bold text-noir text-center pb-4 border-b border-white-15">
         Size Guide (cm & inches)
       </h3>
       <div className="grid grid-cols-2 gap-2 px-4 py-4">
@@ -26,7 +17,7 @@ export default function SizeChartComponent() {
           <div
             key={size.label}
             className={`border rounded px-3 py-2 text-center ${
-              size.available ? "bg-primary/10 text-primary" : "bg-gray-100 text-gray-400"
+              size.available ? "bg-lime text-noir" : "bg-off/10 text-off/60"
             }`}
           >
             <span className="font-medium">{size.label}</span>
@@ -38,7 +29,7 @@ export default function SizeChartComponent() {
           </div>
         ))}
       </div>
-      <div className="mt-4 text-center text-sm text-gray-500">
+      <div className="mt-4 text-center text-off/60">
         <p>Measurements taken while garment is laid flat</p>
         <p>1-2 cm tolerance possible</p>
       </div>

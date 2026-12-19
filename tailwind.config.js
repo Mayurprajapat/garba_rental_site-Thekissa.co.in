@@ -12,15 +12,13 @@ module.exports = {
         slate2: "#1c1c1c",
         off: "#f5f5f0",
         lime: "#c4ff00",
-        primary: "#c4ff00",
-        secondary: "#0c0c0c",
-        glass: "#141414",
-        text: "#f5f5f0",
+        // Text opacity utilities will be generated via CSS
+        // but we keep the base colors
       },
       fontFamily: {
-        sans: ["'Poppins'", "sans-serif"],
-        serif: ["'Archivo'", "sans-serif"],
+        sans: ["'Inter'", "sans-serif"],
         display: ["'Anton'", "Impact", "sans-serif"],
+        serif: ["'Archivo'", "sans-serif"],
       },
       spacing: {
         11: "2.75rem",

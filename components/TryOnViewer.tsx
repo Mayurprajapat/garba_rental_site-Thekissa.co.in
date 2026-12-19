@@ -10,51 +10,42 @@ export default function TryOnViewer() {
   const chooseClothing = (type: "top" | "bottom" | "outerwear") => setClothing(type);
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
-      <h2 className="text-2xl font-bold mb-4">3D Try‑On Studio</h2>
+    <div className="bg-slate2 rounded-2xl border-white-10 p-8 max-w-2xl mx-auto">
+      <h2 className="text-2xl font-display font-none text-lire mb-4">3D Try‑On Studio</h2>
 
       <div className="flex items-center justify-between mb-4">
         <button
           onClick={toggleGender}
-          className="bg-gray-200 hover:bg-gray-300 text-gray-800 py-1 px-3 rounded"
+          className={`bg-lime text-noir rounded-full px-4 py-2 font-medium transition-colors hover:bg-noir hover:text-lime ${gender === "men" ? "border" : "border-transparent"}`}
         >
           {gender === "men" ? "Men" : "Women"}
         </button>
 
-        <span className="text-sm">Showing: {clothing}</span>
+        <span className="text-off-70 text-sm">Showing: {clothing}</span>
       </div>
 
-      <model-viewer
-        src="https://cdn.jsdelivr.net/gh/google/model-viewer/samples/33-skateboard.glb"
-        alt="3D Model"
-        camera-controls
-        auto-rotate
-        ar
-        className="w-full h-96 border rounded"
-      />
-
-      <div className="flex gap-2 mt-4">
+      <div className="my-6">
         <button
           onClick={() => chooseClothing("top")}
           className={`px-4 py-2 rounded ${
-            clothing === "top" ? "bg-primary" : "bg-gray-200"
-          } text-white`}
+            clothing === "top" ? "bg-lime text-noir" : "bg-noir text-lime border-lime"
+          } transition-colors hover:bg-lime/80`}
         >
           Top
         </button>
         <button
           onClick={() => chooseClothing("bottom")}
           className={`px-4 py-2 rounded ${
-            clothing === "bottom" ? "bg-primary" : "bg-gray-200"
-          } text-white`}
+            clothing === "bottom" ? "bg-lime text-noir" : "bg-noir text-lime border-lime"
+          } transition-colors hover:bg-lime/80`}
         >
           Bottom
         </button>
         <button
           onClick={() => chooseClothing("outerwear")}
           className={`px-4 py-2 rounded ${
-            clothing === "outerwear" ? "bg-primary" : "bg-gray-200"
-          } text-white`}
+            clothing === "outerwear" ? "bg-lime text-noir" : "bg-noir text-lime border-lime"
+          } transition-colors hover:bg-lime/80`}
         >
           Outerwear
         </button>

@@ -6,43 +6,28 @@ export default function FilterBar({ priceRange, onPriceChange }: {
   priceRange: { min: number; max: number };
   onPriceChange: (newRange: { min: number; max: number }) => void;
 }) {
-  const colors = ["#e53935", "#81d4fa", "#43a047", "#ff7043", "#9c27b0"];
-
   return (
-    <div className="bg-white shadow rounded-lg p-4 mb-6">
+    <div className="bg-slate2 rounded-2xl border-white-15 p-4 mb-8">
       <div className="flex justify-between items-center mb-4">
-        <span className="text-sm font-medium">Price</span>
-        <div className="flex items-center space-x-2">
-          <input
-            type="number"
-            placeholder="Min"
-            value={priceRange.min}
-            onChange={(e) => onPriceChange({ min: Number(e.target.value), max: priceRange.max })}
-            className="border rounded p-1 focus:outline-none"
-          />
-          <span>to</span>
-          <input
-            type="number"
-            placeholder="Max"
-            value={priceRange.max}
-            onChange={(e) => onPriceChange({ min: priceRange.min, max: Number(e.target.value) })}
-            className="border rounded p-1 focus:outline-none"
-          />
-        </div>
+        <span className="text-off-70 text-sm font-medium">Price</span>
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-4">
-        {colors.map((c) => (
-          <button
-            key={c}
-            onClick={() => onPriceChange((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]))}
-            className={`h-8 w-8 rounded-full border-2 ${
-              colors.includes(c) ? "border-primary" : "border-transparent"
-            }`}
-            style={{ backgroundColor: c }}
-            title={colors.includes(c) ? "Selected" : "Select"}
-          />
-        ))}
+      <div className="flex flex-wrap gap-3 mb-4">
+        <button
+          onClick={() => onPriceChange((prev) => prev.filter((x) => x !== "#c4ff00"))}
+          className={`h-8 w-8 rounded-full pill-button flex items-center justify-center text-noir hover:bg-noir/80 transition-colors">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="M21 21l-4.3-4.3" />
+            </svg>
+          </button>
+        </button>
       </div>
     </div>
   );

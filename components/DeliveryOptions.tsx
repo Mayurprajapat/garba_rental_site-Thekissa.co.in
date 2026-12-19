@@ -32,11 +32,11 @@ export default function DeliveryOptions({ onSelect }: { onSelect: (opt: Delivery
   };
 
   return (
-    <div className="bg-white rounded-xl shadow p-6 space-y-4">
-      <h2 className="text-xl font-semibold">Delivery Options</h2>
+    <div className="bg-slate2 rounded-2xl border-white-10 p-6 space-y-6">
+      <h2 className="text-xl font-semibold text-noir">Delivery Options</h2>
 
       {/* Express */}
-      <div className="border rounded p-4">
+      <div className="border-lime border-white-15 rounded p-4">
         <p className="flex items-center">
           <span className="mr-2">Pincode:</span>
           <input
@@ -44,38 +44,38 @@ export default function DeliveryOptions({ onSelect }: { onSelect: (opt: Delivery
             value={pincode}
             onChange={(e) => setPincode(e.target.value)}
             placeholder="Enter pincode"
-            className="ml-2 border rounded p-1 focus:ring-primary"
+            className="ml-2 rounded p-1 focus:outline-lime focus:border-lime"
           />
         </p>
-        <p className="mt-2 text-sm text-gray-600">
+        <p className="mt-2 text-off-70 text-sm">
           {expressAvailable ? (
-            <span className="text-green-600">Available</span>
+            <span className="text-lime">Available</span>
           ) : (
-            <span className="text-red-600">Not available</span>
+            <span className="text-off/60">Not available</span>
           )}
         </p>
         <button
           onClick={handleExpress}
-          className="mt-3 w-full bg-primary text-white py-2 rounded hover:bg-primary/90 disabled:opacity-50"
+          className="mt-3 w-full bg-lime text-noir rounded-py-2 font-medium transition-colors hover:bg-noir hover:text-lime"
         >
           Use 60‑Minute Express
         </button>
       </div>
 
       {/* Scheduled */}
-      <div className="border rounded p-4">
+      <div className="border-lime border-white-15 rounded p-4">
         <button
           onClick={handleScheduled}
-          className="w-full bg-gray-200 text-gray-800 py-2 rounded hover:bg-gray-300 disabled:opacity-50"
+          className="w-full bg-noir text-lime rounded-py-2 font-medium transition-colors hover:bg-lime hover:text-noir"
         >
           Scheduled Delivery
         </button>
         {scheduledDate && (
           <>
-            <p className="mt-2 text-sm">
+            <p className="mt-2 text-off-70 text-sm">
               Date: {scheduledDate.toLocaleDateString()} {scheduledDate.toLocaleTimeString()}
             </p>
-            <p className="mt-1 text-sm">
+            <p className="mt-1 text-off-70 text-sm">
               Time: {scheduledTime}
             </p>
           </>
