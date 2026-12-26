@@ -129,7 +129,7 @@ export default function Navbar() {
 
   return (
     <>
-    <header ref={headerRef} className="header luxury-header editorial-header sticky top-0 z-40 transition-all duration-300 bg-white px-4 sm:px-8 lg:px-20 pt-2 sm:pt-0 pb-2 md:pb-0 border-b border-[#e8e8e7]">
+    <header ref={headerRef} className="header luxury-header editorial-header sticky top-0 z-40 transition-all duration-300 bg-noir text-lime-500 px-4 sm:px-8 lg:px-20 pt-2 sm:pt-0 pb-2 md:pb-0 border-b border-[--bg]">
       <div className="flex justify-between items-center w-full min-h-[40px]">
         <div className="relative flex items-center">
           <div data-discover="true" className="flex w-auto md:w-auto md:justify-start mx-auto justify-center">
@@ -162,7 +162,7 @@ export default function Navbar() {
         {/* Desktop navigation */}
         <nav className="navbar-nav hidden md:flex items-center gap-7 lg:gap-8">
           {links.map((l) => (
-            <button key={l.id} type="button" onClick={() => pickCollection(l.id)} className="text-[12px] font-medium text-[#1E1C1A] transition hover:text-[#C6512C]" data-discover="true">
+            <button key={l.id} type="button" onClick={() => pickCollection(l.id)} className="text-[12px] font-medium text-lime-100 transition hover:text-lime-400" data-discover={true}>
               {l.label}
             </button>
           ))}
@@ -175,21 +175,21 @@ export default function Navbar() {
             onClick={toggleWishlist} 
             title={wishOnly ? 'Show all styles' : 'Show wishlist only'} 
             aria-label="Wishlist"
-            className={`relative grid h-8 w-8 place-items-center rounded-full border transition ${wishOnly ? 'border-[#1E1C1A] bg-[#1E1C1A] text-[#FFFFFF]' : 'border-[#E8E8E7] bg-[#FAFAF9] text-[#88847F] hover:border-[#1E1C1A]'}`}
+            className={`relative grid h-8 w-8 place-items-center rounded-full border transition ${wishOnly ? 'border-lime-500 bg-lime-500 text-noir' : 'border-noir bg-noir text-lime-100 hover:border-lime-400'}`}  
           >
             <Heart size={16} className={wishOnly ? 'fill-[#FFFFFF] text-[#FFFFFF]' : wishlist.length ? 'fill-[#88847F] text-[#88847F]' : 'text-[#6f7a6e]'}/>
             {wishlist.length > 0 && <span className={`absolute -top-1 -right-1 text-[8px] font-bold min-w-5 h-5 px-1 grid place-items-center rounded-full ${wishOnly ? 'bg-[#FFFFFF] text-[#88847F]' : 'bg-[#1E1C1A] text-[#FFFFFF]'}`}>{wishlist.length}</span>}
           </button>
 
           {/* Cart */}
-          <button onClick={() => setCartOpen(true)} aria-label={`Cart (${count})`} className="relative flex h-9 items-center gap-2 rounded-full border border-[#E8E8E7] bg-[#FAFAF9] px-2.5 text-[12px] font-bold text-[#1E1C1A] transition hover:border-[#1E1C1A] sm:px-3">
+          <button onClick={() => setCartOpen(true)} aria-label={`Cart (${count})`} className="relative flex h-9 items-center gap-2 rounded-full border border-noir bg-noir px-2.5 text-lime-100 font-bold text-[12px] transition hover:border-lime-400 sm:px-3">
             <ShoppingBasket size={16} className="shrink-0"/>
             <span className="hidden sm:inline">Cart</span>
             <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#1E1C1A] px-1 text-[9px] font-bold leading-none text-[#FFFFFF]">{count}</span>
           </button>
 
           {/* Login/Sign in */}
-          <button onClick={() => setAuthOpen(true)} className="hidden h-8 items-center justify-center gap-1.5 rounded-full border border-[#E8E8E7] bg-[#FAFAF9] px-3 text-[12px] font-medium text-[#1E1C1A] transition hover:border-[#1E1C1A] sm:flex">
+          <button onClick={() => setAuthOpen(true)} className="hidden h-8 items-center justify-center gap-1.5 rounded-full border border-noir bg-noir px-3 text-lime-100 font-medium transition hover:border-lime-400 sm:flex">
             <UserRound size={14} className="shrink-0"/>
             {user ? 'Account' : 'Sign in'}
           </button>
@@ -202,13 +202,13 @@ export default function Navbar() {
 
           {/* Search */}
           <button onClick={openSearch} type="button"
-            className="grid h-8 w-8 place-items-center rounded-full border border-[#E8E8E7] bg-[#FAFAF9] text-[#88847F] transition hover:border-[#1E1C1A] hover:text-[#1E1C1A]" title="Search collection" aria-label="Search collection">
+            className="grid h-8 w-8 place-items-center rounded-full border border-noir bg-noir text-lime-100 transition hover:border-lime-400 hover:text-lime-400" title="Search collection" aria-label="Search collection">
             <Search size={15} className="shrink-0"/>
           </button>
 
           {/* Rent */} 
-          <button onClick={() => navigate('/rent-customer')} className="grid h-8 w-8 place-items-center rounded-full border border-indigo-600 bg-indigo-100 text-indigo-600 transition hover:border-indigo-500 hover:bg-indigo-50 px-2">
-            <Link to="/rent-customer" className="text-indigo-600 text-xs font-medium">
+          <button onClick={() => navigate('/rent-customer')} className="grid h-8 w-8 place-items-center rounded-full border border-lime-500 bg-lime-500 text-noir transition hover:border-lime-400 hover:bg-lime-400 px-2">
+            <Link to="/rent-customer" className="text-noir text-xs font-medium">
               Rent
             </Link>
           </button>

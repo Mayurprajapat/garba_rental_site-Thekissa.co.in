@@ -42,7 +42,7 @@ export function FeatureBanner() {
   const icons = [Sparkles, ShieldCheck, Navigation];
   const items = getSiteContent().features.map((t, i) => ({ icon: icons[i % icons.length], t }));
   return (
-    <div className="retail-feature-banner editorial-feature-strip border-b border-[#E8E8E7]/25 bg-[#FAFAF9]">
+    <div className="retail-feature-banner editorial-feature-strip border-b border-noir/25 bg-noir">
       <div className="container-x grid grid-cols-2 divide-x divide-[#E8E8E7]/20 py-4 lg:grid-cols-4">
         {items.map((it) => (
           <span key={it.t} className="flex items-center justify-center gap-2.5 px-2 py-2 text-[11px] font-semibold leading-snug text-[#e2d5b6] sm:text-[12px]">
@@ -163,7 +163,7 @@ export function Process() {
   useSiteVersion();
   const proc = getSiteContent().process;
   return (
-    <section id="process" className="editorial-process bg-[#FAFAF9] border-y border-[#E8E8E7]/20">
+    <section id="process" className="editorial-process bg-noir border-y border-noir/20">
       <div className="container-x py-5">
       <div className="flex flex-col sm:flex-row sm:items-end gap-1 sm:gap-4">
         <h2 className="editorial-section-title premium-heading font-display font-black text-lg sm:text-xl">{proc.title}</h2>
@@ -246,7 +246,7 @@ export function Faq() {
   useSiteVersion();
   const faqs = getSiteContent().faqs;
   return (
-    <section id="faq" className="editorial-faq bg-[#FAFAF9] border-y border-[#E8E8E7]/20">
+    <section id="faq" className="editorial-faq bg-noir border-y border-noir/20">
       <div className="max-w-3xl mx-auto px-4 py-5">
       <h2 className="editorial-section-title premium-heading font-display font-black text-lg sm:text-xl text-center">Frequently asked questions</h2>
       <div className="mt-3 space-y-2">
@@ -270,10 +270,10 @@ export function Faq() {
 
 export function MobileBar() {
   return (
-    <div className="editorial-mobile-bar sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FAFAF9]/95 backdrop-blur border-t border-[#E8E8E7]/35 px-4 pt-2.5" style={{ paddingBottom: 'calc(0.65rem + env(safe-area-inset-bottom))' }}>
+    <div className="editorial-mobile-bar sm:hidden fixed bottom-0 inset-x-0 z-40 bg-noir/95 backdrop-blur border-t border-lime-500/35 px-4 pt-2.5" style={{ paddingBottom: 'calc(0.65rem + env(safe-area-inset-bottom))' }}>
       <div className="grid grid-cols-2 gap-2.5">
-        <a href="#shop" className="bg-[#c9a44a] text-[#11100e] text-center font-semibold text-[13.5px] rounded-full py-3">Shop collection</a>
-        <a href={waLink('Hi TheKissa.co! I need help choosing a product.')} target="_blank" className="bg-[#25d366] text-white text-center font-semibold text-[13.5px] rounded-full py-3">WhatsApp us</a>
+        <a href="#shop" className="bg-lime-500 text-noir text-center font-semibold text-[13.5px] rounded-full py-3">Shop collection</a>
+        <a href={waLink('Hi TheKissa.co! I need help choosing a product.')} target="_blank" className="bg-lime-400 text-noir text-center font-semibold text-[13.5px] rounded-full py-3">WhatsApp us</a>
       </div>
     </div>
   );
@@ -283,7 +283,7 @@ export function Footer() {
   useSiteVersion();
   const foot = getSiteContent().footer;
   return (
-    <footer id="contact" className="sf-footer relative overflow-hidden">
+    <footer id="contact" className="sf-footer relative overflow-hidden bg-noir">
       <div className="sf-footer-cta">
         <div className="container-x flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between md:py-12">
           <div className="max-w-xl">
@@ -298,7 +298,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="container-x grid grid-cols-2 gap-x-6 gap-y-9 py-12 text-sm lg:grid-cols-4">
+      <div className="container-x grid grid-cols-2 gap-x-6 gap-y-9 py-12 text-sm lg:grid-cols-4 bg-noir">
         <div className="col-span-2 lg:col-span-1">
           <div className="flex items-center gap-2.5">
             <Logo className="w-11 h-11" />
@@ -346,14 +346,14 @@ export function Footer() {
 
       <div className="sf-footer-bottom">
         <div className="container-x flex flex-col gap-3 py-5 text-[11.5px] sm:flex-row sm:items-center">
-          <p>© 2026 TheKissa.co. All rights reserved.</p>
+          <p style={{ color: 'text-lime-100' }}>© 2026 TheKissa.co. All rights reserved.</p>
           <div className="flex flex-wrap gap-x-4 gap-y-1 sm:ml-auto sm:pr-32 lg:pr-36">
             <a href="/terms">Terms &amp; Conditions</a>
             <a href="/privacy">Privacy Policy</a>
             <a href="/refunds">Refunds &amp; Cancellation</a>
           </div>
         </div>
-        <p className="sf-footer-credit">{foot.credit || 'Built by Mayur (TEXOWEB.SOLUTIONS)'}</p>
+        <p className="sf-footer-credit text-lime-100">{foot.credit || 'Built by Mayur (TEXOWEB.SOLUTIONS)'}</p>
       </div>
     </footer>
   );
