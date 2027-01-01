@@ -51,8 +51,8 @@ export function RevenueCard({ bookings }: { bookings: ChartBooking[] }) {
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full mt-3" role="img" aria-label="Revenue last 14 days">
           <defs>
             <linearGradient id="revBar" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#8e1a4f" />
-              <stop offset="100%" stopColor="#e8c66a" />
+              <stop offset="0%" stopColor="#e5341f" />
+              <stop offset="100%" stopColor="#0a0a0a" />
             </linearGradient>
           </defs>
           {[0.25, 0.5, 0.75, 1].map((f) => {
@@ -81,12 +81,12 @@ export function RevenueCard({ bookings }: { bookings: ChartBooking[] }) {
 }
 
 const STATUS_META: { key: string; label: string; color: string }[] = [
-  { key: 'new', label: 'New', color: '#d97706' },
-  { key: 'confirmed', label: 'Confirmed', color: '#2563eb' },
-  { key: 'onway', label: 'On the way', color: '#ea580c' },
-  { key: 'delivered', label: 'Delivered', color: '#7c3aed' },
-  { key: 'returned', label: 'Returned', color: '#059669' },
-  { key: 'cancelled', label: 'Cancelled', color: '#e11d48' },
+  { key: 'new', label: 'New', color: '#e5341f' },
+  { key: 'confirmed', label: 'Confirmed', color: '#0a0a0a' },
+  { key: 'onway', label: 'On the way', color: '#66625b' },
+  { key: 'delivered', label: 'Delivered', color: '#e7e3d8' },
+  { key: 'returned', label: 'Returned', color: '#393833' },
+  { key: 'cancelled', label: 'Cancelled', color: '#e5341f' },
 ];
 
 /** Bookings share by status */
@@ -169,7 +169,7 @@ export function TopProductsCard({ bookings }: { bookings: ChartBooking[] }) {
                 <b className="ml-auto shrink-0">×{n}</b>
               </div>
               <div className="h-2 rounded-full bg-black/[.06] mt-1 overflow-hidden">
-                <div className="h-full rounded-full bg-gradient-to-r from-[#8e1a4f] to-[#e8c66a]" style={{ width: `${Math.round((n / max) * 100)}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-[#e5341f] to-[#0a0a0a]" style={{ width: `${Math.round((n / max) * 100)}%` }} />
               </div>
             </div>
           ))}

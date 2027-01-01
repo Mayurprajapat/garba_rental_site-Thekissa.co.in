@@ -1,0 +1,360 @@
+.admin-agency.admin-neo {
+  --admin-paper: #f4f1ea;
+  --admin-smoke: #e7e3d8;
+  --admin-ink: #0a0a0a;
+  --admin-signal: #e5341f;
+  --admin-muted: #66625b;
+  min-height: 100vh;
+  background: var(--admin-paper) !important;
+  color: var(--admin-ink) !important;
+  color-scheme: light;
+  font-family: "Archivo", Arial, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+.admin-neo *,
+.admin-neo *::before,
+.admin-neo *::after {
+  box-sizing: border-box;
+}
+
+.admin-neo h1,
+.admin-neo h2,
+.admin-neo h3,
+.admin-neo .font-display {
+  color: var(--admin-ink) !important;
+  font-family: "Archivo", Arial, sans-serif !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.04em !important;
+  line-height: 1 !important;
+  text-transform: uppercase;
+}
+
+.admin-neo.admin-login > div:first-child {
+  background: var(--admin-ink) !important;
+  color: var(--admin-paper) !important;
+}
+
+.admin-neo.admin-login > div:first-child h1,
+.admin-neo.admin-login > div:first-child b,
+.admin-neo.admin-login > div:first-child p,
+.admin-neo.admin-login > div:first-child small {
+  color: var(--admin-paper) !important;
+}
+
+.admin-neo.admin-login > div:last-child {
+  background: var(--admin-paper) !important;
+}
+
+.admin-neo.admin-login-card,
+.admin-neo .admin-login-card,
+.admin-neo .admin-card {
+  background: var(--admin-paper) !important;
+  color: var(--admin-ink) !important;
+  border: 2px solid var(--admin-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 5px 5px 0 var(--admin-ink) !important;
+  backdrop-filter: none !important;
+}
+
+.admin-neo .admin-sidebar {
+  background: var(--admin-ink) !important;
+  color: var(--admin-paper) !important;
+  border-right: 2px solid var(--admin-ink) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.admin-neo .admin-sidebar nav button,
+.admin-neo .admin-sidebar a,
+.admin-neo .admin-sidebar > div:last-child button {
+  min-height: 42px;
+  border: 2px solid transparent !important;
+  border-radius: 0 !important;
+  color: var(--admin-paper) !important;
+  font-family: "JetBrains Mono", monospace !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-neo .admin-sidebar nav button[aria-current="page"] {
+  background: var(--admin-signal) !important;
+  color: var(--admin-ink) !important;
+  border-color: var(--admin-ink) !important;
+  box-shadow: 4px 4px 0 var(--admin-paper) !important;
+}
+
+.admin-neo .admin-sidebar nav button:not([aria-current="page"]):hover,
+.admin-neo .admin-sidebar a:hover,
+.admin-neo .admin-sidebar > div:last-child button:hover {
+  background: var(--admin-paper) !important;
+  color: var(--admin-ink) !important;
+}
+
+.admin-neo .admin-nav-label,
+.admin-neo .admin-sidebar-status p:first-child,
+.admin-neo .label-pro {
+  color: var(--admin-signal) !important;
+  font-family: "JetBrains Mono", monospace !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase;
+}
+
+.admin-neo .admin-sidebar-status {
+  background: var(--admin-ink) !important;
+  border: 2px solid var(--admin-paper) !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 var(--admin-signal) !important;
+}
+
+.admin-neo .admin-topbar {
+  background: var(--admin-paper) !important;
+  border-bottom: 2px solid var(--admin-ink) !important;
+  backdrop-filter: none !important;
+}
+
+.admin-neo .admin-topbar h1,
+.admin-neo .admin-topbar p,
+.admin-neo .admin-topbar span,
+.admin-neo .admin-topbar a,
+.admin-neo .admin-topbar button {
+  color: var(--admin-ink) !important;
+}
+
+.admin-neo .admin-page-icon,
+.admin-neo .admin-avatar {
+  background: var(--admin-signal) !important;
+  color: var(--admin-ink) !important;
+  border: 2px solid var(--admin-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 var(--admin-ink) !important;
+}
+
+.admin-neo .admin-connection,
+.admin-neo .admin-account,
+.admin-neo .admin-preview-link,
+.admin-neo .admin-mobile-nav button {
+  background: var(--admin-paper) !important;
+  color: var(--admin-ink) !important;
+  border: 2px solid var(--admin-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 var(--admin-ink) !important;
+}
+
+.admin-neo .admin-preview-link {
+  background: var(--admin-ink) !important;
+  color: var(--admin-paper) !important;
+}
+
+.admin-neo .admin-mobile-nav button[aria-current="page"] {
+  background: var(--admin-signal) !important;
+  color: var(--admin-ink) !important;
+  border-color: var(--admin-ink) !important;
+}
+
+.admin-neo .admin-main {
+  width: 100%;
+  color: var(--admin-ink) !important;
+}
+
+.admin-neo .admin-main [class*="text-[#8a7584]"],
+.admin-neo .admin-main [class*="text-[#6f5b6a]"],
+.admin-neo .admin-main [class*="text-[#8e1a4f]"],
+.admin-neo .admin-main [class*="text-[#641629]"],
+.admin-neo .admin-main [class*="text-[#4d0f1f]"],
+.admin-neo .admin-main [class*="text-[#3d2b36]"],
+.admin-neo .admin-topbar p {
+  color: var(--admin-muted) !important;
+}
+
+.admin-neo .admin-main [class*="text-emerald-"],
+.admin-neo .admin-main [class*="text-amber-"],
+.admin-neo .admin-main [class*="text-rose-"],
+.admin-neo .admin-main [class*="text-orange-"],
+.admin-neo .admin-main [class*="text-violet-"],
+.admin-neo .admin-main [class*="text-blue-"],
+.admin-neo .admin-main [class*="text-[#8e1a4f]"],
+.admin-neo .admin-main [class*="text-[#641629]"],
+.admin-neo .admin-main [class*="text-[#4d0f1f]"] {
+  color: var(--admin-signal) !important;
+}
+
+.admin-neo [class*="bg-emerald-"],
+.admin-neo [class*="bg-amber-"],
+.admin-neo [class*="bg-rose-"],
+.admin-neo [class*="bg-orange-"],
+.admin-neo [class*="bg-violet-"],
+.admin-neo [class*="bg-blue-"],
+.admin-neo [class*="bg-[#fff"],
+.admin-neo [class*="bg-white"] {
+  background-color: var(--admin-smoke) !important;
+  background-image: none !important;
+  color: var(--admin-ink) !important;
+  border-color: var(--admin-ink) !important;
+}
+
+.admin-neo .admin-input,
+.admin-neo input,
+.admin-neo textarea,
+.admin-neo select {
+  background: var(--admin-paper) !important;
+  color: var(--admin-ink) !important;
+  border: 2px solid var(--admin-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none;
+}
+
+.admin-neo input::placeholder,
+.admin-neo textarea::placeholder {
+  color: var(--admin-muted) !important;
+  opacity: 1;
+}
+
+.admin-neo .admin-input:focus,
+.admin-neo input:focus,
+.admin-neo textarea:focus,
+.admin-neo select:focus {
+  border-color: var(--admin-signal) !important;
+  box-shadow: 4px 4px 0 var(--admin-signal) !important;
+}
+
+.admin-neo .admin-main button,
+.admin-neo .admin-main a[class*="border"],
+.admin-neo .admin-mobile-nav button {
+  border: 2px solid var(--admin-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 var(--admin-ink) !important;
+  color: var(--admin-ink) !important;
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.admin-neo .admin-main button[class*="bg-[#1a0f1e]"],
+.admin-neo .admin-main button[class*="bg-gradient"],
+.admin-neo .admin-main button[class*="bg-emerald-"],
+.admin-neo .admin-main button[class*="bg-amber-"],
+.admin-neo .admin-main button[class*="bg-rose-"],
+.admin-neo .admin-main button[class*="bg-blue-"],
+.admin-neo .admin-main button[class*="bg-orange-"],
+.admin-neo .admin-main button[class*="bg-violet-"],
+.admin-neo .admin-preview-link {
+  background: var(--admin-ink) !important;
+  background-image: none !important;
+  color: var(--admin-paper) !important;
+  border-color: var(--admin-ink) !important;
+}
+
+.admin-neo .admin-main button:hover,
+.admin-neo .admin-main a[class*="border"]:hover,
+.admin-neo .admin-mobile-nav button:hover {
+  background: var(--admin-signal) !important;
+  background-image: none !important;
+  color: var(--admin-ink) !important;
+  border-color: var(--admin-ink) !important;
+  transform: translate(-1px, -1px);
+}
+
+.admin-neo .admin-th {
+  background: var(--admin-smoke) !important;
+  color: var(--admin-ink) !important;
+  border-bottom: 2px solid var(--admin-ink) !important;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.admin-neo .admin-td {
+  color: var(--admin-ink) !important;
+  border-top: 1px solid var(--admin-ink) !important;
+}
+
+.admin-neo .admin-main table,
+.admin-neo .admin-main thead,
+.admin-neo .admin-main tbody,
+.admin-neo .admin-main tr {
+  background: var(--admin-paper) !important;
+  background-image: none !important;
+  color: var(--admin-ink) !important;
+}
+
+.admin-neo .admin-main tbody tr:hover {
+  background: var(--admin-smoke) !important;
+}
+
+.admin-neo .status-pill {
+  background: var(--admin-smoke) !important;
+  color: var(--admin-ink) !important;
+  border: 2px solid var(--admin-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 2px 2px 0 var(--admin-ink) !important;
+}
+
+.admin-neo .admin-editorial-accent {
+  background: var(--admin-signal) !important;
+}
+
+.admin-neo .admin-editorial-stat-icon {
+  background: var(--admin-signal) !important;
+  color: var(--admin-ink) !important;
+  border: 2px solid var(--admin-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 3px 3px 0 var(--admin-ink) !important;
+}
+
+.admin-neo .admin-main [class*="ring-"] {
+  --tw-ring-color: var(--admin-ink) !important;
+}
+
+.admin-neo .admin-main svg text {
+  fill: var(--admin-ink);
+  font-family: "JetBrains Mono", monospace;
+}
+
+.admin-neo .admin-main svg line {
+  stroke: var(--admin-ink);
+}
+
+.admin-neo .admin-main img {
+  border-color: var(--admin-ink) !important;
+}
+
+.admin-neo :focus-visible {
+  outline: 2px solid var(--admin-signal) !important;
+  outline-offset: 3px;
+}
+
+.admin-neo.admin-login button {
+  border: 2px solid var(--admin-ink) !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 var(--admin-ink) !important;
+  font-family: "JetBrains Mono", monospace !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-neo.admin-login button[class*="bg-[#1a0f1e]"] {
+  background: var(--admin-ink) !important;
+  color: var(--admin-paper) !important;
+}
+
+.admin-neo.admin-login button:hover {
+  background: var(--admin-signal) !important;
+  color: var(--admin-ink) !important;
+  transform: translate(-1px, -1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-neo *,
+  .admin-neo *::before,
+  .admin-neo *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

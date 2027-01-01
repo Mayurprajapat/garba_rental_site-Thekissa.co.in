@@ -1,5 +1,6 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import type { Session } from '@supabase/supabase-js';
 import {
   BellRing,
   CalendarDays,
@@ -59,6 +60,10 @@ import ManagedImage from '../components/ManagedImage';
 
 type ProductRow = LiveProduct & { badge: string };
 type BookingRow = LocalBooking & { [k: string]: any };
+type AdminMfaFlow =
+  | { step: 'enroll'; factorId: string; qrCode: string }
+  | { step: 'challenge'; factorId: string }
+  | { step: 'error' };
 type CustomerProfile = {
   user_id: string;
   email: string | null;
@@ -243,7 +248,13 @@ function ReplyCell({ b, reload, notify }: { b: BookingRow; reload: () => void; n
 }
 
 export default function Admin() {
-  const [cloudUser, setCloudUser] = useState<any>(null);
+  const [cloudUser, setCloudUser] = useState<Session['user'] | null>(null);
+  const [authReady, setAuthReady] = useState(!useCloud);
+  const [mfaFlow, setMfaFlow] = useState<AdminMfaFlow | null>(null);
+  const [mfaCode, setMfaCode] = useState('');
+  const [mfaError, setMfaError] = useState('');
+  const [mfaBusy, setMfaBusy] = useState(false);
+  const authCheckId = useRef(0);
   const [localAuth, setLocalAuth] = useState(isLocalAdmin());
   const [email, setEmail] = useState('');
   const [pass, setPass] = useState('');
@@ -310,12 +321,175 @@ export default function Admin() {
 
   const loggedIn = useCloud ? !!cloudUser : localAuth;
 
+  const prepareCloudSession = useCallback(async (session: Session | null) => {
+    if (!useCloud || !supabase) return;
+    const checkId = ++authCheckId.current;
+    const isCurrentCheck = () => authCheckId.current === checkId;
+    setAuthReady(false);
+
+    if (!session) {
+      setCloudUser(null);
+      setMfaFlow(null);
+      setMfaCode('');
+      setMfaError('');
+      if (isCurrentCheck()) setAuthReady(true);
+      return;
+    }
+
+    setCloudUser(null);
+    setMfaFlow(null);
+    setMfaCode('');
+
+    const failMfaCheck = (message: string) => {
+      if (!isCurrentCheck()) return;
+      setCloudUser(null);
+      setMfaFlow({ step: 'error' });
+      setMfaError(message);
+      setAuthReady(true);
+    };
+
+    if (session.user.app_metadata?.role !== 'admin') {
+      failMfaCheck('This account is not authorized to access the admin dashboard.');
+      return;
+    }
+
+    const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assuranceError) {
+      failMfaCheck(`Could not verify admin security level: ${assuranceError.message}`);
+      return;
+    }
+    if (!isCurrentCheck()) return;
+
+    if (assurance.currentLevel === 'aal2') {
+      setCloudUser(session.user);
+      setMfaFlow(null);
+      setMfaCode('');
+      setMfaError('');
+      setAuthReady(true);
+      return;
+    }
+
+    setCloudUser(null);
+    const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();
+    if (factorsError) {
+      failMfaCheck(`Could not load authenticator factors: ${factorsError.message}`);
+      return;
+    }
+    if (!isCurrentCheck()) return;
+
+    const verifiedTotp = factors.totp.find((factor) => factor.status === 'verified');
+    if (verifiedTotp) {
+      setMfaFlow({ step: 'challenge', factorId: verifiedTotp.id });
+      setMfaCode('');
+      setMfaError('');
+      setAuthReady(true);
+      return;
+    }
+
+    for (const pendingFactor of factors.totp.filter((factor) => factor.status !== 'verified')) {
+      const { error } = await supabase.auth.mfa.unenroll({ factorId: pendingFactor.id });
+      if (error) {
+        failMfaCheck(`Could not restart authenticator setup: ${error.message}`);
+        return;
+      }
+      if (!isCurrentCheck()) return;
+    }
+
+    const { data: enrollment, error: enrollmentError } = await supabase.auth.mfa.enroll({
+      factorType: 'totp',
+      friendlyName: 'TheKissa Admin',
+    });
+    if (enrollmentError) {
+      failMfaCheck(`Could not start authenticator setup: ${enrollmentError.message}`);
+      return;
+    }
+    if (!isCurrentCheck()) return;
+
+    setMfaFlow({ step: 'enroll', factorId: enrollment.id, qrCode: enrollment.totp.qr_code });
+    setMfaCode('');
+    setMfaError('');
+    setAuthReady(true);
+  }, []);
+
   useEffect(() => {
     if (!useCloud || !supabase) return;
-    supabase.auth.getSession().then(({ data }) => setCloudUser(data.session?.user ?? null));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setCloudUser(s?.user ?? null));
-    return () => sub.subscription.unsubscribe();
-  }, []);
+    let active = true;
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) {
+        setMsg(`Could not restore admin session: ${error.message}`);
+        setAuthReady(true);
+        return;
+      }
+      void prepareCloudSession(data.session);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      window.setTimeout(() => {
+        if (active) void prepareCloudSession(session);
+      }, 0);
+    });
+    return () => {
+      active = false;
+      authCheckId.current += 1;
+      sub.subscription.unsubscribe();
+    };
+  }, [prepareCloudSession]);
+
+  const verifyAdminMfa = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!supabase || !mfaFlow || mfaFlow.step === 'error') return;
+    const code = mfaCode.replace(/\s/g, '');
+    if (!/^\d{6}$/.test(code)) {
+      setMfaError('Enter the 6-digit code from your authenticator app.');
+      return;
+    }
+
+    setMfaBusy(true);
+    setMfaError('');
+    const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({
+      factorId: mfaFlow.factorId,
+    });
+    if (challengeError) {
+      setMfaError(`Could not start MFA verification: ${challengeError.message}`);
+      setMfaBusy(false);
+      return;
+    }
+
+    const { error: verifyError } = await supabase.auth.mfa.verify({
+      factorId: mfaFlow.factorId,
+      challengeId: challenge.id,
+      code,
+    });
+    if (verifyError) {
+      setMfaError(`Authenticator code was not accepted: ${verifyError.message}`);
+      setMfaBusy(false);
+      return;
+    }
+
+    const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assuranceError || assurance.currentLevel !== 'aal2') {
+      setMfaError(assuranceError
+        ? `Could not confirm MFA: ${assuranceError.message}`
+        : 'MFA verification did not establish a secure session. Please try again.');
+      setMfaBusy(false);
+      return;
+    }
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError || !sessionData.session) {
+      setMfaError(sessionError
+        ? `Could not restore the verified session: ${sessionError.message}`
+        : 'The verified session is missing. Please sign in again.');
+      setMfaBusy(false);
+      return;
+    }
+
+    setCloudUser(sessionData.session.user);
+    setMfaFlow(null);
+    setMfaCode('');
+    setMfaError('');
+    setAuthReady(true);
+    setMfaBusy(false);
+  };
 
   const loadProducts = async () => {
     if (useCloud && supabase) {
@@ -660,12 +834,16 @@ export default function Admin() {
       return;
     }
     if (useCloud && supabase) {
-      const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
+      setAuthReady(false);
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password: pass });
       if (error) {
         recordAdminFail();
         setMsg('Login failed: ' + error.message);
+        setAuthReady(true);
       } else {
         clearAdminFails();
+        setPass('');
+        void prepareCloudSession(data.session);
       }
     } else if (await verifyAdminPassword(pass)) {
       clearAdminFails();
@@ -678,7 +856,16 @@ export default function Admin() {
   };
 
   const logout = async () => {
-    if (useCloud && supabase) await supabase.auth.signOut();
+    if (useCloud && supabase) {
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        setMsg(`Could not sign out: ${error.message}`);
+        return;
+      }
+      setCloudUser(null);
+      setMfaFlow(null);
+      setAuthReady(true);
+    }
     else { setLocalAdmin(false); setLocalAuth(false); }
   };
 
@@ -797,7 +984,7 @@ export default function Admin() {
 
   if (!loggedIn) {
     return (
-      <div className="min-h-screen grid lg:grid-cols-2 admin-agency admin-glass admin-login" style={{ background: '#0c0c0c', color: '#f5f5f0' }}>
+      <div className="min-h-screen grid lg:grid-cols-2 admin-agency admin-glass admin-neo admin-login">
         <div className="hidden lg:flex flex-col justify-between p-12 text-white relative overflow-hidden" style={{ background: '#141414' }}>
           <Link to="/" className="flex items-center gap-2.5">
             <Logo className="w-10 h-10" />
@@ -815,16 +1002,68 @@ export default function Admin() {
           </div>
           <p className="text-[11px] text-white/40">© 2026 TheKissa.co · Indore</p>
         </div>
-        <div className="grid place-items-center p-6" style={{ background: '#0c0c0c' }}>
-          <form onSubmit={login} className="w-full max-w-sm admin-card admin-login-card p-8">
-            <Link to="/" className="text-xs font-semibold text-[#8a7584] hover:text-black">← Back to website</Link>
-            <h2 className="font-display font-black text-[28px] mt-3 text-[#1a0f1e]">Welcome back</h2>
-            <p className="text-[13px] text-[#6f5b6a] mt-1">Sign in to manage your store.</p>
-            {useCloud && <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Admin email" className="admin-input mt-5" required />}
-            <input value={pass} onChange={(e) => setPass(e.target.value)} type="password" placeholder={useCloud ? 'Password' : 'Admin password'} className="admin-input mt-3" required />
-            {msg && <p className="text-[12.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-3">{msg}</p>}
-            <button className="w-full bg-[#1a0f1e] hover:bg-[#3d0a26] text-white font-semibold rounded-full py-3 text-sm mt-4 transition">Sign in to dashboard</button>
-          </form>
+        <div className="grid place-items-center p-6">
+          {!authReady && useCloud ? (
+            <div className="w-full max-w-sm admin-card admin-login-card p-8 text-center">
+              <p className="text-sm text-[#6f5b6a]">Checking secure admin session…</p>
+            </div>
+          ) : mfaFlow?.step === 'error' ? (
+            <div className="w-full max-w-sm admin-card admin-login-card p-8">
+              <h2 className="font-display font-black text-[24px] text-[#1a0f1e]">Admin verification unavailable</h2>
+              <p role="alert" className="text-[13px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-3">{mfaError}</p>
+              <button type="button" onClick={() => void logout()} className="w-full bg-[#1a0f1e] hover:bg-[#3d0a26] text-white font-semibold rounded-full py-3 text-sm mt-4 transition">
+                Sign out and try again
+              </button>
+            </div>
+          ) : mfaFlow ? (
+            <form onSubmit={verifyAdminMfa} className="w-full max-w-sm admin-card admin-login-card p-8">
+              <h2 className="font-display font-black text-[24px] text-[#1a0f1e]">
+                {mfaFlow.step === 'enroll' ? 'Set up your authenticator' : 'Verify your identity'}
+              </h2>
+              <p className="text-[13px] text-[#6f5b6a] mt-1">
+                {mfaFlow.step === 'enroll'
+                  ? 'Scan this QR code with an authenticator app, then enter the 6-digit code it generates.'
+                  : 'Enter the 6-digit code from your authenticator app to continue.'}
+              </p>
+              {mfaFlow.step === 'enroll' && (
+                <img
+                  src={mfaFlow.qrCode}
+                  alt="Authenticator setup QR code"
+                  className="w-48 h-48 mx-auto my-5 border border-black/10 rounded-xl"
+                />
+              )}
+              <input
+                value={mfaCode}
+                onChange={(event) => setMfaCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                placeholder="6-digit code"
+                aria-label="Authenticator code"
+                className="admin-input mt-4 text-center tracking-[0.3em]"
+                required
+              />
+              {mfaError && <p role="alert" className="text-[12.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-3">{mfaError}</p>}
+              <button disabled={mfaBusy} className="w-full bg-[#1a0f1e] hover:bg-[#3d0a26] disabled:opacity-60 text-white font-semibold rounded-full py-3 text-sm mt-4 transition">
+                {mfaBusy ? 'Verifying…' : mfaFlow.step === 'enroll' ? 'Enable authenticator' : 'Verify and continue'}
+              </button>
+              <button type="button" onClick={() => void logout()} className="w-full text-xs text-[#6f5b6a] hover:text-black mt-4">
+                Sign out
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={login} className="w-full max-w-sm admin-card admin-login-card p-8">
+              <Link to="/" className="text-xs font-semibold text-[#8a7584] hover:text-black">← Back to website</Link>
+              <h2 className="font-display font-black text-[28px] mt-3 text-[#1a0f1e]">Welcome back</h2>
+              <p className="text-[13px] text-[#6f5b6a] mt-1">Sign in to manage your store.</p>
+              {useCloud && <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Admin email" className="admin-input mt-5" required />}
+              <input value={pass} onChange={(e) => setPass(e.target.value)} type="password" placeholder={useCloud ? 'Password' : 'Admin password'} className="admin-input mt-3" required />
+              {msg && <p className="text-[12.5px] text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-3">{msg}</p>}
+              <button className="w-full bg-[#1a0f1e] hover:bg-[#3d0a26] text-white font-semibold rounded-full py-3 text-sm mt-4 transition">Sign in to dashboard</button>
+            </form>
+          )}
         </div>
       </div>
     );
@@ -856,7 +1095,7 @@ export default function Admin() {
   };
 
   return (
-    <div className="min-h-screen admin-agency admin-shell admin-glass" data-admin-agency="true" style={{ background: '#0c0c0c', color: '#f5f5f0' }}>
+    <div className="min-h-screen admin-agency admin-shell admin-glass admin-neo" data-admin-agency="true">
       <div className="flex min-h-screen">
         {/* Sidebar */}
         <aside className="admin-sidebar hidden md:flex w-[264px] shrink-0 flex-col bg-[#0e0a12] text-white p-5 sticky top-0 h-screen overflow-y-auto overscroll-contain border-r border-[#e8c66a]/15">
