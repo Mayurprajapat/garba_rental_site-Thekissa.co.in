@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BellRing, CalendarDays, CheckCircle2, Copy, Download, Search, Star, Users, Wallet } from 'lucide-react';
 import { updateLocalBooking } from '../../lib/localAdmin';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { safeReviewPhotoUrl } from '../../lib/reviews';
 import type { ChartBooking } from './Charts';
 
 type B = ChartBooking & { [k: string]: any };
@@ -437,30 +438,33 @@ function ReviewsAdmin() {
 
   const pending = rows.filter((r) => r.status === 'pending');
   const live = rows.filter((r) => r.status === 'approved');
-  const card = (r: CloudReview) => (
-    <div key={r.id} className="border border-[#1a0f1e]/8 rounded-xl p-3 text-[13px]">
-      <div className="flex items-center gap-1.5">
-        <span className="flex items-center gap-0.5">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <Star key={i} size={11} className={i <= Number(r.rating) ? 'fill-[#c9960a] text-[#c9960a]' : 'text-black/20'} />
-          ))}
-        </span>
-        <b>{r.name}</b>
-        <span className="text-[#8a7584] text-[11.5px]">{r.product_id}</span>
+  const card = (r: CloudReview) => {
+    const photoUrl = safeReviewPhotoUrl(r.photo_url);
+    return (
+      <div key={r.id} className="border border-[#1a0f1e]/8 rounded-xl p-3 text-[13px]">
+        <div className="flex items-center gap-1.5">
+          <span className="flex items-center gap-0.5">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <Star key={i} size={11} className={i <= Number(r.rating) ? 'fill-[#c9960a] text-[#c9960a]' : 'text-black/20'} />
+            ))}
+          </span>
+          <b>{r.name}</b>
+          <span className="text-[#8a7584] text-[11.5px]">{r.product_id}</span>
+        </div>
+        <p className="text-[#3d2b36] mt-1">{r.text}</p>
+        {photoUrl && <a href={photoUrl} target="_blank" rel="noopener noreferrer"><img src={photoUrl} alt="Customer Garba look" loading="lazy" className="mt-1.5 w-16 h-16 object-contain rounded-xl border hover:opacity-90 transition" /></a>}
+        <div className="flex gap-1.5 mt-2">
+          {r.status === 'pending' && (
+            <button disabled={busy === r.id} onClick={() => setStatus(r.id, 'approved')} className="text-[12px] font-bold bg-emerald-600 text-white rounded-full px-3.5 py-1.5 disabled:opacity-50">Approve</button>
+          )}
+          {r.status === 'pending' && (
+            <button disabled={busy === r.id} onClick={() => setStatus(r.id, 'rejected')} className="text-[12px] font-bold border border-rose-300 text-rose-700 rounded-full px-3.5 py-1.5 disabled:opacity-50">Reject</button>
+          )}
+          <button disabled={busy === r.id} onClick={() => remove(r.id)} className="ml-auto text-[12px] font-bold text-rose-700 underline disabled:opacity-50">Delete</button>
+        </div>
       </div>
-      <p className="text-[#3d2b36] mt-1">{r.text}</p>
-      {r.photo_url && <a href={r.photo_url} target="_blank"><img src={r.photo_url} alt="Customer Garba look" loading="lazy" className="mt-1.5 w-16 h-16 object-contain rounded-xl border hover:opacity-90 transition" /></a>}
-      <div className="flex gap-1.5 mt-2">
-        {r.status === 'pending' && (
-          <button disabled={busy === r.id} onClick={() => setStatus(r.id, 'approved')} className="text-[12px] font-bold bg-emerald-600 text-white rounded-full px-3.5 py-1.5 disabled:opacity-50">Approve</button>
-        )}
-        {r.status === 'pending' && (
-          <button disabled={busy === r.id} onClick={() => setStatus(r.id, 'rejected')} className="text-[12px] font-bold border border-rose-300 text-rose-700 rounded-full px-3.5 py-1.5 disabled:opacity-50">Reject</button>
-        )}
-        <button disabled={busy === r.id} onClick={() => remove(r.id)} className="ml-auto text-[12px] font-bold text-rose-700 underline disabled:opacity-50">Delete</button>
-      </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="space-y-4">

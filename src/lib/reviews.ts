@@ -1,7 +1,28 @@
 // Photo reviews — cloud shared (approved only public) + same-device local.
 // RLS: anon INSERT (sanity-checked) + anon SELECT approved; admin manages all.
 
-import { isSupabaseConfigured, supabase } from './supabase';
+import { isSupabaseConfigured, supabase, supabaseProjectUrl } from './supabase';
+
+const LOCAL_REVIEW_PHOTO = /^data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/]+={0,2}$/i;
+const REVIEW_PHOTO_PATH = /^\/storage\/v1\/object\/public\/review-photos\/reviews\/[^/]+\.(?:jpe?g|png|webp)$/i;
+
+export function safeReviewPhotoUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string' || !value) return undefined;
+  const candidate = value.trim();
+  if (LOCAL_REVIEW_PHOTO.test(candidate)) return candidate;
+  if (!supabaseProjectUrl) return undefined;
+
+  try {
+    const imageUrl = new URL(candidate);
+    const projectUrl = new URL(supabaseProjectUrl);
+    if (imageUrl.protocol !== 'https:' || imageUrl.origin !== projectUrl.origin) return undefined;
+    if (imageUrl.username || imageUrl.password || imageUrl.search || imageUrl.hash) return undefined;
+    if (!REVIEW_PHOTO_PATH.test(imageUrl.pathname)) return undefined;
+    return imageUrl.href;
+  } catch {
+    return undefined;
+  }
+}
 
 export interface Review {
   id: string;
@@ -58,7 +79,7 @@ export async function fetchApprovedReviews(productId: string): Promise<Review[]>
       name: String(r.name || 'Customer'),
       rating: Math.max(1, Math.min(5, Number(r.rating) || 5)),
       text: String(r.text || ''),
-      photo: r.photo_url ? String(r.photo_url) : undefined,
+      photo: safeReviewPhotoUrl(r.photo_url),
       status: 'approved' as const,
       date: String(r.created_at || new Date().toISOString()),
     }));

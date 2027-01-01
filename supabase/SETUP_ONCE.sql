@@ -317,7 +317,7 @@ alter table public.reviews enable row level security;
 -- Customer: sirf approved padhe, naya review bhej sake (basic sanity ke saath)
 drop policy if exists "anyone can review" on public.reviews;
 create policy "anyone can review" on public.reviews for insert to anon, authenticated
-  with check (char_length(name) >= 2 and rating between 1 and 5 and char_length(text) <= 1000);
+  with check (status = 'pending' and char_length(name) >= 2 and rating between 1 and 5 and char_length(text) <= 1000);
 drop policy if exists "public read approved reviews" on public.reviews;
 create policy "public read approved reviews" on public.reviews for select to anon, authenticated
   using (status = 'approved');

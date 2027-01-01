@@ -11,7 +11,7 @@ import { useProducts } from '../lib/ProductsContext';
 import { QRCodeSVG } from 'qrcode.react';
 import { getSiteContent, useSiteVersion } from '../lib/siteContent';
 import { isValidVpa, merchantUpi, upiUrl } from '../lib/upi';
-import { fetchApprovedReviews, getLocalReviews, submitReview, type Review } from '../lib/reviews';
+import { fetchApprovedReviews, getLocalReviews, safeReviewPhotoUrl, submitReview, type Review } from '../lib/reviews';
 import { validReview } from '../lib/reviewForm';
 import { OPEN_ORDERS_EVENT, clearMyOrdersFully, getMyOrders, saveMyOrder, subscribeMyOrders, type MyOrder, type MyOrderItem } from '../lib/myOrders';
 import { dataUrlToBlob, fileToCompressedDataUrl } from '../lib/proof';
@@ -347,18 +347,21 @@ function ProductReviews({ productId, productName }: { productId: string; product
       {list.length === 0 && !showForm && <p className="text-[12px] text-black/50 mt-1.5">No reviews yet — be the first to share your look.</p>}
       {list.length > 0 && (
         <div className="mt-2 space-y-2">
-          {list.slice(0, 3).map((r) => (
-            <div key={r.id} className="bg-white border border-black/[.07] rounded-xl p-2.5">
-              <div className="flex items-center gap-1">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Star key={i} size={11} className={i <= r.rating ? 'fill-[#c9960a] text-[#c9960a]' : 'text-black/20'} />
-                ))}
-                <b className="text-[12px] ml-1">{r.name}</b>
+          {list.slice(0, 3).map((r) => {
+            const photoUrl = safeReviewPhotoUrl(r.photo);
+            return (
+              <div key={r.id} className="bg-white border border-black/[.07] rounded-xl p-2.5">
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <Star key={i} size={11} className={i <= r.rating ? 'fill-[#c9960a] text-[#c9960a]' : 'text-black/20'} />
+                  ))}
+                  <b className="text-[12px] ml-1">{r.name}</b>
+                </div>
+                <p className="text-[12.5px] text-neutral-600 mt-1 leading-relaxed">{r.text}</p>
+                {photoUrl && <a href={photoUrl} target="_blank" rel="noopener noreferrer"><ManagedImage src={photoUrl} alt={`${r.name}'s Garba look in ${productName}`} loading="lazy" fit="contain" className="mt-1.5 w-20 h-20 rounded-xl border hover:opacity-90 transition" /></a>}
               </div>
-              <p className="text-[12.5px] text-neutral-600 mt-1 leading-relaxed">{r.text}</p>
-              {r.photo && <a href={r.photo} target="_blank"><ManagedImage src={r.photo} alt={`${r.name}'s Garba look in ${productName}`} loading="lazy" fit="contain" className="mt-1.5 w-20 h-20 rounded-xl border hover:opacity-90 transition" /></a>}
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
       {showForm && (
