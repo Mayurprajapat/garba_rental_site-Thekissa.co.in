@@ -36,6 +36,7 @@ create table if not exists public.bookings (
   order_id text default '',
   name text not null,
   phone text not null,
+  instagram_username text not null default '',
   category text default '',
   size text default '',
   event_date date,

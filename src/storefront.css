@@ -2016,3 +2016,167 @@
     animation: none;
   }
 }
+
+.luxury-storefront .product-detail-trust {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 2px solid var(--store-ink);
+  background: var(--store-smoke);
+}
+
+.luxury-storefront .product-detail-trust > span {
+  display: grid;
+  min-height: 82px;
+  align-content: center;
+  justify-items: center;
+  gap: 7px;
+  padding: 10px 5px;
+  text-align: center;
+}
+
+.luxury-storefront .product-detail-trust > span + span {
+  border-left: 2px solid var(--store-ink);
+}
+
+.luxury-storefront .product-detail-trust svg {
+  color: var(--store-signal);
+}
+
+.luxury-storefront .product-detail-trust b {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.luxury-storefront .product-detail-accordion {
+  border-bottom: 2px solid var(--store-ink);
+}
+
+.luxury-storefront .product-detail-accordion summary {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--store-ink);
+  font-family: "Archivo", Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
+
+.luxury-storefront .product-detail-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.luxury-storefront .product-detail-accordion summary svg {
+  flex: none;
+  color: var(--store-signal);
+  transition: transform 160ms ease;
+}
+
+.luxury-storefront .product-detail-accordion[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.luxury-storefront .product-detail-accordion-body {
+  padding: 0 0 16px;
+  color: var(--store-muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.luxury-storefront .product-detail-accordion-body > p {
+  margin: 0;
+}
+
+.luxury-storefront .product-detail-accordion-body dl {
+  margin: 12px 0 0;
+  border-top: 1px solid rgba(10, 10, 10, 0.16);
+}
+
+.luxury-storefront .product-detail-accordion-body dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid rgba(10, 10, 10, 0.12);
+  padding: 9px 2px;
+}
+
+.luxury-storefront .product-detail-accordion-body dt {
+  color: var(--store-muted);
+}
+
+.luxury-storefront .product-detail-accordion-body dd {
+  margin: 0;
+  color: var(--store-ink);
+  font-weight: 700;
+  text-align: right;
+}
+
+.luxury-storefront .product-size-table-wrap {
+  overflow-x: auto;
+  border: 2px solid var(--store-ink);
+}
+
+.luxury-storefront .product-size-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--store-ink);
+  text-align: center;
+}
+
+.luxury-storefront .product-size-table th,
+.luxury-storefront .product-size-table td {
+  border-right: 1px solid rgba(10, 10, 10, 0.16);
+  border-bottom: 1px solid rgba(10, 10, 10, 0.16);
+  padding: 8px 5px;
+  white-space: nowrap;
+}
+
+.luxury-storefront .product-size-table th {
+  background: var(--store-smoke);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.luxury-storefront .product-size-table td,
+.luxury-storefront .product-size-table tbody th {
+  background: var(--store-paper);
+  font-size: 11px;
+}
+
+.luxury-storefront .product-size-table tbody th {
+  color: var(--store-signal);
+}
+
+.luxury-storefront .product-size-note {
+  margin-top: 9px !important;
+  font-size: 10px;
+}
+
+.luxury-storefront .editorial-cart-drawer label input:not([type="file"]),
+.luxury-storefront .editorial-cart-drawer label textarea {
+  border: 2px solid var(--store-ink) !important;
+  border-radius: 0 !important;
+  background: var(--store-paper) !important;
+  color: var(--store-ink) !important;
+}
+
+.luxury-storefront .editorial-cart-drawer label input:focus,
+.luxury-storefront .editorial-cart-drawer label textarea:focus {
+  border-color: var(--store-signal) !important;
+  outline: 2px solid var(--store-signal);
+  outline-offset: 1px;
+}
+
+.luxury-storefront .editorial-cart-drawer label input::placeholder {
+  color: var(--store-muted);
+}

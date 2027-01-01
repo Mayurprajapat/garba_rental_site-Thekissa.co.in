@@ -28,6 +28,7 @@ function noteRpcError(e: any) {
 export async function saveBooking(payload: {
   name: string;
   phone: string;
+  instagram_username?: string | null;
   email?: string | null;
   category?: string;
   size?: string;
@@ -64,6 +65,7 @@ export async function saveBooking(payload: {
       order_id: payload.order_id,
       name: payload.name,
       phone: payload.phone,
+      instagram_username: payload.instagram_username ?? null,
       email: payload.email ?? null,
       category: payload.category ?? '',
       size: payload.size ?? '',
@@ -93,6 +95,7 @@ export async function saveBooking(payload: {
     order_id: payload.order_id ?? '',
     name: payload.name,
     phone: payload.phone,
+    instagram_username: payload.instagram_username?.trim() || '',
     ...(payload.email?.trim() ? { email: payload.email.trim() } : {}),
     category: payload.category ?? '',
     size: payload.size ?? '',

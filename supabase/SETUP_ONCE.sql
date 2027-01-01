@@ -73,6 +73,7 @@ create table if not exists public.bookings (
   order_id text default '',
   name text not null,
   phone text not null,
+  instagram_username text not null default '',
   category text default '',
   size text default '',
   event_date date,
@@ -98,6 +99,7 @@ create table if not exists public.bookings (
 
 -- Purane DB me missing columns hon to jod do (dobara safe)
 alter table public.bookings add column if not exists order_id text default '';
+alter table public.bookings add column if not exists instagram_username text not null default '';
 alter table public.bookings add column if not exists category text default '';
 alter table public.bookings add column if not exists size text default '';
 alter table public.bookings add column if not exists event_date date;

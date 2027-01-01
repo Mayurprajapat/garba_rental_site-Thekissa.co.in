@@ -1,12 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { BadgeCheck, CalendarDays, Check, CheckCircle2, CreditCard, Download, Heart, Mail, MapPin, MessageCircle, Minus, Plus, ReceiptText, ShieldCheck, ShoppingBag, ShoppingBasket, Sparkles, Star, Trash2, Truck, X } from 'lucide-react';
+import { CalendarDays, Check, CheckCircle2, ChevronDown, CreditCard, Download, Heart, Mail, MapPin, MessageCircle, Minus, Plus, ReceiptText, ShieldCheck, ShoppingBag, ShoppingBasket, Sparkles, Star, Trash2, Truck, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { addonTotal, lookFor, normalizeSizes, photosFor, rentalPlan, rentalPrice, spinFramesFor, STORE, waLink, type Accessory, type Category, type RentalDays } from '../data/products';
 import { itemImgFor } from '../lib/items';
 import { getLocalBookings } from '../lib/localAdmin';
 import { fetchOrderById, cloudLookupDiag, isUtrUsed, saveBooking } from '../lib/db';
 import { looksFakeUtr } from '../lib/utr';
-import { formatINR, isSecureOrderId, isValidIndianPhone, makeOrderId } from '../lib/order';
+import { formatINR, isSecureOrderId, isValidIndianPhone, isValidInstagramUsername, makeOrderId, normalizeInstagramUsername } from '../lib/order';
 import { useProducts } from '../lib/ProductsContext';
 import { QRCodeSVG } from 'qrcode.react';
 import { getSiteContent, useSiteVersion } from '../lib/siteContent';
@@ -20,6 +20,14 @@ import { promoDiscount, type Plan } from '../store/useStore';
 import { useStore } from '../store/useStore';
 import SpinViewer from './SpinViewer';
 import ManagedImage from './ManagedImage';
+
+const SIZE_MEASUREMENTS: Record<string, { bust: string; waist: string; length: string }> = {
+  S: { bust: '34"', waist: '28"', length: '57"' },
+  M: { bust: '36"', waist: '30"', length: '57"' },
+  L: { bust: '38"', waist: '32"', length: '57"' },
+  XL: { bust: '40"', waist: '34"', length: '58"' },
+  XXL: { bust: '42"', waist: '36"', length: '58"' },
+};
 
 export function QuickView() {
   const { products } = useProducts();
@@ -53,6 +61,10 @@ export function QuickView() {
   const look = useMemo(() => (p ? lookFor(p) : []), [p, siteV]);
   const sizes = useMemo(() => normalizeSizes((p as any)?.sizes), [p]);
   const selSize = sizes.includes(size) ? size : sizes[0];
+  const sizeRows = sizes.flatMap((label) => {
+    const measurements = SIZE_MEASUREMENTS[label];
+    return measurements ? [{ label, ...measurements }] : [];
+  });
   const photos = useMemo(() => (p ? photosFor(p) : []), [p]);
   const frames = useMemo(() => (p ? spinFramesFor(p) : []), [p]);
   const canSpin = frames.length > 1;
@@ -114,7 +126,6 @@ export function QuickView() {
               <h3 className="premium-heading font-display font-black text-[22px] leading-tight mt-1.5 text-black">{p.name}</h3>
               <p className="text-[13px] text-neutral-500 mt-0.5">{p.hindi}</p>
               <div className="flex items-center gap-1.5 text-[13px] mt-2.5"><Star size={14} className="fill-[#c9960a] text-[#c9960a]" /><b>{p.rating}</b><span className="text-neutral-400">({p.reviews} reviews)</span></div>
-              <p className="text-[13.5px] mt-3 leading-relaxed text-neutral-600">{p.desc}</p>
               {!!look.length && (
                 <div className="mt-4 rounded-2xl border border-black/[.07] bg-[#fafafa] p-3.5">
                   <p className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.1em] text-black"><Sparkles size={13} className="text-[#c9a44a]" /> {lookTitle}</p>
@@ -200,6 +211,46 @@ export function QuickView() {
                   ))}
                 </div>
               </div>
+              <div className="product-detail-trust mt-4" aria-label="Shopping information">
+                <span><ShieldCheck size={17} /><b>Secure UPI checkout</b></span>
+                <span><Truck size={17} /><b>Order updates</b></span>
+                <span><MessageCircle size={17} /><b>Fit help on WhatsApp</b></span>
+              </div>
+              <details className="product-detail-accordion" open>
+                <summary>Description <ChevronDown size={16} /></summary>
+                <div className="product-detail-accordion-body">
+                  <p>{p.desc || 'Contact us for more details about this style.'}</p>
+                  <dl>
+                    <div><dt>Fabric</dt><dd>{p.fabric || 'Contact us'}</dd></div>
+                    <div><dt>Color</dt><dd>{p.colors?.length ? p.colors.join(', ') : 'Contact us'}</dd></div>
+                    <div><dt>Available sizes</dt><dd>{sizes.join(', ')}</dd></div>
+                  </dl>
+                </div>
+              </details>
+              <details className="product-detail-accordion">
+                <summary>Size Guide <ChevronDown size={16} /></summary>
+                <div className="product-detail-accordion-body">
+                  {(p.category === 'women' || p.category === 'premium') && sizeRows.length > 0 ? (
+                    <>
+                      <div className="product-size-table-wrap">
+                        <table className="product-size-table">
+                          <thead><tr><th>Size</th><th>Bust</th><th>Waist</th><th>Dress length</th></tr></thead>
+                          <tbody>{sizeRows.map((row) => <tr key={row.label}><th scope="row">{row.label}</th><td>{row.bust}</td><td>{row.waist}</td><td>{row.length}</td></tr>)}</tbody>
+                        </table>
+                      </div>
+                      <p className="product-size-note">Measurements are approximate and may vary slightly by fit and fabric. Only sizes available for this product are shown.</p>
+                    </>
+                  ) : (
+                    <p>Measurements for this style are not listed yet. Message us on WhatsApp and we’ll help you choose the right size.</p>
+                  )}
+                </div>
+              </details>
+              <details className="product-detail-accordion">
+                <summary>Delivery, payment &amp; returns <ChevronDown size={16} /></summary>
+                <div className="product-detail-accordion-body">
+                  <p>Pay securely by UPI QR. The store confirms your order after reviewing payment and availability. Delivery timing and applicable return or exchange terms depend on the item and destination—please confirm with us before paying.</p>
+                </div>
+              </details>
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 mt-3"><b className="font-display text-[22px]">₹{(lineTotal * qty).toLocaleString('en-IN')}</b><span className="text-[11px] font-black text-[#1E1C1A] rounded-full bg-[#FAFAF9] px-2 py-0.5">{mode === 'rent' ? 'RENTAL' : 'PURCHASE'}</span></div>
               <p className="text-[11.5px] text-black/55 font-medium mt-0.5">{mode === 'rent' ? `Price shown is for a ${rentDays}-day rental.` : 'One-time purchase price.'}</p>
               <div className="flex items-center justify-between mt-4 border border-black/10 rounded-2xl px-3.5 py-2.5">
@@ -217,11 +268,6 @@ export function QuickView() {
               {soldOut && <p className="text-[12px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 mt-2 text-center">This item is currently out of stock. Please check back soon or ask on WhatsApp.</p>}
               <a href={waLink(`Hi TheKissa.co! I’m interested in ${p.name} (${p.id}), size ${selSize}, ${mode === 'rent' ? `${rentDays}-day rental` : 'purchase'} price ₹${basePrice}. Is it available?`)} target="_blank" className="mt-2 w-full inline-flex items-center justify-center gap-1.5 border border-[#c9a44a]/35 rounded-full py-3 text-[13px] font-semibold hover:border-[#c9a44a] transition"><MessageCircle size={15} /> Ask on WhatsApp</a>
               <ProductReviews productId={p.id} productName={p.name} />
-              <div className="grid grid-cols-3 gap-2 mt-5 text-[11px] font-medium text-[#6f5b6a] border-t border-[#c9a44a]/20 pt-4">
-                <span className="flex items-center gap-1.5"><ShieldCheck size={13} className="text-emerald-600" /> {mode === 'rent' ? `${rentDays}-day rental` : 'One-time purchase'}</span>
-                <span className="flex items-center gap-1.5"><Truck size={13} className="text-emerald-600" /> Order updates</span>
-                <span className="flex items-center gap-1.5"><BadgeCheck size={13} className="text-emerald-600" /> Quality checked</span>
-              </div>
             </div>
           </motion.div>
         </motion.div>
@@ -354,7 +400,11 @@ export function CartDrawer() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [address, setAddress] = useState('');
+  const [streetAddress, setStreetAddress] = useState('');
+  const [city, setCity] = useState('');
+  const [state, setState] = useState('');
+  const [pinCode, setPinCode] = useState('');
+  const [instagramUsername, setInstagramUsername] = useState('');
   const [utr, setUtr] = useState('');
   // Payment screenshot — required along with UTR (compressed dataURL preview)
   const [shot, setShot] = useState<string | null>(null);
@@ -376,6 +426,7 @@ export function CartDrawer() {
   const [promo, setPromo] = useState('');
   // Full-view (lightbox) for order photos in the cart
   const [viewPhoto, setViewPhoto] = useState<{ src: string; name: string } | null>(null);
+  const address = [streetAddress.trim(), city.trim(), state.trim(), pinCode.trim()].filter(Boolean).join(', ');
   // Older orders did not save img — find a fallback photo from the catalog (pid → name → id in detail)
   const orderImgFor = (it: MyOrderItem): string | undefined => {
     if (it.img) return it.img;
@@ -395,7 +446,7 @@ export function CartDrawer() {
   const resetAndClose = () => {
     setViewPhoto(null);
     setOpen(false);
-    setTimeout(() => { setStep('cart'); setOrder(null); setErr(''); setDeliveryNotice(''); setUtr(''); setShot(null); setPromo(''); setName(''); setPhone(''); setEmail(''); setAddress(''); setLookupMsg(''); }, 400);
+    setTimeout(() => { setStep('cart'); setOrder(null); setErr(''); setDeliveryNotice(''); setUtr(''); setShot(null); setPromo(''); setName(''); setPhone(''); setEmail(''); setStreetAddress(''); setCity(''); setState(''); setPinCode(''); setInstagramUsername(''); setLookupMsg(''); }, 400);
   };
 
   // Compress screenshot immediately on pick (photos up to 8MB are OK)
@@ -641,6 +692,9 @@ export function CartDrawer() {
     if (name.trim().length < 3) return 'Please enter your full name';
     if (!isValidIndianPhone(phone)) return 'Please enter a valid 10-digit mobile number';
     if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return 'Please enter a valid email address';
+    if (!streetAddress.trim() || !city.trim() || !state.trim()) return 'Please complete your street address, city and state';
+    if (!/^[1-9]\d{5}$/.test(pinCode.trim())) return 'Please enter a valid 6-digit PIN code';
+    if (!isValidInstagramUsername(instagramUsername)) return 'Please enter a valid Instagram username';
     if (!rows.length) return 'Your list is empty';
     return '';
   };
@@ -685,7 +739,7 @@ export function CartDrawer() {
     : `${i + 1}. ${r.p.name} (${r.p.id}) — ${rowLabel(r)} = ${formatINR(rowPrice(r) * r.qty)}`);
 
   const buildStoreMsg = (o: { id: string; token: number; total: number; lines: string[]; paymentId: string }) =>
-    `New order ${o.id} — TheKissa.co\n\n${(o.lines.length ? o.lines : ['(See the order in Admin)']).join('\n')}\n\nName: ${name}\nMobile: ${phone}\nDelivery address: ${address.trim() || 'Not provided'}\n\nOrder total: ${formatINR(o.total)}\nPayment submitted: ${formatINR(o.token)} via UPI QR (UTR ${o.paymentId}) — verify before confirming.`;
+    `New order ${o.id} — TheKissa.co\n\n${(o.lines.length ? o.lines : ['(See the order in Admin)']).join('\n')}\n\nName: ${name}\nMobile: ${phone}\nInstagram: @${normalizeInstagramUsername(instagramUsername)}\nDelivery address: ${address || 'Not provided'}\n\nOrder total: ${formatINR(o.total)}\nPayment submitted: ${formatINR(o.token)} via UPI QR (UTR ${o.paymentId}) — verify before confirming.`;
 
   const goQr = () => {
     const v = validateDetails();
@@ -759,6 +813,7 @@ export function CartDrawer() {
         name: name.trim(),
         phone: phone.trim(),
         email: email.trim() || null,
+        instagram_username: normalizeInstagramUsername(instagramUsername),
         category: 'cart',
         size: '',
         event_date: null,
@@ -870,7 +925,15 @@ export function CartDrawer() {
                   <label className="text-xs font-bold">MOBILE *<input value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10-digit mobile" inputMode="numeric" className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black" /></label>
                   <label className="text-xs font-bold">EMAIL (optional — invoice by email)<input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" inputMode="email" className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black" /></label>
                   <label aria-hidden className="hp-trap">COMPANY<input value={company} onChange={(e) => setCompany(e.target.value)} tabIndex={-1} autoComplete="off" className="mt-1.5 w-full border rounded-xl px-3.5 py-2.5 text-sm" /></label>
-                  <label className="text-xs font-bold">DELIVERY ADDRESS<textarea value={address} onChange={(e) => setAddress(e.target.value)} placeholder="House no, street, area, city" rows={2} className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black resize-none" /></label>
+                  <div className="grid gap-3">
+                    <label className="text-xs font-bold">STREET ADDRESS *<input value={streetAddress} onChange={(e) => setStreetAddress(e.target.value)} placeholder="House no, street, area" autoComplete="street-address" maxLength={180} className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black" /></label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <label className="text-xs font-bold">CITY *<input value={city} onChange={(e) => setCity(e.target.value)} placeholder="City" autoComplete="address-level2" maxLength={80} className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black" /></label>
+                      <label className="text-xs font-bold">STATE *<input value={state} onChange={(e) => setState(e.target.value)} placeholder="State" autoComplete="address-level1" maxLength={80} className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black" /></label>
+                    </div>
+                    <label className="text-xs font-bold">PIN CODE *<input value={pinCode} onChange={(e) => setPinCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="6-digit PIN code" inputMode="numeric" autoComplete="postal-code" maxLength={6} className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black" /></label>
+                  </div>
+                  <label className="text-xs font-bold">INSTAGRAM USERNAME *<input value={instagramUsername} onChange={(e) => setInstagramUsername(e.target.value.replace(/\s/g, '').slice(0, 31))} placeholder="@your_username" autoCapitalize="none" autoComplete="off" maxLength={31} aria-describedby="instagram-help" className="mt-1.5 w-full border border-black/15 rounded-xl px-3.5 py-2.5 text-sm font-normal outline-none focus:border-black" /><span id="instagram-help" className="mt-1 block text-[11px] font-normal text-black/55">Used only for order updates. See our <a href="/privacy" className="underline">Privacy Policy</a>.</span></label>
                 </div>
                 <div className="bg-[#fafafa] border border-black/10 rounded-2xl p-4 text-sm space-y-1">
                   <div className="flex justify-between"><span>Subtotal</span><b>{formatINR(subtotal)}</b></div>

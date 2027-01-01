@@ -644,7 +644,7 @@ export default function Admin() {
     const s = bq.trim().toLowerCase();
     if (!s) return true;
     const items = Array.isArray(b.items) ? b.items.map((it: any) => `${it?.name || ''} ${it?.id || ''}`).join(' ') : '';
-    return `${b.order_id || ''} ${b.id || ''} ${b.name || ''} ${b.phone || ''} ${b.address || ''} ${b.admin_note || ''} ${b.note || ''} ${b.payment_id || ''} ${items}`.toLowerCase().includes(s);
+    return `${b.order_id || ''} ${b.id || ''} ${b.name || ''} ${b.phone || ''} ${b.instagram_username || ''} ${b.address || ''} ${b.admin_note || ''} ${b.note || ''} ${b.payment_id || ''} ${items}`.toLowerCase().includes(s);
   });
   const filteredCustomers = customers.filter((customer) => {
     const query = customerQuery.trim().toLowerCase();
@@ -1257,7 +1257,7 @@ export default function Admin() {
                                 </details>
                               </>
                             )}</td>
-                          <td className="admin-td !px-2.5 !py-2"><b className="block text-[13px]">{b.name}</b><a href={`tel:${b.phone}`} className="text-[12px] text-blue-700 hover:underline">{b.phone}</a>{b.address && <span className="block text-[11.5px] text-[#3d2b36] mt-0.5 max-w-[180px]">📍 {String(b.address)}</span>}</td>
+                          <td className="admin-td !px-2.5 !py-2"><b className="block text-[13px]">{b.name}</b><a href={`tel:${b.phone}`} className="text-[12px] text-blue-700 hover:underline">{b.phone}</a>{b.instagram_username && <a href={`https://www.instagram.com/${encodeURIComponent(String(b.instagram_username).replace(/^@/, ''))}/`} target="_blank" rel="noreferrer" className="block text-[11.5px] text-[#e5341f] hover:underline">@{String(b.instagram_username).replace(/^@/, '')}</a>}{b.address && <span className="block text-[11.5px] text-[#3d2b36] mt-0.5 max-w-[180px]">📍 {String(b.address)}</span>}</td>
                           <td className="admin-td !px-2.5 !py-2 text-[12.5px] text-[#3d2b36]">
                             <b>{b.event_date || '—'}</b>
                             <span className="block text-[#8a7584] text-[11.5px]">{b.category} · {b.size}</span>

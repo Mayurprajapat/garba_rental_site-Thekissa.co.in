@@ -65,3 +65,15 @@ export function formatINR(n: number): string {
 export function isValidIndianPhone(phone: string): boolean {
   return /^[6-9]\d{9}$/.test(phone.replace(/\s+/g, ''));
 }
+
+export function normalizeInstagramUsername(value: string): string {
+  return value.trim().replace(/^@/, '');
+}
+
+export function isValidInstagramUsername(value: string): boolean {
+  const username = normalizeInstagramUsername(value);
+  return /^[A-Za-z0-9._]{1,30}$/.test(username)
+    && !username.startsWith('.')
+    && !username.endsWith('.')
+    && !username.includes('..');
+}

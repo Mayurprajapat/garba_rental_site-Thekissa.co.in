@@ -137,7 +137,7 @@ export function TermsPage() {
 
 export function PrivacyPage() {
   return (
-    <Shell title="Privacy Policy" updated="October 2026">
+    <Shell title="Privacy Policy" updated="January 2027">
       <P>
         {BUSINESS.name} respects your privacy. This policy explains what data we collect, why, and your rights. By
         using our website you consent to this policy.
@@ -146,6 +146,7 @@ export function PrivacyPage() {
       <Ul
         items={[
           'Contact details you share when placing an order: name, mobile number, email and delivery address.',
+          'Your Instagram username, required at checkout so we can send order-related updates.',
           'Order details: items, sizes, quantities, amounts, payment mode, transaction reference and payment proof.',
           'Information you send when contacting us about a product or order.',
         ]}
@@ -155,6 +156,7 @@ export function PrivacyPage() {
         items={[
           'To review payment details, confirm purchases and arrange order-related support.',
           'To contact you about your order on call, SMS or WhatsApp.',
+          'To identify your account and contact you about order updates on Instagram.',
           'To maintain order records and improve the store. We do not sell your personal data.',
         ]}
       />
