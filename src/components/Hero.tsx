@@ -49,7 +49,7 @@ export default function Hero() {
   useSiteVersion();
   const [categories, setCategories] = useState<ShopCategory[]>(() => getCategories());
   const hero = getSiteContent().hero;
-  const image = hero.imgs?.[0] || DEFAULT_CONTENT.hero.imgs[0];
+  const image = hero.imgs?.[1] || hero.imgs?.[0] || DEFAULT_CONTENT.hero.imgs[0];
 
   useEffect(() => {
     const refresh = () => setCategories(getCategories());
