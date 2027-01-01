@@ -64,27 +64,42 @@ export default function Hero() {
 
   return (
     <>
-      <section id="top" className="store-hero bg-noir text-lime-500">
-        <ManagedImage src={image} alt="" fit="cover" fetchPriority="high" className="store-hero-image" />
-        <div className="store-hero-shade absolute inset-0 bg-[gradient_webkit] from-noir via-noir to-noir" />
-        <div className="store-hero-content relative z-10">
-          <p className="store-hero-kicker luxury-text uppercase tracking-widest">THEKISSA.CO · THE ACID LIME EDIT</p>
-          <h1 className="luxury-text-3xl lg:text-5xl font-display-bold mt-4 mb-3">
-            FESTIVE STYLE.<br /><em className="text-lime-500">MADE TO MOVE.</em>
-          </h1>
-          <p className="store-hero-subtitle text-lime-100 max-w-xl">{hero.subtitle}</p>
-          <a className="store-hero-button inline-block px-6 py-3 bg-lime-500 text-noir font-medium rounded-lg hover:bg-lime-400 transition-colors" href="#shop">
-            SHOP NEW ARRIVALS <ArrowRight size={15} />
-          </a>
-          <div className="store-hero-benefits grid grid-cols-3 gap-4 mt-6">
-            <span><ShieldCheck size={18} className="text-lime-100" /> Thoughtfully selected</span>
-            <span><Truck size={19} className="text-lime-100" /> Delivery across India</span>
-            <span><ShieldCheck size={18} className="text-lime-100" /> Secure payments</span>
+      <section id="top" className="store-hero grain">
+        <div className="store-hero-layout">
+          <div className="store-hero-content">
+            <p className="store-hero-kicker"><span>[ 01 ]</span> THEKISSA.CO · THE FESTIVE EDIT</p>
+            <h1 className="tighten-xl">
+              {hero.titleA}<br />
+              <em>{hero.titleB}</em>
+            </h1>
+            <p className="store-hero-subtitle">{hero.subtitle}</p>
+            <a className="store-hero-button" href="#shop">
+              EXPLORE THE COLLECTION <ArrowRight size={16} />
+            </a>
+            <div className="store-hero-benefits">
+              <span><ShieldCheck size={16} /> Thoughtfully selected</span>
+              <span><Truck size={17} /> Delivery across India</span>
+              <span><ShieldCheck size={16} /> Secure payments</span>
+            </div>
           </div>
+          <figure className="store-hero-frame hardshadow">
+            <ManagedImage src={image} alt="A festive look from TheKissa's clothing collection" fit="cover" fetchPriority="high" className="store-hero-image" />
+            <figcaption><span>THEKISSA EDIT</span><span>FROM {hero.minPrice} <ArrowRight size={13} /></span></figcaption>
+          </figure>
         </div>
-        <span className="store-hero-caption relative luxury-text">A little tradition. A lot of movement.</span>
+        <span className="store-hero-caption">A little tradition. A lot of movement.</span>
       </section>
       <CategoryRail categories={categories} />
+      <div className="store-marquee" aria-label="TheKissa festive collection">
+        <div className="store-marquee-track" aria-hidden="true">
+          {[0, 1].map((copy) => (
+            <span className="store-marquee-group" key={copy}>
+              <span>MADE TO MOVE</span><i>✳</i><span>THE FESTIVE EDIT</span><i>✳</i>
+              <span>GARBA NIGHTS</span><i>✳</i><span>RENT OR OWN</span><i>✳</i>
+            </span>
+          ))}
+        </div>
+      </div>
     </>
   );
 }

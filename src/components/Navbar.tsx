@@ -206,11 +206,9 @@ export default function Navbar() {
             <Search size={15} className="shrink-0"/>
           </button>
 
-          {/* Rent */} 
-          <button onClick={() => navigate('/rent-customer')} className="grid h-8 w-8 place-items-center rounded-full border border-lime-500 bg-lime-500 text-noir transition hover:border-lime-400 hover:bg-lime-400 px-2">
-            <Link to="/rent-customer" className="text-noir text-xs font-medium">
-              Rent
-            </Link>
+          {/* Rent */}
+          <button type="button" onClick={() => navigate('/rent-customer')} className="hidden h-8 items-center justify-center border border-lime-500 bg-lime-500 px-3 text-xs font-medium text-noir transition hover:border-lime-400 hover:bg-lime-400 sm:flex">
+            Rent
           </button>
         </div>
       </div>
@@ -229,6 +227,9 @@ export default function Navbar() {
               {orderCount > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#22302a] px-1.5 text-[10px] font-bold text-white">{orderCount}</span>}
             </button>
             <Link to="/track" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">Track a delivery</Link>
+            <button type="button" onClick={() => { setMenuOpen(false); navigate('/rent-customer'); }} className="rounded-xl px-3 py-2.5 text-left text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">
+              Rent an outfit
+            </button>
             <button type="button" onClick={() => { setMenuOpen(false); setAuthOpen(true); }} className="rounded-xl px-3 py-2.5 text-left text-[14px] font-semibold text-[#22302a] hover:bg-[#EDEBDF]">
               {user ? 'My account' : 'Sign in'}
             </button>

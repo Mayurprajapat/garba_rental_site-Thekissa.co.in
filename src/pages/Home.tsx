@@ -4,9 +4,8 @@ import AiAssistant from '../components/AiAssistant';
 import Hero from '../components/Hero';
 import Navbar from '../components/Navbar';
 import { CartDrawer, QuickView, Toasts, TrackFloat } from '../components/Overlays';
-import { Footer, MobileBar } from '../components/Sections';
+import { EditorialStory, Faq, FeatureBanner, Footer, Looks, MobileBar, Process } from '../components/Sections';
 import Shop from '../components/Shop';
-import SizeChart from '../components/SizeChart';
 import { STORE } from '../data/store';
 import { OPEN_ORDERS_EVENT } from '../lib/myOrders';
 
@@ -32,8 +31,12 @@ export default function Home() {
       <Navbar />
       <Hero />
       <main>
+        <FeatureBanner />
         <Shop />
-        <SizeChart />
+        <EditorialStory />
+        <Process />
+        <Looks />
+        <Faq />
       </main>
       <Footer />
       <div className="h-24 sm:hidden" />

@@ -13,9 +13,12 @@
   --color-night: #1E1E1E;
   --color-cream: #E4E2DD;
   --color-creamd: #E4E2DD;
-  --color-ink: #1E1E1E;
+  --color-ink: #0a0a0a;
   --color-muted: #66625F;
   --color-line: rgba(30, 30, 30, 0.16);
+  --color-paper: #f4f1ea;
+  --color-signal: #e5341f;
+  --color-smoke: #e7e3d8;
 }
 
 :root {
